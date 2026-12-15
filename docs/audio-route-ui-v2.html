@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AudioRoute — UI Design v2.4</title>
+  <title>AudioRoute — UI Design v2.5</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     :root {
@@ -239,14 +239,14 @@
     <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[var(--border)]">
       <div class="space-y-1.5">
         <div class="flex flex-wrap items-center gap-2">
-          <h1 class="text-lg font-semibold text-[var(--foreground)]">AudioRoute — Interactive UI Design (v2.4)</h1>
+          <h1 class="text-lg font-semibold text-[var(--foreground)]">AudioRoute — Interactive UI Design (v2.5)</h1>
           <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--primary)]">Resizable · Side-by-Side · 1-Tap Icons</span>
         </div>
         <p class="text-xs text-[var(--muted-foreground)]">
           Ultra-compact, <strong class="text-[var(--foreground)]">freely resizable</strong> floating audio widget with a <strong class="text-[var(--foreground)]">side-by-side Out | In System Default card</strong>, <strong class="text-[var(--foreground)]">1-tap short alias buttons</strong>, <strong class="text-[var(--foreground)]">Speaker/Mic &amp; Monitor icons</strong>, inline Focus App volume, and 3-action header.
         </p>
         <div class="flex flex-wrap items-center gap-2 pt-0.5">
-          <a href="./audio-route-spec-v2.html" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">Specification v2.4 →</a>
+          <a href="./audio-route-spec-v2.html" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">Specification v2.5 →</a>
           <a href="./bug-fix-log.html" class="text-xs text-[var(--primary)] hover:underline">Changes &amp; Fixes Log</a>
           <span class="text-xs text-[var(--muted-foreground)]">·</span>
           <a href="./qa-test-report-v2.2.html" class="text-xs text-[var(--primary)] hover:underline">QA Report v2.2</a>
@@ -350,11 +350,17 @@
               <div class="relative">
                 <button id="tray-icon-btn" onclick="toggleTrayMenu()" title="Click to open tray context menu"
                   class="w-8 h-8 rounded-lg flex items-center justify-center border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition cursor-pointer relative">
-                  <svg class="w-5 h-5" viewBox="0 0 32 32">
-                    <circle cx="16" cy="16" r="14" fill="#1d212c" stroke="#60cdff" stroke-width="2"/>
-                    <polygon points="8,13 12,13 17,9 17,23 12,19 8,19" fill="#ffffff"/>
-                    <path d="M19 12.5 C21 14 21 18 19 19.5" fill="none" stroke="#60cdff" stroke-width="2" stroke-linecap="round"/>
-                    <path d="M21.5 10 C24.5 12.5 24.5 19.5 21.5 22" fill="none" stroke="#60cdff" stroke-width="2" stroke-linecap="round"/>
+                  <svg class="w-5 h-5" viewBox="0 0 100 100">
+                    <defs>
+                      <linearGradient id="tr-ar-back" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="55%" stop-color="#0284c7"/><stop offset="100%" stop-color="#4f46e5"/></linearGradient>
+                      <linearGradient id="tr-ar-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f0f7ff" stop-opacity="0.94"/><stop offset="100%" stop-color="#bae6fd" stop-opacity="0.72"/></linearGradient>
+                      <linearGradient id="tr-ar-mint" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6ee7b7"/><stop offset="100%" stop-color="#10b981"/></linearGradient>
+                    </defs>
+                    <circle cx="61" cy="46" r="32" fill="url(#tr-ar-back)"/>
+                    <path d="M68 25 C84 35 84 61 68 71" fill="none" stroke="url(#tr-ar-mint)" stroke-width="7.5" stroke-linecap="round"/>
+                    <rect x="9" y="21" width="55" height="58" rx="18" fill="url(#tr-ar-glass)" stroke="rgba(255,255,255,0.85)" stroke-width="2.2"/>
+                    <path d="M21 43 H31 L44 32 V68 L31 57 H21 C19 57 18 56 18 54 V46 C18 44 19 43 21 43 Z" fill="#0f172a"/>
+                    <path d="M50 42 C54.8 46.2 54.8 53.8 50 58" fill="none" stroke="#0284c7" stroke-width="4.6" stroke-linecap="round"/>
                   </svg>
                   <span id="tray-mute-dot" class="hidden absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-[var(--card)]" style="background:#f87171;"></span>
                 </button>
@@ -402,11 +408,15 @@
     <footer class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-2.5">
       <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
         <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Document Change Log</h2>
-        <span class="text-xs text-[var(--muted-foreground)]">Current: v2.4</span>
+        <span class="text-xs text-[var(--muted-foreground)]">Current: v2.5</span>
       </div>
       <div class="space-y-2 text-xs">
         <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
-          <span class="font-mono font-semibold text-[var(--primary)] shrink-0">v2.4 · 2026-12-15</span>
+          <span class="font-mono font-semibold text-[var(--primary)] shrink-0">v2.5 · 2026-12-15</span>
+          <span class="text-[var(--muted-foreground)]">Updated the app and System Tray emblem to the finalized <strong class="text-[var(--foreground)]">Fluent Layered Glass</strong> icon (<code>assets/audioroute.ico</code> &amp; <code>assets/audioroute-muted.ico</code>), paired visually with sibling app <strong>CamTune</strong>.</span>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
+          <span class="font-mono font-semibold text-[var(--muted-foreground)] shrink-0">v2.4 · 2026-12-15</span>
           <span class="text-[var(--muted-foreground)]">Made the floating widget <strong class="text-[var(--foreground)]">freely resizable horizontally &amp; vertically</strong> via interactive edge/corner resize handles and a subtle bottom-right grip cue: widening flows System Default &amp; Focus App device alias chips onto a <strong class="text-[var(--foreground)]">single row</strong> without wrapping, shortening switches smoothly to a scrollable fixed height, double-clicking the bottom/corner restores <strong class="text-[var(--foreground)]">Auto-fit</strong> height, and Settings/Tray now offer <strong class="text-[var(--foreground)]">Reset Position &amp; Size</strong>.</span>
         </div>
         <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">

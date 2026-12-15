@@ -12,7 +12,8 @@
     <RootNamespace>AudioRoute</RootNamespace>
     <AssemblyTitle>AudioRoute</AssemblyTitle>
     <Product>AudioRoute</Product>
-    <Version>2.4.0</Version>
+    <Version>2.5.0</Version>
+    <ApplicationIcon>assets\audioroute.ico</ApplicationIcon>
     <Description>Lightweight native Windows 11 floating widget for 1-tap system audio switching and per-app output/input routing.</Description>
     <RuntimeIdentifiers>win-arm64;win-x64</RuntimeIdentifiers>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
@@ -20,5 +21,7 @@
 
   <ItemGroup>
     <Compile Include="src\**\*.cs" />
+    <EmbeddedResource Include="assets\audioroute.ico" LogicalName="AudioRoute.assets.audioroute.ico" />
+    <EmbeddedResource Include="assets\audioroute-muted.ico" LogicalName="AudioRoute.assets.audioroute-muted.ico" />
   </ItemGroup>
 </Project>

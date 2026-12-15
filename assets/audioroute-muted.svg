@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512">
+  <defs>
+    <linearGradient id="arm-back" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="55%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#4f46e5"/>
+    </linearGradient>
+    <linearGradient id="arm-glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0f7ff" stop-opacity="0.94"/>
+      <stop offset="100%" stop-color="#bae6fd" stop-opacity="0.72"/>
+    </linearGradient>
+    <linearGradient id="arm-rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#64748b" stop-opacity="0.45"/>
+    </linearGradient>
+    <linearGradient id="arm-mint" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6ee7b7"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <filter id="arm-shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3.5" flood-color="#0f172a" flood-opacity="0.30"/>
+    </filter>
+  </defs>
+  <circle cx="61" cy="46" r="32" fill="url(#arm-back)"/>
+  <path d="M68 25 C84 35 84 61 68 71" fill="none" stroke="url(#arm-mint)" stroke-width="7.5" stroke-linecap="round"/>
+  <g filter="url(#arm-shadow)">
+    <rect x="9" y="21" width="55" height="58" rx="18" fill="url(#arm-glass)" stroke="url(#arm-rim)" stroke-width="2.2"/>
+  </g>
+  <path d="M21 43 H31 L44 32 V68 L31 57 H21 C19 57 18 56 18 54 V46 C18 44 19 43 21 43 Z" fill="#0f172a" fill-opacity="0.92"/>
+  <path d="M50 42 C54.8 46.2 54.8 53.8 50 58" fill="none" stroke="#0284c7" stroke-width="4.6" stroke-linecap="round"/>
+  <circle cx="80" cy="20" r="15.5" fill="#f87171" stroke="#161b26" stroke-width="4.5"/>
+</svg>

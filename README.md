@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/audioroute.png" alt="AudioRoute Icon" width="76" />
+
 # AudioRoute
 
 **A lightweight, native Windows 11 floating widget for 1-tap system audio switching and isolated per-app output/input routing.**
@@ -110,7 +112,7 @@ audio-route/
 ├── AudioRoute.csproj                       # .NET 8 WPF multi-RID project (win-arm64; win-x64)
 ├── build.ps1                               # Native ARM64 / x64 single-file build script
 ├── .github/workflows/build-and-release.yml # Automated CI build & GitHub Release + SHA-256 sums
-├── assets/                                 # Dark, Light & Settings preview screenshots
+├── assets/                                 # Fluent Layered Glass app/tray icons & preview screenshots
 ├── src/
 │   ├── App.cs                              # Single-instance mutex & focus-existing-window event
 │   ├── AudioEngine.cs                      # Dedicated MTA Core Audio & session volume engine

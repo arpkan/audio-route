@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
@@ -39,10 +40,13 @@ namespace AudioRoute
         [DllImport("user32.dll", CharSet = CharSet.Auto)]
         private static extern bool DestroyIcon(IntPtr handle);
 
+        private const string IconNormalResource = "AudioRoute.assets.audioroute.ico";
+        private const string IconMicMutedResource = "AudioRoute.assets.audioroute-muted.ico";
+
         public TrayIconManager()
         {
-            _iconNormal = CreateTrayIcon(micMutedBadge: false);
-            _iconMicMuted = CreateTrayIcon(micMutedBadge: true);
+            _iconNormal = LoadEmbeddedTrayIcon(IconNormalResource, fallbackMicMutedBadge: false);
+            _iconMicMuted = LoadEmbeddedTrayIcon(IconMicMutedResource, fallbackMicMutedBadge: true);
             _menu = new ContextMenuStrip();
             _boldFont = new Font(_menu.Font, FontStyle.Bold);
             _menu.Opening += (_, _) => RebuildMenu();
@@ -149,6 +153,21 @@ namespace AudioRoute
             var exitItem = new ToolStripMenuItem("Exit");
             exitItem.Click += (_, _) => ExitRequested?.Invoke();
             _menu.Items.Add(exitItem);
+        }
+
+        private static Icon LoadEmbeddedTrayIcon(string resourceName, bool fallbackMicMutedBadge)
+        {
+            try
+            {
+                using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(resourceName);
+                if (stream != null)
+                {
+                    return new Icon(stream, SystemInformation.SmallIconSize);
+                }
+            }
+            catch { }
+
+            return CreateTrayIcon(fallbackMicMutedBadge);
         }
 
         private static Icon CreateTrayIcon(bool micMutedBadge)

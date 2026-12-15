@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
@@ -13,6 +14,7 @@ using System.Windows.Interop;
 using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Media.Effects;
+using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 using Microsoft.Win32;
@@ -243,6 +245,24 @@ namespace AudioRoute
             Topmost = _settings.AlwaysOnTop;
             UseLayoutRounding = true;
             SnapsToDevicePixels = true;
+            Icon = LoadEmbeddedWindowIcon();
+        }
+
+        private static ImageSource? LoadEmbeddedWindowIcon()
+        {
+            try
+            {
+                using var stream = Assembly.GetExecutingAssembly()
+                    .GetManifestResourceStream("AudioRoute.assets.audioroute.ico");
+                if (stream == null) return null;
+                var frame = BitmapFrame.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+                frame.Freeze();
+                return frame;
+            }
+            catch
+            {
+                return null;
+            }
         }
 
         private void ApplyThemeResources()

@@ -310,11 +310,11 @@
     <div class="kpi-grid">
       <div class="kpi">
         <div class="kpi-label">Total Logged</div>
-        <div class="kpi-value">69 <span class="kpi-sub">35 Changes · 34 Bugs</span></div>
+        <div class="kpi-value">70 <span class="kpi-sub">36 Changes · 34 Bugs</span></div>
       </div>
       <div class="kpi">
         <div class="kpi-label" style="color:var(--ui)">UI Designer · Spec v2</div>
-        <div class="kpi-value">16 <span class="kpi-sub">9 v2.0 · 2 v2.1 · 3 v2.2 · 1 v2.3 · 1 v2.4</span></div>
+        <div class="kpi-value">17 <span class="kpi-sub">9 v2.0 · 2 v2.1 · 3 v2.2 · 1 v2.3 · 1 v2.4 · 1 v2.5</span></div>
       </div>
       <div class="kpi">
         <div class="kpi-label" style="color:var(--qa)">From QA Reports</div>
@@ -336,7 +336,7 @@
         <span class="filter-label">Type:</span>
         <button class="fbtn active" data-group="kind" data-val="all" onclick="setFilter('kind','all',this)">All</button>
         <button class="fbtn" data-group="kind" data-val="bug" onclick="setFilter('kind','bug',this)">Bug Fixes (34)</button>
-        <button class="fbtn" data-group="kind" data-val="change" onclick="setFilter('kind','change',this)">Changes &amp; Features (35)</button>
+        <button class="fbtn" data-group="kind" data-val="change" onclick="setFilter('kind','change',this)">Changes &amp; Features (36)</button>
       </div>
       <div class="filter-row">
         <span class="filter-label">Source:</span>
@@ -356,11 +356,38 @@
       </div>
       <div class="search-row">
         <input id="search-box" class="search-input" type="text" placeholder="Search by ID (e.g. QA #1, C26, B25), keyword, or file..." oninput="applyFilters()" />
-        <span id="visible-count" class="count-badge">Showing 69 of 69 entries</span>
+        <span id="visible-count" class="count-badge">Showing 70 of 70 entries</span>
       </div>
     </div>
 
     <div id="empty-state" class="empty-state">No entries match the current filters.</div>
+
+    <!-- ================================================================ -->
+    <!-- MILESTONE 10: SPEC v2.5 FLUENT LAYERED GLASS APP & TRAY ICONS    -->
+    <!-- ================================================================ -->
+    <section class="milestone">
+      <div class="milestone-header">
+        <h2 class="milestone-title">v2.5 — Fluent Layered Glass App &amp; Dual-State Tray Icons</h2>
+        <span class="milestone-date">2026-12-15 · Spec v2.5 multi-resolution PNG-in-ICO suite &amp; single Ctrl+Alt+M hotkey</span>
+      </div>
+
+      <article class="entry" data-kind="change" data-source="ui" data-sev="none">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">C36</span>
+            <h3 class="entry-title">Spec v2.5 — Fluent Layered Glass App Icon &amp; Embedded Dual-State Tray Icons</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-ui">UI Designer · Spec v2.5</span>
+            <span class="pill kind-change">Branding / Icons</span>
+            <span class="pill">§5.1</span>
+            <span class="pill status-fixed">Implemented</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Change:</span> Added the finalized multi-resolution (<code>16–256 px</code>) Fluent Layered Glass icon suite (<code>assets/audioroute.ico</code>, <code>assets/audioroute-muted.ico</code>, <code>assets/audioroute.svg</code>, <code>assets/audioroute-muted.svg</code>, <code>assets/audioroute.png</code>) paired with sibling widget <strong>CamTune</strong>. Wired <code>&lt;ApplicationIcon&gt;</code> and <code>&lt;EmbeddedResource&gt;</code> entries in <code>AudioRoute.csproj</code>, loaded the embedded icon for WPF <code>Window.Icon</code>, and updated <code>TrayIconManager</code> to load and cache both DPI-matched multi-size embedded tray icons cleanly with zero GDI leaks.</div>
+        <div class="files">Files: <code>AudioRoute.csproj</code>, <code>src/TrayIconManager.cs</code>, <code>src/MainWindow.cs</code>, <code>assets/audioroute*</code>, <code>README.md</code>, <code>docs/audio-route-spec-v2.html</code>, <code>docs/audio-route-ui-v2.html</code></div>
+      </article>
+    </section>
 
     <!-- ================================================================ -->
     <!-- MILESTONE 9: SPEC v2.4 FREE 2-AXIS RESIZING & RESPONSIVE REFLOW  -->
