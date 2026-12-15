@@ -248,6 +248,26 @@ namespace AudioRoute
             Icon = LoadEmbeddedWindowIcon();
         }
 
+        private static ImageSource? LoadEmbeddedPngImage(string resourceName)
+        {
+            try
+            {
+                using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(resourceName);
+                if (stream == null) return null;
+                var bmp = new BitmapImage();
+                bmp.BeginInit();
+                bmp.CacheOption = BitmapCacheOption.OnLoad;
+                bmp.StreamSource = stream;
+                bmp.EndInit();
+                bmp.Freeze();
+                return bmp;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
         private static ImageSource? LoadEmbeddedWindowIcon()
         {
             try
@@ -372,15 +392,43 @@ namespace AudioRoute
             titleGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             titleGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
+            var headerLogoHost = new Grid
+            {
+                Width = 22,
+                Height = 20,
+                Margin = new Thickness(0, 0, 7, 0),
+                VerticalAlignment = VerticalAlignment.Center
+            };
+
+            var headerLogoSrc = LoadEmbeddedPngImage("AudioRoute.assets.audioroute.png");
+            if (headerLogoSrc != null)
+            {
+                var headerLogoImg = new Image
+                {
+                    Source = headerLogoSrc,
+                    Width = 20,
+                    Height = 20,
+                    HorizontalAlignment = HorizontalAlignment.Left,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    SnapsToDevicePixels = true
+                };
+                RenderOptions.SetBitmapScalingMode(headerLogoImg, BitmapScalingMode.HighQuality);
+                headerLogoHost.Children.Add(headerLogoImg);
+            }
+
             _headerStatusDot = new Ellipse
             {
                 Width = 8,
                 Height = 8,
-                Margin = new Thickness(2, 0, 7, 0),
-                VerticalAlignment = VerticalAlignment.Center
+                StrokeThickness = 1.5,
+                HorizontalAlignment = headerLogoSrc != null ? HorizontalAlignment.Right : HorizontalAlignment.Center,
+                VerticalAlignment = headerLogoSrc != null ? VerticalAlignment.Top : VerticalAlignment.Center,
+                Margin = headerLogoSrc != null ? new Thickness(0, -1, -1, 0) : new Thickness(0)
             };
             BindRes(_headerStatusDot, Shape.FillProperty, "BrushSuccess");
-            titleGrid.Children.Add(_headerStatusDot);
+            BindRes(_headerStatusDot, Shape.StrokeProperty, "BrushCardBg");
+            headerLogoHost.Children.Add(_headerStatusDot);
+            titleGrid.Children.Add(headerLogoHost);
 
             var titleText = new TextBlock
             {

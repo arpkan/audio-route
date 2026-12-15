@@ -23,5 +23,6 @@
     <Compile Include="src\**\*.cs" />
     <EmbeddedResource Include="assets\audioroute.ico" LogicalName="AudioRoute.assets.audioroute.ico" />
     <EmbeddedResource Include="assets\audioroute-muted.ico" LogicalName="AudioRoute.assets.audioroute-muted.ico" />
+    <EmbeddedResource Include="assets\audioroute.png" LogicalName="AudioRoute.assets.audioroute.png" />
   </ItemGroup>
 </Project>

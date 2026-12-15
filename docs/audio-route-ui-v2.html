@@ -312,7 +312,21 @@
             <!-- Header (3 crisp actions: Pin, Settings, Hide) -->
             <div class="flex items-center justify-between gap-2 mb-2 shrink-0">
               <div class="flex items-center gap-2 min-w-0 cursor-move" title="Drag here to move widget">
-                <span id="hdr-dot" class="w-2.5 h-2.5 rounded-full shrink-0 transition-colors"></span>
+                <span class="relative inline-flex items-center justify-center w-5 h-5 shrink-0">
+                  <svg class="w-5 h-5" viewBox="0 0 100 100">
+                    <defs>
+                      <linearGradient id="hdr-ar-back" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="55%" stop-color="#0284c7"/><stop offset="100%" stop-color="#4f46e5"/></linearGradient>
+                      <linearGradient id="hdr-ar-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f0f7ff" stop-opacity="0.94"/><stop offset="100%" stop-color="#bae6fd" stop-opacity="0.72"/></linearGradient>
+                      <linearGradient id="hdr-ar-mint" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6ee7b7"/><stop offset="100%" stop-color="#10b981"/></linearGradient>
+                    </defs>
+                    <circle cx="61" cy="46" r="32" fill="url(#hdr-ar-back)"/>
+                    <path d="M68 25 C84 35 84 61 68 71" fill="none" stroke="url(#hdr-ar-mint)" stroke-width="7.5" stroke-linecap="round"/>
+                    <rect x="9" y="21" width="55" height="58" rx="18" fill="url(#hdr-ar-glass)" stroke="rgba(255,255,255,0.85)" stroke-width="2.2"/>
+                    <path d="M21 43 H31 L44 32 V68 L31 57 H21 C19 57 18 56 18 54 V46 C18 44 19 43 21 43 Z" fill="#0f172a"/>
+                    <path d="M50 42 C54.8 46.2 54.8 53.8 50 58" fill="none" stroke="#0284c7" stroke-width="4.6" stroke-linecap="round"/>
+                  </svg>
+                  <span id="hdr-dot" class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full transition-colors" style="box-shadow:0 0 0 1.5px var(--w-card);"></span>
+                </span>
                 <span class="text-xs font-semibold truncate" style="color:var(--w-text);">AudioRoute</span>
                 <button id="hdr-mic-pill" onclick="toggleSystemMute('in')" title="Click to unmute system microphone"
                   class="hidden items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold cursor-pointer btn-semantic shrink-0"
