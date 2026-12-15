@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Windows 11 Per-App Audio Widget — UI Design v2.2</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark light;
+      --background: #0f1117;
+      --content: #161922;
+      --card: #1d212c;
+      --card-border: #32394a;
+      --border: #2a3040;
+      --foreground: #eef1f7;
+      --muted-foreground: #9aa3b5;
+      --placeholder: #6e778a;
+      --primary: #60cdff;
+      --primary-foreground: #09131c;
+      --success: #6ee7b7;
+      --warning: #fbbf24;
+      --error: #f87171;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #f5f7fb;
+        --content: #eef2f7;
+        --card: #ffffff;
+        --card-border: #cfd7e6;
+        --border: #d8dee9;
+        --foreground: #161b26;
+        --muted-foreground: #556075;
+        --placeholder: #808b9f;
+        --primary: #0067c0;
+        --primary-foreground: #ffffff;
+        --success: #0f7b4c;
+        --warning: #b45309;
+        --error: #dc2626;
+      }
+    }
+    body {
+      font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    /* Windows 11 Widget Fluent Theme Tokens */
+    .win-widget[data-widget-theme="dark"] {
+      --w-card: rgba(25, 28, 36, 0.96);
+      --w-card-border: rgba(255, 255, 255, 0.22);
+      --w-card-top-spec: rgba(255, 255, 255, 0.14);
+      --w-section: rgba(255, 255, 255, 0.055);
+      --w-section-sys: rgba(96, 205, 255, 0.05);
+      --w-section-border: rgba(255, 255, 255, 0.11);
+      --w-control: #20242e;
+      --w-control-border: #2f3648;
+      --w-text: #eef1f7;
+      --w-muted: #9aa3b5;
+      --w-accent: #60cdff;
+      --w-accent-fg: #09131c;
+      --w-accent-bg: rgba(96, 205, 255, 0.17);
+      --w-success: #6ee7b7;
+      --w-success-fg: #082018;
+      --w-success-bg: rgba(110, 231, 183, 0.16);
+      --w-error: #f87171;
+      --w-error-bg: rgba(239, 68, 68, 0.18);
+      --w-toast: rgba(22, 42, 56, 0.96);
+      --w-track: rgba(255, 255, 255, 0.17);
+      --w-thumb-bg: #2a2e38;
+      --w-hover: rgba(255, 255, 255, 0.11);
+      --w-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+    }
+    .win-widget[data-widget-theme="light"] {
+      --w-card: rgba(249, 250, 253, 0.97);
+      --w-card-border: rgba(22, 27, 38, 0.14);
+      --w-card-top-spec: rgba(255, 255, 255, 0.95);
+      --w-section: rgba(22, 27, 38, 0.035);
+      --w-section-sys: rgba(0, 103, 192, 0.055);
+      --w-section-border: rgba(22, 27, 38, 0.10);
+      --w-control: #ffffff;
+      --w-control-border: #cfd7e6;
+      --w-text: #161b26;
+      --w-muted: #5a657b;
+      --w-accent: #0067c0;
+      --w-accent-fg: #ffffff;
+      --w-accent-bg: rgba(0, 103, 192, 0.12);
+      --w-success: #0f7b4c;
+      --w-success-fg: #ffffff;
+      --w-success-bg: rgba(15, 123, 76, 0.12);
+      --w-error: #c42b1c;
+      --w-error-bg: rgba(196, 43, 28, 0.11);
+      --w-toast: rgba(24, 34, 48, 0.96);
+      --w-track: rgba(22, 27, 38, 0.15);
+      --w-thumb-bg: #ffffff;
+      --w-hover: rgba(0, 0, 0, 0.05);
+      --w-shadow: 0 16px 36px rgba(15, 23, 42, 0.18);
+    }
+
+    .win-widget {
+      background: var(--w-card);
+      border: 1px solid var(--w-card-border);
+      box-shadow: inset 0 1px 0 var(--w-card-top-spec), var(--w-shadow);
+      color: var(--w-text);
+    }
+
+    .btn-semantic {
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+    }
+    .btn-semantic::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: transparent;
+      pointer-events: none;
+      transition: background 0.14s ease;
+    }
+    .btn-semantic:hover::after {
+      background: var(--w-hover);
+    }
+
+    .fluent-range {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 3.5px;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+    .fluent-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 999px;
+      background: var(--w-thumb-bg);
+      border: 3px solid var(--slider-accent, #60cdff);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.35);
+      transition: transform 0.12s ease;
+    }
+    .fluent-range::-webkit-slider-thumb:hover {
+      transform: scale(1.16);
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .playing-dot {
+      animation: pulseDot 1.4s ease-in-out infinite;
+    }
+
+    .widget-scroll::-webkit-scrollbar { width: 6px; }
+    .widget-scroll::-webkit-scrollbar-track { background: transparent; }
+    .widget-scroll::-webkit-scrollbar-thumb {
+      background: rgba(154, 163, 181, 0.35);
+      border-radius: 999px;
+    }
+    .widget-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(96, 205, 255, 0.65);
+    }
+
+    .desktop-stage {
+      background-image:
+        radial-gradient(circle at 20% 18%, rgba(96, 205, 255, 0.16), transparent 45%),
+        radial-gradient(circle at 82% 82%, rgba(110, 231, 183, 0.12), transparent 48%);
+    }
+
+    .fluent-switch {
+      width: 38px;
+      height: 20px;
+      border-radius: 999px;
+      position: relative;
+      transition: background 0.16s ease, border-color 0.16s ease;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .fluent-switch-knob {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      position: absolute;
+      top: 2px;
+      transition: left 0.16s ease, background 0.16s ease;
+    }
+
+    .app-card.drag-over {
+      outline: 1.5px solid var(--w-accent);
+      outline-offset: -1px;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .toast-anim {
+      animation: toastIn 0.16s ease-out;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-4 sm:p-6">
+  <div class="max-w-6xl mx-auto space-y-5">
+
+    <!-- Header & Theme Switch -->
+    <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[var(--border)]">
+      <div class="space-y-1.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="text-lg font-semibold text-[var(--foreground)]">AudioRoute — Interactive UI Design (v2.2)</h1>
+          <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--primary)]">1-Tap Quick-Switch Layout</span>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)]">
+          Ultra-compact floating audio widget with <strong class="text-[var(--foreground)]">1-tap short alias buttons</strong> (zero dropdown clicks), inline Focus App volume, editable device aliases, and 3-action header.
+        </p>
+        <div class="flex flex-wrap items-center gap-2 pt-0.5">
+          <a href="./audio-route-spec-v2.html" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">Specification v2.2 →</a>
+          <a href="./bug-fix-log.html" class="text-xs text-[var(--primary)] hover:underline">Changes &amp; Fixes Log</a>
+          <span class="text-xs text-[var(--muted-foreground)]">·</span>
+          <a href="./qa-test-report-v2.2.html" class="text-xs text-[var(--primary)] hover:underline">QA Report v2.2</a>
+          <span class="text-xs text-[var(--muted-foreground)]">·</span>
+          <a href="./qa-test-report.html" class="text-xs text-[var(--primary)] hover:underline">QA Report v1</a>
+        </div>
+      </div>
+
+      <!-- Widget Theme Control -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <span class="text-xs text-[var(--muted-foreground)]">Widget Theme:</span>
+        <div class="inline-flex rounded-xl p-1 bg-[var(--card)] border border-[var(--border)]">
+          <button id="theme-dark" onclick="setWidgetTheme('dark')"
+            class="px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer">Dark</button>
+          <button id="theme-light" onclick="setWidgetTheme('light')"
+            class="px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer">Light</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- View Scenario Pills -->
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="text-xs font-medium text-[var(--muted-foreground)] mr-1">Views:</span>
+      <button data-scenario="standard" onclick="applyScenario('standard')" class="scenario-btn px-3 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer">Standard View</button>
+      <button data-scenario="compact" onclick="applyScenario('compact')" class="scenario-btn px-3 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer">Compact Mode (No Sliders)</button>
+      <button data-scenario="mic-muted" onclick="applyScenario('mic-muted')" class="scenario-btn px-3 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer">Mic Muted Alert</button>
+      <button data-scenario="add-app" onclick="applyScenario('add-app')" class="scenario-btn px-3 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer">+ Add App Picker</button>
+      <button data-scenario="settings" onclick="applyScenario('settings')" class="scenario-btn px-3 py-1.5 rounded-lg text-xs font-medium border transition cursor-pointer">Settings &amp; Aliases</button>
+      <button onclick="resetDemo()" class="ml-auto px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition cursor-pointer">Reset Demo</button>
+    </div>
+
+    <!-- Main 2-Column Workspace -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left: Simulated Windows 11 Desktop Stage + Floating Widget + Tray Preview -->
+      <div class="lg:col-span-7 space-y-4">
+        <div class="desktop-stage rounded-2xl border border-[var(--border)] bg-[var(--content)] p-4 sm:p-7 flex flex-col items-center gap-4">
+          <div class="w-full flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+            <div class="flex items-center gap-2">
+              <span class="inline-block w-2 h-2 rounded-full bg-[var(--primary)]"></span>
+              <span>Floating Desktop Card (380 px wide · 1-tap alias buttons · hover any button for full Windows name)</span>
+            </div>
+            <span id="height-readout" class="font-mono text-xs px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]"></span>
+          </div>
+
+          <!-- THE FLOATING WIDGET CARD (380px) -->
+          <div id="win-widget" class="win-widget w-full max-w-[380px] rounded-[14px] p-3 relative select-none" data-widget-theme="dark">
+            <!-- Header (3 crisp actions: Pin, Settings, Hide) -->
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2 min-w-0 cursor-move" title="Drag here to move widget">
+                <span id="hdr-dot" class="w-2.5 h-2.5 rounded-full shrink-0 transition-colors"></span>
+                <span class="text-xs font-semibold truncate" style="color:var(--w-text);">AudioRoute</span>
+                <button id="hdr-mic-pill" onclick="toggleSystemMute('in')" title="Click to unmute system microphone"
+                  class="hidden items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold cursor-pointer btn-semantic shrink-0"
+                  style="background:var(--w-error-bg);color:var(--w-error);border:1px solid var(--w-error);">
+                  <span>Mic Muted</span>
+                </button>
+              </div>
+              <div class="flex items-center gap-1 shrink-0" id="header-actions"></div>
+            </div>
+
+            <!-- Scrollable Card Body -->
+            <div id="widget-body" class="widget-scroll max-h-[540px] overflow-y-auto space-y-2 pr-0.5"></div>
+
+            <!-- Floating Toast Overlay (with Undo on Focus App removal) -->
+            <div id="toast-overlay" class="hidden absolute left-2.5 right-2.5 bottom-2.5 z-30 toast-anim">
+              <div class="rounded-lg px-3 py-1.5 flex items-center justify-between gap-2 text-xs shadow-lg"
+                style="background:var(--w-toast);border:1px solid var(--w-accent);color:#eef1f7;">
+                <span id="toast-msg" class="truncate"></span>
+                <button id="toast-undo-btn" onclick="undoLastRemove()"
+                  class="hidden px-2 py-0.5 rounded-md font-semibold text-xs shrink-0 cursor-pointer"
+                  style="background:var(--w-accent);color:var(--w-accent-fg);">
+                  Undo
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Simulated Windows System Tray Strip -->
+          <div class="w-full max-w-[380px] pt-1">
+            <div class="flex items-center justify-between px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)]">
+              <div class="text-xs text-[var(--muted-foreground)] flex items-center gap-2">
+                <span class="font-medium text-[var(--foreground)]">System Tray</span>
+                <span id="tray-status-note" class="text-xs"></span>
+              </div>
+              <div class="relative">
+                <button id="tray-icon-btn" onclick="toggleTrayMenu()" title="Click to open tray context menu"
+                  class="w-8 h-8 rounded-lg flex items-center justify-center border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition cursor-pointer relative">
+                  <svg class="w-5 h-5" viewBox="0 0 32 32">
+                    <circle cx="16" cy="16" r="14" fill="#1d212c" stroke="#60cdff" stroke-width="2"/>
+                    <polygon points="8,13 12,13 17,9 17,23 12,19 8,19" fill="#ffffff"/>
+                    <path d="M19 12.5 C21 14 21 18 19 19.5" fill="none" stroke="#60cdff" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M21.5 10 C24.5 12.5 24.5 19.5 21.5 22" fill="none" stroke="#60cdff" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                  <span id="tray-mute-dot" class="hidden absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-[var(--card)]" style="background:#f87171;"></span>
+                </button>
+
+                <!-- Tray Context Menu Popover -->
+                <div id="tray-menu" class="hidden absolute right-0 bottom-10 z-40 w-56 rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-2xl p-1.5 text-xs space-y-0.5"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: UI Interaction Guide + External State Simulator -->
+      <div class="lg:col-span-5 space-y-4">
+        <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold text-[var(--foreground)]">Interactive Walkthrough</h2>
+            <span class="text-xs text-[var(--muted-foreground)]">Click to inspect</span>
+          </div>
+          <div id="callout-list" class="space-y-2"></div>
+        </div>
+
+        <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-2.5">
+          <h2 class="text-sm font-semibold text-[var(--foreground)]">Windows State Simulator</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Simulate live Windows audio session and process events outside the widget:
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="cycleAppState('firefox')" class="px-3 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition cursor-pointer">
+              Cycle Firefox (Playing / Running / Offline)
+            </button>
+            <button onclick="cycleAppState('teams')" class="px-3 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition cursor-pointer">
+              Cycle Teams (Offline / Running / Playing)
+            </button>
+            <button onclick="toggleSystemMute('in')" class="px-3 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition cursor-pointer">
+              Toggle System Mic Mute (Ctrl+Alt+M)
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Document Revision History -->
+    <footer class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-2.5">
+      <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Document Change Log</h2>
+        <span class="text-xs text-[var(--muted-foreground)]">Current: v2.2</span>
+      </div>
+      <div class="space-y-2 text-xs">
+        <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
+          <span class="font-mono font-semibold text-[var(--primary)] shrink-0">v2.2 · 2026-12-14</span>
+          <span class="text-[var(--muted-foreground)]">Replaced verbose multi-click dropdowns with <strong class="text-[var(--foreground)]">1-tap short alias quick-switch buttons</strong> across System Default and Focus Apps, added <strong class="text-[var(--foreground)]">live editable device aliases</strong> in Settings, moved Focus App playback volume &amp; mute <strong class="text-[var(--foreground)]">inline onto the app header row</strong>, and tightened vertical padding—cutting overall widget height by ~40% while making every device switch a single tap.</span>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
+          <span class="font-mono font-semibold text-[var(--muted-foreground)] shrink-0">v2.1 · 2026-12-14</span>
+          <span class="text-[var(--muted-foreground)]">Moved <strong class="text-[var(--foreground)]">Compact Mode (Hide Volume Sliders)</strong> from the top widget header into <strong class="text-[var(--foreground)]">Settings</strong> (Fluent toggle switch) and the System Tray menu, simplifying the header to 3 actions (Pin, Settings, Hide) to eliminate the collapse/expand conflict with Focus App cards; added 1-tap inline mute directly on collapsed <strong class="text-[var(--foreground)]">Playing</strong> Focus App cards.</span>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
+          <span class="font-mono font-semibold text-[var(--muted-foreground)] shrink-0">v2.0 · 2026-12-14</span>
+          <span class="text-[var(--muted-foreground)]">Initial standalone v2 interactive UI design: 3-state Focus App status, full-contrast offline cards, semantic hover overlay, rounded SearchBox with Clear button, live Mic-Muted header pill &amp; tray badge, Undo toast on remove, Fluent switches, and Dark/Light theme support.</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const ICONS = {
+      firefox: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><defs><linearGradient id="g-ff" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FF980E"/><stop offset="55%" stop-color="#FF5000"/><stop offset="100%" stop-color="#9059FF"/></linearGradient></defs><circle cx="12" cy="12" r="10" fill="url(#g-ff)"/><circle cx="12" cy="12.5" r="5" fill="#3B2E7E"/><path d="M17.5 8.5c-1.8-2.2-5-2.5-7-1 2 .2 3.2 1.5 3 3.5-.3 2.3-2.5 3.4-4.5 2.3 1.4 3.2 6.2 3.5 8.4.4 1.3-1.8 1.2-3.8.1-5.2z" fill="#FFBD4F"/></svg>`,
+      teams: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="2.5" fill="#5059C9"/><circle cx="18.5" cy="8" r="2.3" fill="#7B83EB"/><path d="M16 11h4a2 2 0 0 1 2 2v3.5a2.5 2.5 0 0 1-2.5 2.5H16v-8z" fill="#7B83EB"/><path d="M6.2 9.2h5.6v1.5H9.8v5.1H8.2v-5.1H6.2V9.2z" fill="#FFFFFF"/></svg>`,
+      spotify: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#1DB954"/><path d="M7.2 9.6c3.2-1 6.9-.7 9.8.8M8 12.6c2.6-.8 5.5-.6 7.9.6M8.7 15.4c2-.5 4.2-.4 6 .5" fill="none" stroke="#121212" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+      chrome: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#FBBC05"/><path d="M12 2a10 10 0 0 1 9.1 5.8H12A4.2 4.2 0 0 0 8.3 10L4.2 4.9A10 10 0 0 1 12 2z" fill="#EA4335"/><path d="M12 22a10 10 0 0 1-7.8-17.1L8.3 10a4.2 4.2 0 0 0 3.7 6.2l-2.6 5.4A10 10 0 0 0 12 22z" fill="#34A853"/><circle cx="12" cy="12" r="4.5" fill="#FFFFFF"/><circle cx="12" cy="12" r="3.4" fill="#4285F4"/></svg>`,
+      zoom: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" fill="#2D8CFF"/><rect x="5.5" y="8.5" width="9" height="7" rx="1.6" fill="#FFFFFF"/><path d="M15.5 10.6l3.2-2v6.8l-3.2-2v-2.8z" fill="#FFFFFF"/></svg>`,
+      slack: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" fill="#4A154B"/><rect x="6" y="10" width="4.5" height="2.2" rx="1.1" fill="#36C5F0"/><rect x="10" y="6" width="2.2" height="4.5" rx="1.1" fill="#2EB67D"/><rect x="13.5" y="11.8" width="4.5" height="2.2" rx="1.1" fill="#ECB22E"/><rect x="11.8" y="13.5" width="2.2" height="4.5" rx="1.1" fill="#E01E5A"/></svg>`
+    };
+
+    const SVG = {
+      speaker: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-5v16l-5-5H3z"/><path d="M15.5 8.5c1.4 1.4 1.4 5.6 0 7"/><path d="M18.2 5.8c2.9 2.9 2.9 9.5 0 12.4"/></svg>`,
+      speakerMuted: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-5v16l-5-5H3z"/><path d="M15 9l6 6M21 9l-6 6"/></svg>`,
+      mic: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"/></svg>`,
+      micMuted: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M4 4l16 16"/></svg>`,
+      pin: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.8c0 .8-.5 1.4-1.1 1.7l-1.8.9c-.7.4-1.1 1.1-1.1 1.8V16h14v-.8c0-.7-.4-1.4-1.1-1.8l-1.8-.9c-.6-.3-1.1-.9-1.1-1.7V6l1-1V4H8v1l1 1z"/></svg>`,
+      gear: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+      min: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 12h12"/></svg>`,
+      search: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>`,
+      chevDown: `<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>`,
+      chevRight: `<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>`,
+      check: `<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5 11-11"/></svg>`
+    };
+
+    const CALLOUTS = [
+      {
+        id: 'quick-buttons',
+        tag: 'Spec §3.1',
+        title: '1-Tap Alias Quick Buttons (Zero Dropdowns)',
+        desc: 'Click any short device pill (MM-1, BT700, Sync 20, RØDE) to switch immediately in 1 tap. Hover any button to see the full Windows FriendlyName.',
+        action: () => { applyScenario('standard'); }
+      },
+      {
+        id: 'inline-volume',
+        tag: 'Spec §3.2',
+        title: 'Compact 3-Row Focus Cards (~40% Shorter)',
+        desc: 'Playback mute + volume slider sit inline on the app header row alongside a live status dot, followed by compact 1-tap Out & In chip rows.',
+        action: () => {
+          state.view = 'main'; state.compact = false;
+          state.pinnedApps.forEach(a => { if (a.id === 'firefox') a.collapsed = false; });
+          render();
+        }
+      },
+      {
+        id: 'aliases',
+        tag: 'Spec §4.2',
+        title: 'Editable Short Device Aliases in Settings',
+        desc: 'Auto-shortened out of the box (e.g. BT700, MM-1, RØDE) and freely editable in Settings — try typing a custom alias and watch all quick buttons update live.',
+        action: () => { applyScenario('settings'); }
+      },
+      {
+        id: 'compact',
+        tag: 'Spec §3.1',
+        title: 'Ultra-Compact Mode (Sliders Hidden)',
+        desc: 'Toggled in Settings or System Tray (keeping the header clean with 3 buttons); hides volume sliders while keeping 1-tap alias buttons & mute icons.',
+        action: () => { applyScenario('compact'); }
+      },
+      {
+        id: 'collapsed',
+        tag: 'Spec §3.2',
+        title: '1-Line Collapsed Focus App Cards',
+        desc: 'Tap any app name to collapse into a single 34 px strip showing its active Out/In aliases plus a 1-tap mute button when playing.',
+        action: () => {
+          state.view = 'main'; state.compact = false;
+          state.pinnedApps.forEach(a => { if (a.id === 'spotify') a.collapsed = true; if (a.id === 'firefox') a.collapsed = true; });
+          render();
+        }
+      },
+      {
+        id: 'mic-alert',
+        tag: 'Spec §5.1',
+        title: 'Live Mic-Muted Header Pill & Tray Badge',
+        desc: 'Status dot turns red with a clickable "Mic Muted" pill, red tray icon dot, and quick-mute tray menu items.',
+        action: () => { applyScenario('mic-muted'); state.trayMenuOpen = true; render(); }
+      },
+      {
+        id: 'add-app',
+        tag: 'Spec §4.1',
+        title: 'Dedicated "+ Add App" Searchable Picker',
+        desc: 'Rounded Fluent SearchBox with Clear (✕) button, Running Now / Installed grouping, and Browse .exe fallback.',
+        action: () => { applyScenario('add-app'); state.searchQuery = 'ch'; render(); }
+      },
+      {
+        id: 'undo',
+        tag: 'Spec §3.3',
+        title: 'Floating Toast Overlay with Instant Undo',
+        desc: 'Removing a Focus App resets its route and shows a non-resizing 4.5 s Undo toast.',
+        action: () => {
+          state.view = 'main';
+          const target = state.pinnedApps.find(a => a.id === 'spotify') || state.pinnedApps[state.pinnedApps.length - 1];
+          if (target) removeApp(target.id);
+        }
+      }
+    ];
+
+    let state = {};
+    let toastTimer = null;
+
+    function initState() {
+      state = {
+        widgetTheme: 'dark',
+        view: 'main',
+        compact: false,
+        pinnedTop: true,
+        startup: true,
+        hotkeys: true,
+        scale: 125,
+        themePref: 'Auto',
+        searchQuery: '',
+        trayMenuOpen: false,
+        activeCallout: null,
+        lastRemoved: null,
+        showRoutingTip: false,
+        dragIndex: null,
+        outputs: [
+          { id: 'mm1', alias: 'MM-1', full: 'Speakers (Bowers & Wilkins MM-1 USB Audio)', hidden: false },
+          { id: 'bt700', alias: 'BT700', full: 'Headset Earphone (Poly BT700 Hands-Free AG Audio)', hidden: false },
+          { id: 'sync20', alias: 'Sync 20', full: 'Speakerphone (Poly Sync 20-M USB)', hidden: false },
+          { id: 'laptop', alias: 'Laptop', full: 'Speakers (Qualcomm Aqstic Audio)', hidden: false },
+          { id: 'dell', alias: 'Monitor', full: 'DELL U3425WE (DisplayPort Audio)', hidden: true }
+        ],
+        inputs: [
+          { id: 'wireless', alias: 'RØDE', full: 'Microphone (RØDE Wireless Mic Rx)', hidden: false },
+          { id: 'bt700_mic', alias: 'BT700', full: 'Headset Microphone (Poly BT700 Hands-Free)', hidden: false },
+          { id: 'sync20_mic', alias: 'Sync 20', full: 'Echo Cancelling Speakerphone (Poly Sync 20-M)', hidden: false },
+          { id: 'nexigo', alias: 'Webcam', full: 'Microphone (NexiGo HelloCam USB)', hidden: true }
+        ],
+        catalog: [
+          { id: 'firefox', name: 'Firefox', exe: 'firefox.exe', icon: ICONS.firefox, running: true, playing: true },
+          { id: 'spotify', name: 'Spotify', exe: 'Spotify.exe', icon: ICONS.spotify, running: true, playing: false },
+          { id: 'teams', name: 'Teams', exe: 'ms-teams.exe', icon: ICONS.teams, running: false, playing: false },
+          { id: 'chrome', name: 'Chrome', exe: 'chrome.exe', icon: ICONS.chrome, running: true, playing: false },
+          { id: 'zoom', name: 'Zoom', exe: 'Zoom.exe', icon: ICONS.zoom, running: true, playing: false },
+          { id: 'slack', name: 'Slack', exe: 'slack.exe', icon: ICONS.slack, running: false, playing: false }
+        ],
+        system: { out: 'mm1', in: 'wireless', outVol: 45, inVol: 82, outMuted: false, inMuted: false },
+        pinnedApps: [
+          { id: 'firefox', out: 'bt700', in: 'bt700_mic', vol: 80, muted: false, collapsed: false },
+          { id: 'spotify', out: 'default', in: 'default', vol: 65, muted: false, collapsed: true },
+          { id: 'teams', out: 'sync20', in: 'sync20_mic', vol: 100, muted: false, collapsed: false }
+        ]
+      };
+    }
+
+    function setWidgetTheme(theme) {
+      state.widgetTheme = theme;
+      state.themePref = theme === 'dark' ? 'Dark' : 'Light';
+      render();
+    }
+
+    function applyScenario(name) {
+      state.trayMenuOpen = false;
+      if (name === 'standard') {
+        state.view = 'main';
+        state.compact = false;
+        state.system.inMuted = false;
+      } else if (name === 'compact') {
+        state.view = 'main';
+        state.compact = true;
+      } else if (name === 'mic-muted') {
+        state.view = 'main';
+        state.compact = false;
+        state.system.inMuted = true;
+      } else if (name === 'add-app') {
+        state.view = 'add';
+      } else if (name === 'settings') {
+        state.view = 'settings';
+      }
+      render();
+    }
+
+    function resetDemo() {
+      initState();
+      hideToast();
+      render();
+    }
+
+    function cycleAppState(id) {
+      const meta = state.catalog.find(c => c.id === id);
+      if (!meta) return;
+      if (!meta.running) {
+        meta.running = true; meta.playing = false;
+        showToast(`${meta.name} launched — saved route applied`);
+      } else if (!meta.playing) {
+        meta.playing = true;
+        showToast(`${meta.name} audio active (Playing)`);
+      } else {
+        meta.running = false; meta.playing = false;
+        showToast(`${meta.name} closed (Offline)`);
+      }
+      state.view = 'main';
+      render();
+    }
+
+    function showToast(msg, canUndo = false) {
+      const box = document.getElementById('toast-overlay');
+      const txt = document.getElementById('toast-msg');
+      const undoBtn = document.getElementById('toast-undo-btn');
+      txt.textContent = msg;
+      undoBtn.classList.toggle('hidden', !canUndo);
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { box.classList.add('hidden'); }, canUndo ? 4500 : 2300);
+    }
+
+    function hideToast() {
+      document.getElementById('toast-overlay').classList.add('hidden');
+      clearTimeout(toastTimer);
+    }
+
+    function visibleDevices(flow) {
+      const list = flow === 'out' ? state.outputs : state.inputs;
+      const vis = list.filter(d => !d.hidden);
+      return vis.length ? vis : list;
+    }
+
+    function findDevice(flow, id) {
+      const list = flow === 'out' ? state.outputs : state.inputs;
+      return list.find(d => d.id === id);
+    }
+
+    function deviceAlias(flow, id) {
+      if (id === 'default') return 'Sys';
+      const d = findDevice(flow, id);
+      return d ? (d.alias.trim() || d.full.slice(0, 10)) : 'Device';
+    }
+
+    function updateDeviceAlias(flow, id, val) {
+      const d = findDevice(flow, id);
+      if (!d) return;
+      d.alias = val.slice(0, 12);
+    }
+
+    function setSystemDevice(flow, id) {
+      const d = findDevice(flow, id);
+      if (flow === 'out') {
+        state.system.out = id;
+        showToast(`System Out → ${d ? d.alias : id}`);
+      } else {
+        state.system.in = id;
+        showToast(`System In → ${d ? d.alias : id}`);
+      }
+      render();
+    }
+
+    function setAppRoute(appId, flow, devId) {
+      const app = state.pinnedApps.find(a => a.id === appId);
+      const meta = state.catalog.find(c => c.id === appId);
+      if (!app || !meta) return;
+      if (flow === 'out') app.out = devId;
+      else app.in = devId;
+      const label = devId === 'default' ? 'System Default' : deviceAlias(flow, devId);
+      showToast(`${meta.name} ${flow === 'out' ? 'Out' : 'In'} → ${label}`);
+      render();
+    }
+
+    function toggleSystemMute(flow) {
+      if (flow === 'out') {
+        state.system.outMuted = !state.system.outMuted;
+        showToast(state.system.outMuted ? 'System Output muted' : 'System Output unmuted');
+      } else {
+        state.system.inMuted = !state.system.inMuted;
+        showToast(state.system.inMuted ? 'System Mic muted' : 'System Mic unmuted');
+      }
+      render();
+    }
+
+    function setSystemVol(flow, val) {
+      val = Math.max(0, Math.min(100, Number(val)));
+      if (flow === 'out') state.system.outVol = val;
+      else state.system.inVol = val;
+      render();
+    }
+
+    function wheelVol(e, kind, id) {
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 5 : -5;
+      if (kind === 'sys-out') setSystemVol('out', state.system.outVol + delta);
+      else if (kind === 'sys-in') setSystemVol('in', state.system.inVol + delta);
+      else if (kind === 'app') {
+        const app = state.pinnedApps.find(a => a.id === id);
+        if (app) { app.vol = Math.max(0, Math.min(100, app.vol + delta)); render(); }
+      }
+    }
+
+    function toggleAppCollapse(id) {
+      const app = state.pinnedApps.find(a => a.id === id);
+      if (!app) return;
+      app.collapsed = !app.collapsed;
+      render();
+    }
+
+    function toggleAppMute(id) {
+      const app = state.pinnedApps.find(a => a.id === id);
+      if (!app) return;
+      app.muted = !app.muted;
+      render();
+    }
+
+    function setAppVol(id, val) {
+      const app = state.pinnedApps.find(a => a.id === id);
+      if (!app) return;
+      app.vol = Math.max(0, Math.min(100, Number(val)));
+      render();
+    }
+
+    function removeApp(id) {
+      const idx = state.pinnedApps.findIndex(a => a.id === id);
+      if (idx < 0) return;
+      const [removed] = state.pinnedApps.splice(idx, 1);
+      const meta = state.catalog.find(c => c.id === id);
+      state.lastRemoved = { app: removed, index: idx };
+      render();
+      showToast(`Removed ${meta.name} (route reset)`, true);
+    }
+
+    function undoLastRemove() {
+      if (!state.lastRemoved) return;
+      const { app, index } = state.lastRemoved;
+      state.pinnedApps.splice(Math.min(index, state.pinnedApps.length), 0, app);
+      const meta = state.catalog.find(c => c.id === app.id);
+      state.lastRemoved = null;
+      render();
+      showToast(`Restored ${meta.name}`);
+    }
+
+    function addApp(id) {
+      if (state.pinnedApps.some(a => a.id === id)) return;
+      const meta = state.catalog.find(c => c.id === id);
+      state.pinnedApps.push({ id, out: 'default', in: 'default', vol: 100, muted: false, collapsed: false });
+      state.view = 'main';
+      state.searchQuery = '';
+      render();
+      showToast(`Added ${meta.name} to Focus Apps`);
+    }
+
+    function adjustScale(delta) {
+      state.scale = Math.max(85, Math.min(160, state.scale + delta));
+      showToast(`UI Size: ${state.scale}% (Display 2)`);
+      render();
+    }
+
+    function setScale(val) {
+      state.scale = Math.max(85, Math.min(160, val));
+      showToast(`UI Size: ${state.scale}% (Display 2)`);
+      render();
+    }
+
+    function toggleTrayMenu() {
+      state.trayMenuOpen = !state.trayMenuOpen;
+      render();
+    }
+
+    function toggleDeviceVisible(flow, id) {
+      const list = flow === 'out' ? state.outputs : state.inputs;
+      const target = list.find(d => d.id === id);
+      if (!target) return;
+      if (!target.hidden && list.filter(d => !d.hidden).length <= 1) {
+        showToast('At least one device must stay visible');
+        return;
+      }
+      target.hidden = !target.hidden;
+      render();
+    }
+
+    function onCardDragStart(e, index) {
+      state.dragIndex = index;
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', String(index));
+    }
+    function onCardDragOver(e, el) { e.preventDefault(); el.classList.add('drag-over'); }
+    function onCardDragLeave(el) { el.classList.remove('drag-over'); }
+    function onCardDrop(e, targetIdx, el) {
+      e.preventDefault();
+      el.classList.remove('drag-over');
+      if (state.dragIndex === null || state.dragIndex === targetIdx) return;
+      const [moved] = state.pinnedApps.splice(state.dragIndex, 1);
+      state.pinnedApps.splice(targetIdx, 0, moved);
+      state.dragIndex = null;
+      render();
+      showToast('Card order saved');
+    }
+    function onCardDragEnd() { state.dragIndex = null; }
+
+    function renderMuteButton(isMuted, flow, onClickExpr, tooltip, size = 'sm') {
+      const icon = flow === 'in'
+        ? (isMuted ? SVG.micMuted : SVG.mic)
+        : (isMuted ? SVG.speakerMuted : SVG.speaker);
+      const cls = size === 'xs' ? 'w-6 h-6 rounded-[6px]' : 'w-7 h-[26px] rounded-[7px]';
+      return `
+        <button onclick="${onClickExpr}" title="${tooltip}"
+          class="btn-semantic ${cls} flex items-center justify-center shrink-0 cursor-pointer"
+          style="background:${isMuted ? 'var(--w-error-bg)' : 'var(--w-control)'};border:1px solid ${isMuted ? 'var(--w-error)' : 'var(--w-section-border)'};color:${isMuted ? 'var(--w-error)' : 'var(--w-text)'};">
+          ${icon}
+        </button>
+      `;
+    }
+
+    function renderQuickChipRow(flow, selectedId, includeSys, onSelectPrefix) {
+      const isOut = flow === 'out';
+      const activeBg = isOut ? 'var(--w-accent)' : 'var(--w-success)';
+      const activeFg = isOut ? 'var(--w-accent-fg)' : 'var(--w-success-fg)';
+      const devices = visibleDevices(flow).slice();
+
+      // Preserve hidden selected device so OS state is always visible
+      const selDev = selectedId !== 'default' ? findDevice(flow, selectedId) : null;
+      if (selDev && selDev.hidden) devices.push(selDev);
+
+      const chips = [];
+      if (includeSys) {
+        const active = selectedId === 'default';
+        chips.push(`
+          <button onclick="${onSelectPrefix}'default')" title="Follow System Default"
+            class="btn-semantic px-2 h-[26px] rounded-[7px] text-xs cursor-pointer shrink-0 ${active ? 'font-semibold' : 'font-medium'}"
+            style="background:${active ? (isOut ? 'var(--w-accent-bg)' : 'var(--w-success-bg)') : 'var(--w-control)'};border:1px solid ${active ? activeBg : 'var(--w-control-border)'};color:${active ? activeBg : 'var(--w-muted)'};">
+            Sys
+          </button>
+        `);
+      }
+
+      devices.forEach(d => {
+        const active = d.id === selectedId;
+        const label = (d.alias.trim() || d.full.slice(0, 10)) + (d.hidden ? '*' : '');
+        const tip = d.full + (d.hidden ? ' (hidden in Settings)' : '');
+        chips.push(`
+          <button onclick="${onSelectPrefix}'${d.id}')" title="${tip}"
+            class="btn-semantic px-2.5 h-[26px] rounded-[7px] text-xs cursor-pointer truncate max-w-[104px] ${active ? 'font-semibold' : 'font-medium'}"
+            style="background:${active ? activeBg : 'var(--w-control)'};border:1px solid ${active ? activeBg : 'var(--w-control-border)'};color:${active ? activeFg : 'var(--w-text)'};${d.hidden && !active ? 'border-style:dashed;' : ''}">
+            ${label}
+          </button>
+        `);
+      });
+
+      return `<div class="flex flex-wrap items-center gap-1 flex-1 min-w-0">${chips.join('')}</div>`;
+    }
+
+    function renderSlimSlider(val, accentVar, onInput, wheelKind, wheelId = '') {
+      const trackBg = `linear-gradient(to right, ${accentVar} 0%, ${accentVar} ${val}%, var(--w-track) ${val}%, var(--w-track) 100%)`;
+      return `
+        <div class="flex items-center gap-2 pl-9 pr-0.5 pt-0.5" onwheel="wheelVol(event, '${wheelKind}', '${wheelId}')">
+          <input type="range" min="0" max="100" value="${val}" oninput="${onInput}"
+            class="fluent-range flex-1 min-w-0"
+            style="--slider-accent:${accentVar};background:${trackBg};" />
+          <span class="text-xs text-right w-8 shrink-0 tabular-nums font-medium" style="color:var(--w-muted);">${val}%</span>
+        </div>
+      `;
+    }
+
+    function renderHeaderActions() {
+      const activeStyle = (on) => on
+        ? `background:var(--w-accent-bg);border:1px solid var(--w-accent);color:var(--w-accent);`
+        : `background:transparent;border:1px solid transparent;color:var(--w-muted);`;
+
+      return `
+        <button onclick="state.pinnedTop=!state.pinnedTop;showToast(state.pinnedTop?'Pinned Always on Top':'Unpinned');render();"
+          title="Always on Top"
+          class="btn-semantic w-7 h-7 rounded-lg flex items-center justify-center cursor-pointer"
+          style="${activeStyle(state.pinnedTop)}">${SVG.pin}</button>
+        <button onclick="state.view=state.view==='settings'?'main':'settings';render();"
+          title="Settings, Aliases & Compact Mode"
+          class="btn-semantic w-7 h-7 rounded-lg flex items-center justify-center cursor-pointer"
+          style="${activeStyle(state.view === 'settings')}">${SVG.gear}</button>
+        <button onclick="state.trayMenuOpen=true;showToast('Hidden to System Tray (Ctrl+Alt+S)');render();"
+          title="Hide to System Tray (Ctrl+Alt+S to restore)"
+          class="btn-semantic w-7 h-7 rounded-lg flex items-center justify-center cursor-pointer"
+          style="${activeStyle(false)}">${SVG.min}</button>
+      `;
+    }
+
+    function renderMainView() {
+      const sysCard = `
+        <div class="rounded-[11px] px-2.5 py-2 space-y-1.5" style="background:var(--w-section-sys);border:1px solid var(--w-section-border);">
+          <div>
+            <div class="flex items-center gap-1.5">
+              ${renderMuteButton(state.system.outMuted, 'out', "toggleSystemMute('out')", state.system.outMuted ? 'Unmute System Output' : 'Mute System Output')}
+              ${renderQuickChipRow('out', state.system.out, false, "setSystemDevice('out',")}
+            </div>
+            ${!state.compact ? renderSlimSlider(state.system.outVol, 'var(--w-accent)', "setSystemVol('out', this.value)", 'sys-out') : ''}
+          </div>
+
+          <div class="h-px" style="background:var(--w-section-border);"></div>
+
+          <div>
+            <div class="flex items-center gap-1.5">
+              ${renderMuteButton(state.system.inMuted, 'in', "toggleSystemMute('in')", state.system.inMuted ? 'Unmute System Mic' : 'Mute System Mic')}
+              ${renderQuickChipRow('in', state.system.in, false, "setSystemDevice('in',")}
+            </div>
+            ${!state.compact ? renderSlimSlider(state.system.inVol, 'var(--w-success)', "setSystemVol('in', this.value)", 'sys-in') : ''}
+          </div>
+        </div>
+      `;
+
+      const routingTipHtml = state.showRoutingTip ? `
+        <div class="rounded-lg px-2.5 py-2 text-xs space-y-0.5" style="background:var(--w-accent-bg);border:1px solid var(--w-accent);color:var(--w-text);">
+          <div class="font-semibold">Tip for Teams &amp; Zoom</div>
+          <div style="color:var(--w-muted);">Set Speaker &amp; Mic inside Teams/Zoom to <strong style="color:var(--w-text);">System Default</strong> so 1-tap routing controls them directly.</div>
+        </div>
+      ` : '';
+
+      const focusHdr = `
+        <div class="flex items-center justify-between pt-0.5 px-0.5">
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs font-semibold tracking-wide" style="color:var(--w-muted);">FOCUS APPS</span>
+            <button onclick="state.showRoutingTip=!state.showRoutingTip;render();" title="Teams / Zoom routing tip"
+              class="w-4 h-4 rounded-full text-xs flex items-center justify-center cursor-pointer"
+              style="background:var(--w-control);border:1px solid var(--w-section-border);color:var(--w-muted);">?</button>
+          </div>
+          <button onclick="state.view='add';render();"
+            class="btn-semantic px-2.5 py-1 rounded-[7px] text-xs font-semibold cursor-pointer"
+            style="background:var(--w-accent);color:var(--w-accent-fg);">
+            + Add App
+          </button>
+        </div>
+        ${routingTipHtml}
+      `;
+
+      const cards = state.pinnedApps.length === 0
+        ? `<div class="rounded-[10px] p-2.5 text-xs" style="background:var(--w-section);border:1px solid var(--w-section-border);color:var(--w-muted);">No Focus Apps pinned yet. Click <strong>+ Add App</strong> to route apps with 1-tap buttons.</div>`
+        : state.pinnedApps.map((app, i) => renderFocusCard(app, i)).join('');
+
+      return sysCard + focusHdr + `<div class="space-y-1.5">${cards}</div>`;
+    }
+
+    function renderFocusCard(app, index) {
+      const meta = state.catalog.find(c => c.id === app.id);
+      const isCustom = app.out !== 'default' || app.in !== 'default';
+      const isOffline = !meta.running;
+      const isPlaying = meta.running && meta.playing;
+
+      const customStripe = isCustom
+        ? `border-left:3px solid var(--w-accent);`
+        : `border-left:1px solid var(--w-section-border);`;
+
+      // Compact status dot (replaces wide text pill so inline slider fits cleanly!)
+      const statusDot = isPlaying
+        ? `<span class="w-2 h-2 rounded-full shrink-0 playing-dot" style="background:var(--w-success);" title="Playing audio"></span>`
+        : (meta.running
+          ? `<span class="w-2 h-2 rounded-full shrink-0" style="background:var(--w-muted);opacity:0.65;" title="Running (Idle)"></span>`
+          : `<span class="w-2 h-2 rounded-full shrink-0" style="border:1.5px solid var(--w-muted);opacity:0.55;" title="Offline"></span>`);
+
+      // Right-hand inline playback control on the header row!
+      let rightInlineCtrl = '';
+      if (app.collapsed) {
+        const outAl = deviceAlias('out', app.out);
+        const inAl = deviceAlias('in', app.in);
+        const routeChip = (app.out === 'default' && app.in === 'default')
+          ? `<span class="px-1.5 py-0.5 rounded text-xs" style="background:var(--w-control);color:var(--w-muted);border:1px solid var(--w-section-border);">Sys</span>`
+          : `<span class="px-1.5 py-0.5 rounded text-xs truncate max-w-[115px]" style="background:var(--w-accent-bg);color:var(--w-accent);border:1px solid rgba(96,205,255,0.35);">${outAl} · ${inAl}</span>`;
+        rightInlineCtrl = `
+          <div class="flex items-center gap-1 shrink-0">
+            ${routeChip}
+            ${isPlaying ? renderMuteButton(app.muted, 'out', `toggleAppMute('${app.id}')`, app.muted ? `Unmute ${meta.name}` : `Mute ${meta.name}`, 'xs') : ''}
+          </div>
+        `;
+      } else if (isPlaying) {
+        const trackBg = `linear-gradient(to right, var(--w-accent) 0%, var(--w-accent) ${app.vol}%, var(--w-track) ${app.vol}%, var(--w-track) 100%)`;
+        rightInlineCtrl = state.compact ? `
+          <div class="flex items-center gap-1 shrink-0">
+            ${renderMuteButton(app.muted, 'out', `toggleAppMute('${app.id}')`, app.muted ? `Unmute ${meta.name}` : `Mute ${meta.name}`, 'xs')}
+          </div>
+        ` : `
+          <div class="flex items-center gap-1.5 shrink-0" onwheel="wheelVol(event, 'app', '${app.id}')">
+            ${renderMuteButton(app.muted, 'out', `toggleAppMute('${app.id}')`, app.muted ? `Unmute ${meta.name}` : `Mute ${meta.name}`, 'xs')}
+            <input type="range" min="0" max="100" value="${app.vol}" oninput="setAppVol('${app.id}', this.value)"
+              title="${meta.name} playback volume (scroll wheel ±5%)"
+              class="fluent-range w-[76px]"
+              style="--slider-accent:var(--w-accent);background:${trackBg};" />
+            <span class="text-xs w-8 text-right tabular-nums" style="color:var(--w-muted);">${app.vol}%</span>
+          </div>
+        `;
+      } else {
+        rightInlineCtrl = `
+          <span class="px-1.5 py-0.5 rounded text-xs shrink-0" style="background:var(--w-control);color:var(--w-muted);border:1px solid var(--w-section-border);">
+            ${isOffline ? 'Offline' : 'Idle'}
+          </span>
+        `;
+      }
+
+      const expandedRows = app.collapsed ? '' : `
+        <div class="space-y-1 pt-1.5">
+          <div class="flex items-center gap-1.5">
+            <span class="w-6 text-xs font-semibold shrink-0" style="color:var(--w-accent);">Out</span>
+            ${renderQuickChipRow('out', app.out, true, `setAppRoute('${app.id}','out',`)}
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-6 text-xs font-semibold shrink-0" style="color:var(--w-success);">In</span>
+            ${renderQuickChipRow('in', app.in, true, `setAppRoute('${app.id}','in',`)}
+          </div>
+        </div>
+      `;
+
+      return `
+        <div draggable="true"
+          ondragstart="onCardDragStart(event, ${index})"
+          ondragover="onCardDragOver(event, this)"
+          ondragleave="onCardDragLeave(this)"
+          ondrop="onCardDrop(event, ${index}, this)"
+          ondragend="onCardDragEnd()"
+          class="app-card rounded-[10px] px-2 py-1.5 transition"
+          style="background:var(--w-section);border:1px solid var(--w-section-border);${customStripe}">
+          <div class="flex items-center gap-1">
+            <span class="w-4 h-6 flex items-center justify-center text-xs cursor-grab active:cursor-grabbing shrink-0" style="color:var(--w-muted);" title="Drag to reorder">⋮⋮</span>
+            <button onclick="toggleAppCollapse('${app.id}')"
+              title="${app.collapsed ? 'Tap to expand quick buttons' : 'Tap to collapse to 1 line'}"
+              class="btn-semantic flex-1 min-w-0 flex items-center gap-1.5 px-1 py-0.5 rounded-md cursor-pointer text-left">
+              <span class="shrink-0" style="${isOffline ? 'filter:grayscale(0.75);opacity:0.55;' : ''}">${meta.icon}</span>
+              <span class="text-xs font-semibold truncate" style="color:var(--w-text);">${meta.name}</span>
+              ${statusDot}
+              <span class="shrink-0" style="color:var(--w-muted);">${app.collapsed ? SVG.chevRight : SVG.chevDown}</span>
+            </button>
+            ${rightInlineCtrl}
+            <button onclick="removeApp('${app.id}')" title="Remove ${meta.name} from Focus Apps"
+              class="btn-semantic w-6 h-6 rounded-md flex items-center justify-center text-xs shrink-0 cursor-pointer"
+              style="color:var(--w-muted);">✕</button>
+          </div>
+          ${expandedRows}
+        </div>
+      `;
+    }
+
+    function renderAddAppView() {
+      const pinnedIds = new Set(state.pinnedApps.map(a => a.id));
+      const q = state.searchQuery.trim().toLowerCase();
+      const avail = state.catalog.filter(c => !pinnedIds.has(c.id) && (!q || c.name.toLowerCase().includes(q) || c.exe.toLowerCase().includes(q)));
+      const running = avail.filter(c => c.running);
+      const installed = avail.filter(c => !c.running);
+
+      return `
+        <div class="rounded-[11px] p-2.5 space-y-2.5" style="background:var(--w-section);border:1px solid var(--w-accent);">
+          <div class="flex items-center justify-between">
+            <button onclick="state.view='main';render();"
+              class="btn-semantic px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer"
+              style="background:var(--w-control);border:1px solid var(--w-section-border);color:var(--w-text);">← Back</button>
+            <span class="text-xs font-semibold tracking-wide" style="color:var(--w-muted);">ADD APP</span>
+            <span class="w-12"></span>
+          </div>
+
+          <div class="relative flex items-center rounded-[8px] px-2.5"
+            style="background:var(--w-control);border:1px solid ${state.searchQuery ? 'var(--w-accent)' : 'var(--w-control-border)'};">
+            <span class="shrink-0 mr-2" style="color:var(--w-muted);">${SVG.search}</span>
+            <input id="picker-search" type="text" value="${state.searchQuery}"
+              oninput="state.searchQuery=this.value;renderAddResultsOnly();"
+              placeholder="Search running or installed apps…"
+              class="w-full py-2 text-xs bg-transparent outline-none" style="color:var(--w-text);" />
+            ${state.searchQuery ? `
+              <button onclick="state.searchQuery='';render();" title="Clear search"
+                class="w-6 h-6 rounded-md flex items-center justify-center text-xs shrink-0 cursor-pointer"
+                style="color:var(--w-muted);">✕</button>
+            ` : ''}
+          </div>
+
+          <div id="picker-results" class="space-y-2">
+            ${buildAddResultsHtml(running, installed)}
+          </div>
+
+          <div class="flex items-center justify-between pt-2" style="border-top:1px solid var(--w-section-border);">
+            <span class="text-xs" style="color:var(--w-muted);">Don't see your app?</span>
+            <button onclick="showToast('Opened .exe file browser')"
+              class="btn-semantic px-2.5 py-1.5 rounded-[7px] text-xs cursor-pointer"
+              style="background:var(--w-control);border:1px solid var(--w-section-border);color:var(--w-text);">Browse .exe…</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildAddResultsHtml(running, installed) {
+      if (!running.length && !installed.length) {
+        return `<div class="text-xs py-2 text-center" style="color:var(--w-muted);">No matching apps found. Try Browse .exe… below.</div>`;
+      }
+      const row = (c) => `
+        <button onclick="addApp('${c.id}')"
+          class="btn-semantic w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-[8px] cursor-pointer text-left"
+          style="background:var(--w-control);border:1px solid var(--w-section-border);">
+          <div class="flex items-center gap-2.5 min-w-0">
+            ${c.icon}
+            <div class="min-w-0">
+              <div class="text-xs font-medium truncate" style="color:var(--w-text);">${c.name}</div>
+              <div class="text-xs truncate" style="color:var(--w-muted);">${c.exe}</div>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-md text-xs font-semibold shrink-0" style="background:var(--w-accent);color:var(--w-accent-fg);">+ Add</span>
+        </button>
+      `;
+      let html = '';
+      if (running.length) {
+        html += `<div class="space-y-1.5"><div class="text-xs font-semibold" style="color:var(--w-success);">Running Now</div>${running.map(row).join('')}</div>`;
+      }
+      if (installed.length) {
+        html += `<div class="space-y-1.5"><div class="text-xs font-semibold" style="color:var(--w-muted);">Installed (Not Running)</div>${installed.map(row).join('')}</div>`;
+      }
+      return html;
+    }
+
+    function renderAddResultsOnly() {
+      const el = document.getElementById('picker-results');
+      if (!el) return;
+      const pinnedIds = new Set(state.pinnedApps.map(a => a.id));
+      const q = state.searchQuery.trim().toLowerCase();
+      const avail = state.catalog.filter(c => !pinnedIds.has(c.id) && (!q || c.name.toLowerCase().includes(q) || c.exe.toLowerCase().includes(q)));
+      el.innerHTML = buildAddResultsHtml(avail.filter(c => c.running), avail.filter(c => !c.running));
+    }
+
+    function renderFluentSwitch(label, sublabel, checked, onClickExpr) {
+      return `
+        <button onclick="${onClickExpr}" class="w-full flex items-center justify-between gap-2 py-1.5 px-1 text-left cursor-pointer">
+          <div class="min-w-0">
+            <div class="text-xs font-medium" style="color:var(--w-text);">${label}</div>
+            ${sublabel ? `<div class="text-xs" style="color:var(--w-muted);">${sublabel}</div>` : ''}
+          </div>
+          <span class="fluent-switch"
+            style="background:${checked ? 'var(--w-accent)' : 'var(--w-control)'};border:1px solid ${checked ? 'var(--w-accent)' : 'var(--w-card-border)'};">
+            <span class="fluent-switch-knob"
+              style="left:${checked ? '20px' : '2px'};background:${checked ? 'var(--w-accent-fg)' : 'var(--w-muted)'};"></span>
+          </span>
+        </button>
+      `;
+    }
+
+    function renderSettingsView() {
+      const presets = [
+        { v: 100, l: '100% Normal' },
+        { v: 125, l: '125% Touch' },
+        { v: 145, l: '145% Large' }
+      ];
+
+      const devAliasCard = (title, flow, accentVar) => {
+        const list = flow === 'out' ? state.outputs : state.inputs;
+        const shown = list.filter(d => !d.hidden).length;
+        return `
+          <div class="rounded-[9px] p-2.5 space-y-1.5" style="background:var(--w-control);border:1px solid var(--w-section-border);">
+            <div class="flex items-center justify-between text-xs pb-1.5" style="border-bottom:1px solid var(--w-section-border);">
+              <span class="font-semibold" style="color:${accentVar};">${title} &amp; ALIASES</span>
+              <span style="color:var(--w-muted);">${shown}/${list.length} shown</span>
+            </div>
+            ${list.map(d => {
+              const vis = !d.hidden;
+              return `
+                <div class="flex items-center gap-2 py-0.5 text-xs">
+                  <button onclick="toggleDeviceVisible('${flow}','${d.id}')" title="${vis ? 'Hide device' : 'Show device'}"
+                    class="w-[18px] h-[18px] rounded-[5px] flex items-center justify-center shrink-0 cursor-pointer"
+                    style="background:${vis ? accentVar : 'transparent'};border:1.2px solid ${vis ? accentVar : 'var(--w-card-border)'};color:var(--w-accent-fg);">
+                    ${vis ? SVG.check : ''}
+                  </button>
+                  <span class="flex-1 min-w-0 truncate ${vis ? '' : 'line-through'}" title="${d.full}" style="color:${vis ? 'var(--w-text)' : 'var(--w-muted)'};">${d.full}</span>
+                  <input type="text" maxlength="12" value="${d.alias}"
+                    oninput="updateDeviceAlias('${flow}','${d.id}', this.value)"
+                    title="Short button alias (max 12 chars)"
+                    placeholder="Alias"
+                    class="w-[74px] px-2 py-1 rounded-[6px] text-xs font-medium text-center shrink-0 outline-none"
+                    style="background:var(--w-section);border:1px solid var(--w-control-border);color:var(--w-text);" />
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      };
+
+      return `
+        <div class="rounded-[11px] p-2.5 space-y-2.5" style="background:var(--w-section);border:1px solid var(--w-section-border);">
+          <div class="flex items-center justify-between">
+            <button onclick="state.view='main';render();"
+              class="btn-semantic px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer"
+              style="background:var(--w-control);border:1px solid var(--w-section-border);color:var(--w-text);">← Back</button>
+            <span class="text-xs font-semibold tracking-wide" style="color:var(--w-muted);">SETTINGS</span>
+            <span class="w-12"></span>
+          </div>
+
+          ${devAliasCard('OUTPUTS', 'out', 'var(--w-accent)')}
+          ${devAliasCard('INPUTS', 'in', 'var(--w-success)')}
+
+          <div class="rounded-[9px] px-2.5 py-1.5 space-y-0.5" style="background:var(--w-control);border:1px solid var(--w-section-border);">
+            ${renderFluentSwitch('Compact Mode', 'Hide volume sliders (keep 1-tap buttons & mute)', state.compact, "state.compact=!state.compact;showToast(state.compact?'Compact Mode enabled':'Sliders shown');render();")}
+            <div class="h-px" style="background:var(--w-section-border);"></div>
+            ${renderFluentSwitch('Start with Windows', '', state.startup, "state.startup=!state.startup;showToast(state.startup?'Auto-start enabled':'Auto-start disabled');render();")}
+            <div class="h-px" style="background:var(--w-section-border);"></div>
+            ${renderFluentSwitch('Global Hotkeys', 'Ctrl+Alt+S show · Ctrl+Alt+M mute mic', state.hotkeys, "state.hotkeys=!state.hotkeys;render();")}
+          </div>
+
+          <div class="rounded-[9px] p-2.5 space-y-2" style="background:var(--w-control);border:1px solid var(--w-section-border);">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold" style="color:var(--w-accent);">UI SIZE (THIS MONITOR)</span>
+              <span style="color:var(--w-muted);">Display 2</span>
+            </div>
+            <div class="grid grid-cols-[46px_1fr_46px] gap-1.5 items-center">
+              <button onclick="adjustScale(-10)" title="Smaller (Ctrl -)"
+                class="btn-semantic h-8 rounded-[7px] text-base font-semibold flex items-center justify-center cursor-pointer"
+                style="background:var(--w-section);border:1px solid var(--w-section-border);color:var(--w-text);">−</button>
+              <button onclick="setScale(100)" title="Tap to reset to 100% (Ctrl 0)"
+                class="btn-semantic h-8 rounded-[7px] text-xs font-semibold tabular-nums flex items-center justify-center cursor-pointer"
+                style="background:transparent;border:1px solid var(--w-section-border);color:var(--w-text);">${state.scale}%</button>
+              <button onclick="adjustScale(10)" title="Larger (Ctrl +)"
+                class="btn-semantic h-8 rounded-[7px] text-base font-semibold flex items-center justify-center cursor-pointer"
+                style="background:var(--w-section);border:1px solid var(--w-section-border);color:var(--w-text);">+</button>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              ${presets.map(p => {
+                const active = state.scale === p.v;
+                return `
+                  <button onclick="setScale(${p.v})"
+                    class="btn-semantic py-1.5 rounded-md text-xs cursor-pointer ${active ? 'font-semibold' : ''}"
+                    style="background:${active ? 'var(--w-accent-bg)' : 'var(--w-section)'};border:1px solid ${active ? 'var(--w-accent)' : 'var(--w-section-border)'};color:${active ? 'var(--w-accent)' : 'var(--w-muted)'};">
+                    ${p.l}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="rounded-[9px] p-2.5 space-y-2" style="background:var(--w-control);border:1px solid var(--w-section-border);">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold" style="color:var(--w-accent);">APPEARANCE</span>
+              <span style="color:var(--w-muted);">Windows 11 Sync</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              ${['Auto', 'Dark', 'Light'].map(t => {
+                const active = state.themePref === t;
+                return `
+                  <button onclick="state.themePref='${t}';state.widgetTheme='${t === 'Light' ? 'light' : 'dark'}';render();"
+                    class="btn-semantic py-1.5 rounded-md text-xs cursor-pointer ${active ? 'font-semibold' : ''}"
+                    style="background:${active ? 'var(--w-accent-bg)' : 'var(--w-section)'};border:1px solid ${active ? 'var(--w-accent)' : 'var(--w-section-border)'};color:${active ? 'var(--w-accent)' : 'var(--w-muted)'};">
+                    ${t}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-0.5">
+            <button onclick="showToast('Position reset')"
+              class="btn-semantic py-1.5 rounded-[7px] text-xs cursor-pointer"
+              style="background:var(--w-control);border:1px solid var(--w-section-border);color:var(--w-text);">Reset Position</button>
+            <button onclick="showToast('Quit App triggered')"
+              class="btn-semantic py-1.5 rounded-[7px] text-xs font-medium cursor-pointer"
+              style="background:var(--w-control);border:1px solid var(--w-section-border);color:var(--w-error);">Quit App</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTray() {
+      const dot = document.getElementById('tray-mute-dot');
+      const note = document.getElementById('tray-status-note');
+      const menu = document.getElementById('tray-menu');
+
+      dot.classList.toggle('hidden', !state.system.inMuted);
+      note.textContent = state.system.inMuted ? '· Red badge (Mic Muted)' : '· Click icon for menu';
+
+      menu.classList.toggle('hidden', !state.trayMenuOpen);
+      if (!state.trayMenuOpen) return;
+
+      menu.innerHTML = `
+        <button onclick="state.trayMenuOpen=false;render();" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-[var(--content)] font-semibold cursor-pointer">Show / Hide Widget</button>
+        <div class="h-px bg-[var(--border)] my-1"></div>
+        <button onclick="toggleSystemMute('out')" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-[var(--content)] flex items-center justify-between cursor-pointer">
+          <span>Mute System Output</span>
+          <span class="font-semibold ${state.system.outMuted ? 'text-[var(--error)]' : 'text-[var(--muted-foreground)]'}">${state.system.outMuted ? 'Muted' : 'On'}</span>
+        </button>
+        <button onclick="toggleSystemMute('in')" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-[var(--content)] flex items-center justify-between cursor-pointer">
+          <span>Mute System Mic</span>
+          <span class="font-semibold ${state.system.inMuted ? 'text-[var(--error)]' : 'text-[var(--muted-foreground)]'}">${state.system.inMuted ? 'Muted' : 'On'}</span>
+        </button>
+        <div class="h-px bg-[var(--border)] my-1"></div>
+        <div class="px-2.5 py-1 text-[var(--muted-foreground)]">System Output ▸</div>
+        <div class="px-2.5 py-1 text-[var(--muted-foreground)]">System Input ▸</div>
+        <div class="h-px bg-[var(--border)] my-1"></div>
+        <button onclick="state.compact=!state.compact;state.trayMenuOpen=false;render();" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-[var(--content)] flex items-center justify-between cursor-pointer">
+          <span>Compact Mode</span>
+          <span>${state.compact ? '✓' : ''}</span>
+        </button>
+      `;
+    }
+
+    function renderCallouts() {
+      const list = document.getElementById('callout-list');
+      list.innerHTML = CALLOUTS.map(c => {
+        const active = state.activeCallout === c.id;
+        return `
+          <button onclick="activateCallout('${c.id}')"
+            class="w-full text-left p-2.5 rounded-xl border transition cursor-pointer ${active ? 'border-[var(--primary)] bg-[var(--content)]' : 'border-[var(--border)] bg-transparent hover:bg-[var(--content)]'}">
+            <div class="flex items-center justify-between gap-2 mb-0.5">
+              <span class="text-xs font-semibold text-[var(--foreground)]">${c.title}</span>
+              <span class="px-1.5 py-0.5 rounded text-xs font-medium shrink-0 bg-[var(--content)] border border-[var(--border)] text-[var(--primary)]">${c.tag}</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${c.desc}</p>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function activateCallout(id) {
+      state.activeCallout = id;
+      const item = CALLOUTS.find(c => c.id === id);
+      if (item) item.action();
+      renderCallouts();
+    }
+
+    function render() {
+      const dBtn = document.getElementById('theme-dark');
+      const lBtn = document.getElementById('theme-light');
+      dBtn.className = `px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${state.widgetTheme === 'dark' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}`;
+      lBtn.className = `px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${state.widgetTheme === 'light' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}`;
+
+      document.querySelectorAll('.scenario-btn').forEach(btn => {
+        const s = btn.dataset.scenario;
+        const isMatch = (s === 'standard' && state.view === 'main' && !state.compact && !state.system.inMuted)
+          || (s === 'compact' && state.view === 'main' && state.compact)
+          || (s === 'mic-muted' && state.view === 'main' && state.system.inMuted)
+          || (s === 'add-app' && state.view === 'add')
+          || (s === 'settings' && state.view === 'settings');
+        btn.className = isMatch
+          ? 'scenario-btn px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--primary)] bg-[var(--card)] text-[var(--primary)] transition cursor-pointer'
+          : 'scenario-btn px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition cursor-pointer';
+      });
+
+      const widget = document.getElementById('win-widget');
+      widget.setAttribute('data-widget-theme', state.widgetTheme);
+
+      const hdrDot = document.getElementById('hdr-dot');
+      const micPill = document.getElementById('hdr-mic-pill');
+      hdrDot.style.background = state.system.inMuted ? 'var(--w-error)' : 'var(--w-success)';
+      micPill.classList.toggle('hidden', !state.system.inMuted);
+      micPill.classList.toggle('inline-flex', state.system.inMuted);
+
+      document.getElementById('header-actions').innerHTML = renderHeaderActions();
+
+      const body = document.getElementById('widget-body');
+      if (state.view === 'settings') body.innerHTML = renderSettingsView();
+      else if (state.view === 'add') body.innerHTML = renderAddAppView();
+      else body.innerHTML = renderMainView();
+
+      renderTray();
+      renderCallouts();
+
+      requestAnimationFrame(() => {
+        const hEl = document.getElementById('height-readout');
+        if (hEl && widget) hEl.textContent = `Height: ${Math.round(widget.getBoundingClientRect().height)} px`;
+      });
+    }
+
+    initState();
+    render();
+  </script>
+</body>
+</html>

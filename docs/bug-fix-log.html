@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AudioRoute — Changes, Bugs &amp; Fixes Log</title>
+  <style>
+    :root {
+      color-scheme: dark light;
+      --bg: #0f1117;
+      --surface: #171a22;
+      --surface-2: #1f2430;
+      --border: #2c3344;
+      --text: #eef1f7;
+      --muted: #9aa3b5;
+      --accent: #60cdff;
+      --success: #6ee7b7;
+      --warning: #fbbf24;
+      --error: #f87171;
+      --critical: #fb7185;
+      --qa: #c084fc;
+      --ui: #34d399;
+      --user: #fbbf24;
+      --dev: #94a3b8;
+      --code-bg: #232836;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f6f8fb;
+        --surface: #ffffff;
+        --surface-2: #f0f3f8;
+        --border: #d8dee9;
+        --text: #161b26;
+        --muted: #556075;
+        --accent: #0067c0;
+        --success: #0f7b4c;
+        --warning: #b45309;
+        --error: #dc2626;
+        --critical: #be123c;
+        --qa: #7e22ce;
+        --ui: #047857;
+        --user: #b45309;
+        --dev: #475569;
+        --code-bg: #e9eef6;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px 20px 64px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .container { max-width: 1000px; margin: 0 auto; }
+
+    header {
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    h1 { margin: 0 0 6px; font-size: 24px; font-weight: 650; letter-spacing: -0.02em; }
+    .subtitle { margin: 0 0 14px; color: var(--muted); font-size: 13.5px; }
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    a.nav-link {
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--accent);
+    }
+    a.nav-link:hover { border-color: var(--accent); }
+
+    /* KPI Summary Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .kpi-label {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .kpi-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .kpi-sub { font-size: 12px; color: var(--muted); font-weight: 500; }
+
+    /* Filter Toolbar */
+    .toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .filter-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      min-width: 62px;
+    }
+    .fbtn {
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .fbtn:hover { color: var(--text); border-color: var(--accent); }
+    .fbtn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--surface);
+    }
+    .search-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+    .search-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+    .count-badge {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    /* Milestone Sections */
+    .milestone { margin-bottom: 26px; }
+    .milestone.hidden { display: none; }
+    .milestone-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .milestone-title {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 650;
+      color: var(--accent);
+    }
+    .milestone-date { font-size: 12.5px; color: var(--muted); font-weight: 500; }
+
+    /* Badges */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2.5px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .pill.id { font-family: "Cascadia Code", Consolas, monospace; color: var(--text); background: var(--code-bg); }
+    .pill.src-qa { border-color: var(--qa); color: var(--qa); background: rgba(192, 132, 252, 0.12); }
+    .pill.src-ui { border-color: var(--ui); color: var(--ui); background: rgba(52, 211, 153, 0.12); }
+    .pill.src-user { border-color: var(--user); color: var(--user); background: rgba(251, 191, 36, 0.12); }
+    .pill.src-dev { border-color: var(--dev); color: var(--dev); background: rgba(148, 163, 184, 0.12); }
+    .pill.sev-critical { border-color: var(--critical); color: var(--critical); background: rgba(251, 113, 133, 0.15); }
+    .pill.sev-high { border-color: var(--error); color: var(--error); background: rgba(248, 113, 113, 0.12); }
+    .pill.sev-medium { border-color: var(--warning); color: var(--warning); background: rgba(251, 191, 36, 0.12); }
+    .pill.sev-low { border-color: var(--accent); color: var(--accent); background: rgba(96, 205, 255, 0.10); }
+    .pill.kind-change { border-color: var(--accent); color: var(--accent); background: rgba(96, 205, 255, 0.12); }
+    .pill.status-fixed { border-color: var(--success); color: var(--success); }
+
+    /* Entry Cards */
+    .entry {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 13px 16px;
+      margin-bottom: 10px;
+      border-left: 3px solid var(--border);
+    }
+    .entry.hidden { display: none; }
+    .entry[data-source="qa"] { border-left-color: var(--qa); }
+    .entry[data-source="ui"] { border-left-color: var(--ui); }
+    .entry[data-source="user"] { border-left-color: var(--user); }
+    .entry[data-source="dev"] { border-left-color: var(--dev); }
+    .entry[data-kind="change"] { border-left-color: var(--accent); }
+
+    .entry-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+    .entry-title-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+    .entry-title {
+      font-size: 14.5px;
+      font-weight: 650;
+      color: var(--text);
+      margin: 0;
+    }
+    .badges { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .row { margin: 4px 0; color: var(--text); font-size: 13.5px; }
+    .label { font-weight: 600; color: var(--muted); margin-right: 4px; }
+    code {
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 12px;
+      background: var(--code-bg);
+      padding: 1.5px 5px;
+      border-radius: 4px;
+    }
+    .files {
+      margin-top: 7px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .empty-state {
+      display: none;
+      text-align: center;
+      padding: 32px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>AudioRoute — Changelog, Bugs &amp; Fixes</h1>
+      <p class="subtitle">
+        Every feature change and resolved bug organized by milestone, issue type, severity, and origin (<strong>UI Designer</strong>, <strong>QA Report</strong>, <strong>User Testing</strong>, or <strong>Dev / Build</strong>).
+      </p>
+      <div class="nav">
+        <a class="nav-link" href="./audio-route-spec-v2.html">Spec v2.2</a>
+        <a class="nav-link" href="./audio-route-ui-v2.html">Interactive UI v2</a>
+        <a class="nav-link" href="./qa-test-report-v2.2.html">QA Report v2.2 (PASS)</a>
+        <a class="nav-link" href="./qa-test-report-v2.html">QA Report v2.0 (PASS)</a>
+        <a class="nav-link" href="./qa-test-report.html">QA Report v1 (14 Findings)</a>
+        <a class="nav-link" href="./audio-route-spec.html">Spec v1 (Archive)</a>
+      </div>
+    </header>
+
+    <!-- Summary KPI Cards -->
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Total Logged</div>
+        <div class="kpi-value">65 <span class="kpi-sub">32 Changes · 33 Bugs</span></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label" style="color:var(--ui)">UI Designer · Spec v2</div>
+        <div class="kpi-value">14 <span class="kpi-sub">9 v2.0 · 2 v2.1 · 3 v2.2</span></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label" style="color:var(--qa)">From QA Reports</div>
+        <div class="kpi-value">21 <span class="kpi-sub">14/14 v1 · 4/4 v2 · 3/3 v2.2 Fixed</span></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label" style="color:var(--user)">From User Testing</div>
+        <div class="kpi-value">8 <span class="kpi-sub">Bugs · +17 Design/UX</span></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label" style="color:var(--dev)">Caught in Dev / Build</div>
+        <div class="kpi-value">4 <span class="kpi-sub">COM, WPF, SDK, Build</span></div>
+      </div>
+    </div>
+
+    <!-- Interactive Filter & Search Toolbar -->
+    <div class="toolbar">
+      <div class="filter-row">
+        <span class="filter-label">Type:</span>
+        <button class="fbtn active" data-group="kind" data-val="all" onclick="setFilter('kind','all',this)">All</button>
+        <button class="fbtn" data-group="kind" data-val="bug" onclick="setFilter('kind','bug',this)">Bug Fixes (33)</button>
+        <button class="fbtn" data-group="kind" data-val="change" onclick="setFilter('kind','change',this)">Changes &amp; Features (32)</button>
+      </div>
+      <div class="filter-row">
+        <span class="filter-label">Source:</span>
+        <button class="fbtn active" data-group="source" data-val="all" onclick="setFilter('source','all',this)">All Sources</button>
+        <button class="fbtn" data-group="source" data-val="ui" onclick="setFilter('source','ui',this)">UI Designer</button>
+        <button class="fbtn" data-group="source" data-val="qa" onclick="setFilter('source','qa',this)">QA Report</button>
+        <button class="fbtn" data-group="source" data-val="user" onclick="setFilter('source','user',this)">User Testing / Design</button>
+        <button class="fbtn" data-group="source" data-val="dev" onclick="setFilter('source','dev',this)">Dev / Build</button>
+      </div>
+      <div class="filter-row">
+        <span class="filter-label">Severity:</span>
+        <button class="fbtn active" data-group="sev" data-val="all" onclick="setFilter('sev','all',this)">Any</button>
+        <button class="fbtn" data-group="sev" data-val="critical" onclick="setFilter('sev','critical',this)">Critical</button>
+        <button class="fbtn" data-group="sev" data-val="high" onclick="setFilter('sev','high',this)">High</button>
+        <button class="fbtn" data-group="sev" data-val="medium" onclick="setFilter('sev','medium',this)">Medium</button>
+        <button class="fbtn" data-group="sev" data-val="low" onclick="setFilter('sev','low',this)">Low</button>
+      </div>
+      <div class="search-row">
+        <input id="search-box" class="search-input" type="text" placeholder="Search by ID (e.g. QA #1, C26, B25), keyword, or file..." oninput="applyFilters()" />
+        <span id="visible-count" class="count-badge">Showing 65 of 65 entries</span>
+      </div>
+    </div>
+
+    <div id="empty-state" class="empty-state">No entries match the current filters.</div>
+
+    <!-- ================================================================ -->
+    <!-- MILESTONE 7: SPEC v2.2 1-TAP ALIAS BUTTONS & COMPACT DENSITY     -->
+    <!-- ================================================================ -->
+    <section class="milestone">
+      <div class="milestone-header">
+        <h2 class="milestone-title">v2.2 — 1-Tap Short Alias Buttons, Custom Device Order &amp; Ultra-Compact Density</h2>
+        <span class="milestone-date">2026-12-14 · Spec v2.2 + custom device button reordering verified live on ARM64</span>
+      </div>
+
+      <article class="entry" data-kind="change" data-source="user" data-sev="none">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">C32</span>
+            <h3 class="entry-title">Rebranded Entire Project, App UI, Binaries &amp; GitHub Repo to AudioRoute (audio-route)</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-user">User Feedback</span>
+            <span class="pill kind-change">Branding / Release</span>
+            <span class="pill">GitHub Portfolio</span>
+            <span class="pill status-fixed">Implemented</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Change:</span> Renamed the entire project, folder (<code>C:\Users\k-ar\AudioRoute</code>), project file (<code>AudioRoute.csproj</code>), C# namespaces/mutex/startup key (<code>AudioRoute</code>), window/header/tray labels, build outputs (<code>AudioRoute-win-arm64.exe</code> &amp; <code>AudioRoute-win-x64.exe</code>), docs (<code>docs/audio-route-*.html</code>), CI workflow, and <code>README.md</code> to <strong>AudioRoute</strong> and published <code>main</code> + <code>v2.2.1</code> to <code>https://github.com/arpkan/audio-route</code>.</div>
+        <div class="files">Files: <code>AudioRoute.csproj</code>, <code>build.ps1</code>, <code>README.md</code>, <code>.github/workflows/build-and-release.yml</code>, <code>src/*.cs</code>, <code>docs/audio-route-*.html</code></div>
+      </article>
+
+      <article class="entry" data-kind="change" data-source="user" data-sev="none">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">C31</span>
+            <h3 class="entry-title">Multi-Architecture Builds (win-arm64 &amp; win-x64) &amp; GitHub Portfolio Setup</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-user">User Feedback</span>
+            <span class="pill kind-change">Build / Release</span>
+            <span class="pill">ARM64 + x64 · CI</span>
+            <span class="pill status-fixed">Implemented</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Change:</span> Updated <code>SoundSwitcher.csproj</code> with <code>RuntimeIdentifiers = win-arm64;win-x64</code> and assembly version metadata (<code>2.2.1</code>), upgraded <code>build.ps1</code> with <code>-Arch arm64 | x64 | all</code> producing standalone <code>dist/SoundSwitcher-win-arm64.exe</code> (<code>PE 0xAA64</code>) and <code>dist/SoundSwitcher-win-x64.exe</code> (<code>PE 0x8664</code>, live launch verified), and added portfolio-ready <code>README.md</code>, <code>.gitignore</code> (excluding binaries and personal <code>settings.json</code>), MIT <code>LICENSE</code>, and a GitHub Actions CI/Release workflow with SHA-256 checksums.</div>
+        <div class="files">Files: <code>SoundSwitcher.csproj</code>, <code>build.ps1</code>, <code>README.md</code>, <code>.gitignore</code>, <code>LICENSE</code>, <code>.github/workflows/build-and-release.yml</code></div>
+      </article>
+
+      <article class="entry" data-kind="change" data-source="user" data-sev="none">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">C30</span>
+            <h3 class="entry-title">Unified Project, Folder, Executable &amp; Documentation Naming to Sound Switcher</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-user">User Feedback</span>
+            <span class="pill kind-change">Refactor / Naming</span>
+            <span class="pill">Project &amp; Docs</span>
+            <span class="pill status-fixed">Implemented</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Change:</span> Standardized naming across the workspace, build, runtime, and docs to <strong>Sound Switcher</strong>: renamed folder to <code>C:\Users\k-ar\Sound Switcher\</code>, project to <code>SoundSwitcher.csproj</code> (with <code>AssemblyTitle</code> / <code>Product = "Sound Switcher"</code>), C# namespaces/mutex/startup key to <code>SoundSwitcher</code> (with automatic legacy cleanup &amp; migration of the Windows Startup entry), executable to <code>SoundSwitcher.exe</code>, and documentation files to <code>docs/sound-switcher-*.html</code> with all cross-links updated.</div>
+        <div class="files">Files: <code>SoundSwitcher.csproj</code>, <code>build.ps1</code>, <code>src/*.cs</code>, <code>docs/sound-switcher-*.html</code>, <code>docs/*.html</code></div>
+      </article>
+
+      <article class="entry" data-kind="bug" data-source="qa" data-sev="low">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">B33</span>
+            <h3 class="entry-title">Spec §2.1 Touch Target Wording Out of Sync With v2.2 Compact Controls</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-qa">QA Report v2.2 · L3</span>
+            <span class="pill sev-low">Low</span>
+            <span class="pill">Docs</span>
+            <span class="pill status-fixed">Fixed</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Issue:</span> Spec §2.1 still described all buttons and handles as <code>30×30 DIP</code>, whereas v2.2 tightened quick-switch chips to <code>26 px</code> and inline Focus App mute buttons to <code>24×24</code> (and subsequent touch fixes widened sliders to <code>28 px</code> bands and drag handles to <code>28×30 DIP</code>).</div>
+        <div class="row"><span class="label">Fix:</span> Updated §2.1, §3.1, and §3.2 in <code>docs/audio-route-spec-v2.html</code> so documented dimensions match the implemented v2.2 compact and touch-ergonomic controls accurately.</div>
+        <div class="files">Files: <code>docs/audio-route-spec-v2.html</code></div>
+      </article>
+
+      <article class="entry" data-kind="bug" data-source="qa" data-sev="low">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">B32</span>
+            <h3 class="entry-title">Keystroke-Level Disk Writes &amp; Focus Loss on Device Refresh During Alias Typing</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-qa">QA Report v2.2 · L2</span>
+            <span class="pill sev-low">Low</span>
+            <span class="pill">Responsiveness</span>
+            <span class="pill status-fixed">Fixed</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Issue:</span> <code>aliasBox.TextChanged</code> called <code>SettingsManager.Save()</code> and rebuilt System/Focus App chips synchronously on every character typed, and an external Windows audio device change while typing rebuilt Settings rows and dropped focus from the active box.</div>
+        <div class="row"><span class="label">Fix:</span> Added a <code>200 ms</code> <code>_aliasSaveTimer</code> debounce (flushed immediately on blur, Settings close, tray hide, or quit) and deferred <code>RenderSettingsDeviceLists()</code> via <code>_pendingSettingsDeviceRebuild</code> whenever an alias <code>TextBox</code> has keyboard focus.</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code></div>
+      </article>
+
+      <article class="entry" data-kind="bug" data-source="qa" data-sev="low">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">B31</span>
+            <h3 class="entry-title">Cleared Alias Box Stayed Visually Blank Until Settings Reopened</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-qa">QA Report v2.2 · L1</span>
+            <span class="pill sev-low">Low</span>
+            <span class="pill">Settings UX</span>
+            <span class="pill status-fixed">Fixed</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Issue:</span> Clearing a device's alias box to empty in Settings reverted quick buttons to <code>GenerateDefaultAlias()</code>, but after blurring (<code>LostKeyboardFocus</code>) the text box itself remained visually blank until Settings was closed and reopened.</div>
+        <div class="row"><span class="label">Fix:</span> Updated <code>aliasBox.LostKeyboardFocus</code> to repopulate <code>aliasBox.Text = defaultAlias</code> whenever the input is blank (guarded by <code>suppressTextChanged</code>) and flush the cleared override cleanly.</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code></div>
+      </article>
+
+      <article class="entry" data-kind="bug" data-source="user" data-sev="high">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">B30</span>
+            <h3 class="entry-title">Touch Drag Drops Immediately When Reordering Focus App Cards &amp; Settings Devices</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-user">User Testing</span>
+            <span class="pill sev-high">High</span>
+            <span class="pill">Touch / Drag Reorder</span>
+            <span class="pill status-fixed">Fixed</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Issue:</span> Trying to drag Focus App cards or Settings device rows by finger touch dropped the grab almost immediately instead of holding and reordering. Three WPF/Windows touchscreen conflicts caused this: (1) the parent <code>ScrollViewer</code> (<code>PanningMode.VerticalOnly</code>) hijacked vertical touch gestures via <code>ManipulationStarting</code>, (2) Windows touch press-and-hold/flicks cancelled capture after ~300 ms, and (3) calling <code>StackPanel.Children.RemoveAt()</code> mid-drag detached the captured <code>⋮⋮</code> drag handle from the visual tree, forcing WPF to release touch capture and fire <code>LostTouchCapture</code>.</div>
+        <div class="row"><span class="label">Fix:</span> Replaced live child detach/re-insert with a unified <code>DragReorderSession</code> + <code>WireDragReorderHandle</code> system that keeps the grabbed card/row attached in the visual tree during the entire drag, glides it via <code>TranslateTransform</code> (<code>ZIndex = 100</code>) while shifting sibling slots smoothly by <code>±DraggedHeight</code>, and commits the model reorder once on release. Temporarily switches <code>_mainScroll.PanningMode</code> to <code>PanningMode.None</code> (cancelling <code>ManipulationStarting</code> while dragging), disables Windows press-and-hold/flicks/tap-feedback on all drag handles and sliders, and widens <code>⋮⋮</code> grips to <code>28×30 DIP</code>. Verified live with Windows <code>InjectTouchInput</code> (450 ms hold + multi-slot vertical drag) on both Focus App cards and Settings device rows.</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code></div>
+      </article>
+
+      <article class="entry" data-kind="bug" data-source="user" data-sev="high">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">B29</span>
+            <h3 class="entry-title">Volume Sliders Difficult to Drag by Finger Touch</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-user">User Testing</span>
+            <span class="pill sev-high">High</span>
+            <span class="pill">Touch / Sliders</span>
+            <span class="pill status-fixed">Fixed</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Issue:</span> Slim sliders (<code>18–22 px</code> tall, <code>76 px</code> wide on Focus Apps) required hitting the small thumb directly; touching the track only jumped once without scrubbing continuously, and vertical finger drift could let the parent <code>ScrollViewer</code> intercept touch.</div>
+        <div class="row"><span class="label">Fix:</span> Enlarged slider vertical touch hit-zones to <code>28 px</code> with transparent full-band hit testing, thicker <code>5 px</code> tracks, <code>16–17 px</code> thumbs, and wider <code>94 px</code> Focus App sliders. Made internal <code>Track</code> parts non-hit-testable and added direct <code>PreviewTouch*</code> / <code>PreviewMouse*</code> capture handlers so touching and sliding anywhere along the bar scrubs smoothly from 0%–100% without ScrollViewer hijacking.</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code></div>
+      </article>
+
+      <article class="entry" data-kind="change" data-source="user" data-sev="none">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">C29</span>
+            <h3 class="entry-title">Drag-and-Drop Reordering for Output &amp; Input Device Quick-Switch Buttons</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-user">User Feedback</span>
+            <span class="pill kind-change">Feature</span>
+            <span class="pill">§4.2 / §7.3</span>
+            <span class="pill status-fixed">Implemented</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Change:</span> Added unified mouse &amp; touch <code>⋮⋮</code> drag handles to every device row in Settings' <strong>OUTPUTS &amp; ALIASES</strong> and <strong>INPUTS &amp; ALIASES</strong> cards, persisting <code>OutputOrder</code> / <code>InputOrder</code> in <code>settings.json</code> (while preserving unplugged device IDs) and immediately updating button order across System Default, all Focus App cards, and System Tray menus.</div>
+        <div class="files">Files: <code>src/Models.cs</code>, <code>src/SettingsManager.cs</code>, <code>src/MainWindow.cs</code>, <code>docs/audio-route-spec-v2.html</code></div>
+      </article>
+
+      <article class="entry" data-kind="change" data-source="ui" data-sev="none">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">C28</span>
+            <h3 class="entry-title">380 px Ultra-Compact Layout, Inline Focus App Header Sliders &amp; 1-Line Collapsed Strip</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-ui">UI Designer · Spec v2.2</span>
+            <span class="pill kind-change">UX / Layout</span>
+            <span class="pill">§2.1 / §3.2 · QA-04 / QA-05 / QA-08</span>
+            <span class="pill status-fixed">Implemented</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Change:</span> Widened the floating card to <code>380 px</code> logical width so 4–5 alias buttons fit on one row; moved Focus App playback mute + <code>76 px</code> slim slider + tabular <code>%</code> inline onto the app header row alongside an <code>8 px</code> live status dot (showing compact <code>Idle</code> / <code>Offline</code> chips instead of dead sliders); collapsed Focus App cards shrink to a single <code>34 px</code> row with route alias chip + clickable <code>24×24</code> mute button when <code>Playing</code>.</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code></div>
+      </article>
+
+      <article class="entry" data-kind="change" data-source="ui" data-sev="none">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">C27</span>
+            <h3 class="entry-title">Auto-Shortened GenerateDefaultAlias() &amp; Live Settings Alias Editor</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-ui">UI Designer · Spec v2.2</span>
+            <span class="pill kind-change">Feature</span>
+            <span class="pill">§3.1 / §4.2 / §7.3 · QA-06</span>
+            <span class="pill status-fixed">Implemented</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Change:</span> Added case-insensitive <code>DeviceAliases</code> persistence in <code>settings.json</code> and prefix-aware <code>GenerateDefaultAlias()</code> (clamped to ≤ 10 chars, stripping noise tokens and <code>(R)</code>/<code>(TM)</code> while keeping monitor names like <code>DELL U3425</code>). Promoted <strong>OUTPUTS &amp; ALIASES</strong> and <strong>INPUTS &amp; ALIASES</strong> to the top of Settings with <code>74 px</code> live editable alias boxes (<code>MaxLength = 12</code>) that update quick buttons immediately.</div>
+        <div class="files">Files: <code>src/Models.cs</code>, <code>src/SettingsManager.cs</code>, <code>src/ThemePalette.cs</code>, <code>src/MainWindow.cs</code></div>
+      </article>
+
+      <article class="entry" data-kind="change" data-source="ui" data-sev="none">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">C26</span>
+            <h3 class="entry-title">1-Tap Short Alias Quick-Switch Buttons Replacing Dropdown Menus</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-ui">UI Designer · Spec v2.2</span>
+            <span class="pill kind-change">Feature</span>
+            <span class="pill">§3.1 / §3.2 / §6.1 · QA-06</span>
+            <span class="pill status-fixed">Implemented</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Change:</span> Replaced all Output and Input ComboBox dropdowns across System Default and Focus Apps with 1-tap <code>WrapPanel</code> alias pill buttons (<code>26 px</code> tall, <code>MaxWidth = 104</code>, full Windows <code>FriendlyName</code> tooltips, leading <code>Sys</code> button on Focus Apps, solid <code>BrushAccent</code>/<code>BrushSuccess</code> active fills with new <code>BrushSuccessFg</code> token, dashed fallback chips for hidden active devices, and slim <code>18 px</code> System Default sliders).</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code>, <code>src/ThemePalette.cs</code></div>
+      </article>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- MILESTONE 6: SPEC v2.1 REFINEMENTS & QA v2 POLISH                -->
+    <!-- ================================================================ -->
+    <section class="milestone">
+      <div class="milestone-header">
+        <h2 class="milestone-title">v2.1 — Spec v2.1 Refinements, Portable Settings &amp; QA v2 Polish</h2>
+        <span class="milestone-date">2026-12-14 · Spec v2.1 + portable settings.json + all 4 QA v2 follow-ups verified</span>
+      </div>
+
+      <article class="entry" data-kind="change" data-source="user" data-sev="none">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">C25</span>
+            <h3 class="entry-title">Portable settings.json Saved Next to SoundWidget.exe (Auto-Migrated)</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-user">User Feedback</span>
+            <span class="pill kind-change">UX / Portability</span>
+            <span class="pill">§7.2 / §7.3</span>
+            <span class="pill status-fixed">Implemented</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Change:</span> Switched settings storage from <code>%APPDATA%\SoundWidget\settings.json</code> to portable <code>settings.json</code> directly beside <code>SoundWidget.exe</code> (with automatic one-time migration of existing preferences and fallback to <code>%APPDATA%</code> only if the executable folder is read-only).</div>
+        <div class="files">Files: <code>src/SettingsManager.cs</code>, <code>docs/audio-route-spec-v2.html</code></div>
+      </article>
+
+      <article class="entry" data-kind="change" data-source="ui" data-sev="none">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">C24</span>
+            <h3 class="entry-title">Clickable 32×30 1-Tap Mute Button on Collapsed Playing Focus App Cards</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-ui">UI Designer · Spec v2.1</span>
+            <span class="pill kind-change">Feature</span>
+            <span class="pill">§3.2 · QA-05</span>
+            <span class="pill status-fixed">Implemented</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Change:</span> Replaced the passive collapsed red <em>Muted</em> badge with a clickable <code>32×30</code> 1-tap inline mute button visible whenever a collapsed Focus App is <code>Playing</code> (turning red when muted and synced live by the 1.5 s poll timer), allowing mute/unmute without expanding the card.</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code></div>
+      </article>
+
+      <article class="entry" data-kind="change" data-source="ui" data-sev="none">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">C23</span>
+            <h3 class="entry-title">Simplified 3-Button Header &amp; Compact Mode Switch Moved to Settings</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-ui">UI Designer · Spec v2.1</span>
+            <span class="pill kind-change">UX / Layout</span>
+            <span class="pill">§2.3 / §4.2 · QA-08</span>
+            <span class="pill status-fixed">Implemented</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Change:</span> Removed the top header Compact Mode button so only <code>Pin</code>, <code>Settings</code>, and <code>Hide</code> remain (leaving Focus App headers as the sole collapse/expand control). Added a <code>Compact Mode</code> Fluent pill toggle switch inside Settings' General card (wired to <code>Checked</code>/<code>Unchecked</code> for mouse, touch, keyboard, and UIA compatibility and synced with the System Tray menu).</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code></div>
+      </article>
+
+      <article class="entry" data-kind="bug" data-source="qa" data-sev="medium">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">B25</span>
+            <h3 class="entry-title">ToggleAppPlaybackMute() Could Read Stale Inactive/Expired Session First</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-qa">QA Report v2 · M1</span>
+            <span class="pill sev-medium">Medium</span>
+            <span class="pill">Core Audio Sessions</span>
+            <span class="pill status-fixed">Fixed</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Issue:</span> On multi-process apps (e.g., Firefox/Chrome) with an inactive or expired session ahead of the active playback session, <code>ToggleAppPlaybackMute()</code> read mute state from the first enumerated session instead of the active one.</div>
+        <div class="row"><span class="label">Fix:</span> Updated <code>ToggleAppPlaybackMute()</code> to determine current mute state using the same active-session-first / skip-expired logic as <code>GetAppPlaybackState()</code> before applying <code>SetMute()</code> to all non-expired sessions for the app.</div>
+        <div class="files">Files: <code>src/AudioEngine.cs</code></div>
+      </article>
+
+      <article class="entry" data-kind="bug" data-source="qa" data-sev="low">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">B26</span>
+            <h3 class="entry-title">"?" Routing Hint Button Touch Hit-Target Below 30×30 DIP Minimum</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-qa">QA Report v2 · L1</span>
+            <span class="pill sev-low">Low</span>
+            <span class="pill">Touch Ergonomics</span>
+            <span class="pill status-fixed">Fixed</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Issue:</span> The <code>?</code> Teams/Zoom routing hint button was sized <code>20×20 DIP</code>, below the §2.1 <code>30×30 DIP</code> touch target standard.</div>
+        <div class="row"><span class="label">Fix:</span> Wrapped the compact <code>20×20</code> circular badge inside a transparent <code>30×30 DIP</code> button hit-target.</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code></div>
+      </article>
+
+      <article class="entry" data-kind="bug" data-source="qa" data-sev="low">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">B27</span>
+            <h3 class="entry-title">ParseDeviceName() Missing Webcam Mic / USB Mic / Headset Mic Prefixes</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-qa">QA Report v2 · L2</span>
+            <span class="pill sev-low">Low</span>
+            <span class="pill">Device Parsing</span>
+            <span class="pill status-fixed">Fixed</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Issue:</span> Endpoints prefixed with <code>Webcam Mic</code>, <code>USB Mic</code>, or <code>Headset Mic</code> did not swap the hardware name into the Primary slot.</div>
+        <div class="row"><span class="label">Fix:</span> Added <code>Webcam Mic</code>, <code>Webcam Microphone</code>, <code>USB Mic</code>, <code>USB Microphone</code>, and <code>Headset Mic</code> to <code>KnownEndpointPrefixes</code>.</div>
+        <div class="files">Files: <code>src/ThemePalette.cs</code></div>
+      </article>
+
+      <article class="entry" data-kind="bug" data-source="qa" data-sev="low">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">B28</span>
+            <h3 class="entry-title">Volume Percentage Text Could Flicker 1% Mid-Slider Drag</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-qa">QA Report v2 · L3</span>
+            <span class="pill sev-low">Low</span>
+            <span class="pill">Visual Polish</span>
+            <span class="pill status-fixed">Fixed</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Issue:</span> <code>VolText.Text</code> updated outside the <code>!IsSliderDragging(...)</code> guard in <code>UpdateSystemVolumeUi()</code> and <code>UpdateAppCardUiInPlace()</code>.</div>
+        <div class="row"><span class="label">Fix:</span> Moved all <code>VolText.Text</code> updates inside the <code>!IsSliderDragging(...)</code> guard blocks.</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code></div>
+      </article>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- MILESTONE 5: UI DESIGNER SPEC v2 ENHANCEMENTS                    -->
+    <!-- ================================================================ -->
+    <section class="milestone">
+      <div class="milestone-header">
+        <h2 class="milestone-title">v2.0 — UI Designer Spec v2 Enhancements</h2>
+        <span class="milestone-date">2026-12-14 · Full spec v2 implemented &amp; QA-01–QA-12 verified on ARM64</span>
+      </div>
+
+      <article class="entry" data-kind="change" data-source="ui" data-sev="none">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">C22</span>
+            <h3 class="entry-title">Live Windows 11 Dark / Light Theme Engine &amp; Appearance Selector</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-ui">UI Designer · Spec v2</span>
+            <span class="pill kind-change">Feature</span>
+            <span class="pill">§6.1 / §4.2 · QA-12</span>
+            <span class="pill status-fixed">Implemented</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Change:</span> Added <code>src/ThemePalette.cs</code> with Dark and Light frozen brush palettes bound via WPF <code>DynamicResource</code> across cards, sliders, scrollbars, checkboxes, switches, focus rings, and ComboBox popups. Persists <code>ThemePreference</code> (<code>Auto</code> / <code>Dark</code> / <code>Light</code>) in <code>settings.json</code> and listens to Windows 11 <code>AppsUseLightTheme</code> via <code>SystemEvents.UserPreferenceChanged</code> for live re-theming without restart.</div>
+        <div class="files">Files: <code>src/ThemePalette.cs</code>, <code>src/Models.cs</code>, <code>src/SettingsManager.cs</code>, <code>src/MainWindow.cs</code></div>
+      </article>
+
+      <article class="entry" data-kind="change" data-source="ui" data-sev="none">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">C21</span>
+            <h3 class="entry-title">Semantic Hover Overlay Across All Styled Buttons</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-ui">UI Designer · Spec v2</span>
+            <span class="pill kind-change">UX / Polish</span>
+            <span class="pill">§6.2 · QA-07</span>
+            <span class="pill status-fixed">Implemented</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Change:</span> Unified button templates with a non-hit-testable <code>HoverOverlay</code> border driven by <code>BrushHoverOverlay</code> / <code>BrushPressOverlay</code> so red muted buttons, active cyan header pins/toggles, active scale/theme presets, and <code>+ Add App</code> preserve their semantic hues on hover and press.</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code>, <code>src/ThemePalette.cs</code></div>
+      </article>
+
+      <article class="entry" data-kind="change" data-source="ui" data-sev="none">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">C20</span>
+            <h3 class="entry-title">Live Mic-Muted Header Pill, Cached Dual-State Tray Icon &amp; Quick-Mute Tray Menu</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-ui">UI Designer · Spec v2</span>
+            <span class="pill kind-change">Feature</span>
+            <span class="pill">§2.3 / §5.1 · QA-09</span>
+            <span class="pill status-fixed">Implemented</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Change:</span> Muting the system microphone turns the header status dot red, reveals a clickable <code>Mic Muted</code> pill (explicitly excluded from <code>WM_NCHITTEST</code> → <code>HTCAPTION</code> so tapping unmutes instead of dragging), and swaps the system tray icon to a pre-rendered cached red-badge icon (0 GDI handle growth). Added checkable <strong>Mute System Output</strong> and <strong>Mute System Mic</strong> items to the tray context menu.</div>
+        <div class="files">Files: <code>src/TrayIconManager.cs</code>, <code>src/MainWindow.cs</code></div>
+      </article>
+
+      <article class="entry" data-kind="change" data-source="ui" data-sev="none">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">C19</span>
+            <h3 class="entry-title">Smart Device Name Parsing, Full-Name Tooltips &amp; Selected Popup Checkmarks</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-ui">UI Designer · Spec v2</span>
+            <span class="pill kind-change">UX / Polish</span>
+            <span class="pill">§3.1 · QA-06</span>
+            <span class="pill status-fixed">Implemented</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Change:</span> Implemented balanced-parenthesis <code>ParseDeviceName()</code> rendering bold <strong>Primary</strong> + muted <em>Device Type</em> (swapping generic prefixes like <code>Headset Earphone (Poly BT700)</code> → <strong>Poly BT700</strong> while preserving monitor names like <code>DELL U3425WE (5- Qualcomm...)</code> → <strong>DELL U3425WE</strong>), full Windows <code>FriendlyName</code> tooltips on closed and open items, accent wash on System Default card, and right-aligned selected checkmarks.</div>
+        <div class="files">Files: <code>src/ThemePalette.cs</code>, <code>src/MainWindow.cs</code></div>
+      </article>
+
+      <article class="entry" data-kind="change" data-source="ui" data-sev="none">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">C18</span>
+            <h3 class="entry-title">Compact Mode Inline 1-Tap Mute Buttons</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-ui">UI Designer · Spec v2</span>
+            <span class="pill kind-change">Feature</span>
+            <span class="pill">§3.1 · QA-08</span>
+            <span class="pill status-fixed">Implemented</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Change:</span> Compact Mode now collapses volume sliders while placing synced <code>32×30</code> 1-tap mute buttons inline next to System Default <code>Out</code> and <code>In</code> selectors and next to <code>Out</code> on expanded Focus Apps currently <code>Playing</code>.</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code></div>
+      </article>
+
+      <article class="entry" data-kind="change" data-source="ui" data-sev="none">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">C17</span>
+            <h3 class="entry-title">3-State Focus App Cards, Full-Contrast Offline Controls, 3 px Route Stripe &amp; Teams/Zoom Hint</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-ui">UI Designer · Spec v2</span>
+            <span class="pill kind-change">Feature</span>
+            <span class="pill">§3.2 · QA-04 / QA-05</span>
+            <span class="pill status-fixed">Implemented</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Change:</span> Upgraded Focus App badges to <code>Playing</code> (with 3-bar audio icon), <code>Running</code> (Idle slider), and <code>Offline</code> (1-line <em>"Volume available when app launches"</em> caption while keeping card controls at 100% opacity and dimming only icon/badge). Added a 3 px left accent stripe on custom-routed apps, responsive 3-column header Grid with collapse chevron <code>▸</code>/<code>▾</code>, collapsed muted speaker badge, and a <code>?</code> button toggling the Teams/Zoom System Default hint.</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code></div>
+      </article>
+
+      <article class="entry" data-kind="change" data-source="ui" data-sev="none">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">C16</span>
+            <h3 class="entry-title">Slider Drag Guard, Mouse-Wheel ±5% Stepping, Tabular Numerals &amp; State-Aware Tooltips</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-ui">UI Designer · Spec v2</span>
+            <span class="pill kind-change">UX / Ergonomics</span>
+            <span class="pill">§3.2 / §3.3 · QA-04 / QA-10</span>
+            <span class="pill status-fixed">Implemented</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Change:</span> Live 1.5 s polling now updates badges, compact mute buttons, collapsed muted indicators, and volume sliders in-place via <code>AppCardUiHandles</code> while skipping slider overwrites during active mouse/touch capture. Added <code>±5%</code> mouse-wheel stepping (absorbing scroll from parent <code>ScrollViewer</code>), <code>FontNumeralAlignment.Tabular</code> on all percentages, and dynamic <em>Mute/Unmute</em> tooltips.</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code></div>
+      </article>
+
+      <article class="entry" data-kind="change" data-source="ui" data-sev="none">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">C15</span>
+            <h3 class="entry-title">4.5 s Interactive Undo Toast on Focus App Removal</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-ui">UI Designer · Spec v2</span>
+            <span class="pill kind-change">Feature</span>
+            <span class="pill">§3.3 · QA-10</span>
+            <span class="pill status-fixed">Implemented</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Change:</span> Removing a Focus App now displays a non-resizing floating toast for 4.5 s with an interactive <code>Undo</code> button (<code>IsHitTestVisible = true</code> only while Undo is active; normal 2.3 s toasts stay click-through). Clicking <code>Undo</code> restores the app at its exact original index and re-applies its saved route if running.</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code></div>
+      </article>
+
+      <article class="entry" data-kind="change" data-source="ui" data-sev="none">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">C14</span>
+            <h3 class="entry-title">Rounded Fluent SearchBox with Clear Button &amp; Settings Pill Toggle Switches</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-ui">UI Designer · Spec v2</span>
+            <span class="pill kind-change">UX / Polish</span>
+            <span class="pill">§4.1 / §4.2 · QA-07 / QA-11</span>
+            <span class="pill status-fixed">Implemented</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Change:</span> Replaced the flat <code>+ Add App</code> TextBox with a rounded 8 px Fluent SearchBox featuring focus border highlight, magnifying glass icon, placeholder, and trailing <code>26×26</code> <code>✕</code> clear button. Upgraded Settings <em>Start with Windows</em> and <em>Global Hotkeys</em> into right-aligned <code>38×20</code> Fluent pill toggle switches inside a grouped card, while Device Visibility lists use parsed labels with square accent checkboxes.</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code></div>
+      </article>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- MILESTONE 4: QA HARDENING & POLISH                               -->
+    <!-- ================================================================ -->
+    <section class="milestone">
+      <div class="milestone-header">
+        <h2 class="milestone-title">v1.3 — QA Test Report Fixes &amp; Visual Polish</h2>
+        <span class="milestone-date">2026-12-14 · All 14 QA defects resolved &amp; verified</span>
+      </div>
+
+      <article class="entry" data-kind="bug" data-source="qa" data-sev="critical">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">B11</span>
+            <h3 class="entry-title">Drag-and-Drop Card Reordering Broke After First Swap &amp; Stuck Pointer Capture</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-qa">QA Report · #1</span>
+            <span class="pill sev-critical">Critical</span>
+            <span class="pill">Focus Cards / Touch</span>
+            <span class="pill status-fixed">Fixed</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Issue:</span> Mouse/touch drag handlers checked <code>_reorderIndex == index</code> against the stale closure <code>index</code> after the first swap updated <code>_reorderIndex</code>, stopping multi-slot drags, keeping capture &amp; cyan highlight stuck, and skipping save.</div>
+        <div class="row"><span class="label">Fix:</span> Tracked active drag by card/handle reference (<code>_reorderingCard == card</code>), looked up current index dynamically on drag start, and handled <code>LostMouseCapture</code> / <code>LostTouchCapture</code> cleanly.</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code></div>
+      </article>
+
+      <article class="entry" data-kind="bug" data-source="qa" data-sev="high">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">B12</span>
+            <h3 class="entry-title">Dropdown Popup Shifted Left &amp; Showed Horizontal Scrollbar on Long Device Names</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-qa">QA Report · #2</span>
+            <span class="pill sev-high">High</span>
+            <span class="pill">WPF ComboBox</span>
+            <span class="pill status-fixed">Fixed</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Issue:</span> Popup <code>ScrollViewer</code> omitted <code>HorizontalScrollBarVisibility="Disabled"</code>, <code>DropDownBorder</code> widened to <code>MaxWidth="360"</code>, and setting <code>LayoutTransform</code> again double-scaled the popup.</div>
+        <div class="row"><span class="label">Fix:</span> Bound <code>DropDownBorder.Width</code> to <code>{TemplateBinding ActualWidth}</code>, disabled horizontal scrolling, and removed redundant popup double-scaling. Verified live: exact flush alignment (<code>Aligned=True</code>).</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code></div>
+      </article>
+
+      <article class="entry" data-kind="bug" data-source="qa" data-sev="high">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">B13</span>
+            <h3 class="entry-title">"+ Add App" Accent Button Contrast Dropped on Hover (1.40:1)</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-qa">QA Report · #3</span>
+            <span class="pill sev-high">High</span>
+            <span class="pill">Accessibility</span>
+            <span class="pill status-fixed">Fixed</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Issue:</span> Dark text (<code>#09131C</code>) on the cyan <code>+ Add App</code> button hovered to dark gray (<code>#2A2F3C</code>), making the label nearly unreadable.</div>
+        <div class="row"><span class="label">Fix:</span> Added <code>CreateAccentButton()</code> with cyan hover/pressed tints (<code>#7ED9FF</code> / <code>#48B8EC</code>) maintaining high readability.</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code></div>
+      </article>
+
+      <article class="entry" data-kind="bug" data-source="qa" data-sev="high">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">B14</span>
+            <h3 class="entry-title">Disconnected Hidden Device IDs Falsely Blocked Hiding Connected Devices</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-qa">QA Report · #4</span>
+            <span class="pill sev-high">High</span>
+            <span class="pill">Settings / Logic</span>
+            <span class="pill status-fixed">Fixed</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Issue:</span> <code>ToggleDeviceHidden()</code> subtracted total saved hidden IDs (including unplugged devices) from active device count, falsely triggering <em>"At least one device must stay visible"</em>.</div>
+        <div class="row"><span class="label">Fix:</span> Counted remaining visible devices strictly against currently active endpoints (<code>allList.Count(d =&gt; !hiddenSet.Contains(d.Id))</code>).</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code></div>
+      </article>
+
+      <article class="entry" data-kind="bug" data-source="qa" data-sev="high">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">B15</span>
+            <h3 class="entry-title">Hiding the Active System Default Device Caused UI / OS State Desync</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-qa">QA Report · #5</span>
+            <span class="pill sev-high">High</span>
+            <span class="pill">State Sync</span>
+            <span class="pill status-fixed">Fixed</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Issue:</span> Hiding the currently active System Default removed it from the dropdown and silently displayed the first visible device without changing Windows' real default.</div>
+        <div class="row"><span class="label">Fix:</span> Added <code>BuildSystemRouteOptions()</code> so a hidden active OS default stays displayed and selected with a <code>(hidden)</code> suffix.</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code></div>
+      </article>
+
+      <article class="entry" data-kind="bug" data-source="qa" data-sev="medium">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">B16</span>
+            <h3 class="entry-title">Toast Notifications Resized Window &amp; Caused Upward Drift Near Screen Bottom</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-qa">QA Report · #6</span>
+            <span class="pill sev-medium">Medium</span>
+            <span class="pill">UI / Layout</span>
+            <span class="pill status-fixed">Fixed</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Issue:</span> Showing a toast stacked inside <code>rootStack</code> grew the window by <code>+36.8 px</code> and pushed it upward near the monitor bottom edge without returning.</div>
+        <div class="row"><span class="label">Fix:</span> Moved <code>_toastBorder</code> into a floating bottom <code>Grid</code> overlay (<code>IsHitTestVisible = false</code>). Verified live: <code>DeltaY = 0</code>, <code>DeltaH = 0</code>.</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code></div>
+      </article>
+
+      <article class="entry" data-kind="bug" data-source="qa" data-sev="medium">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">B17</span>
+            <h3 class="entry-title">"Global Hotkeys" Checkbox Label Clipped on Right Edge in Settings</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-qa">QA Report · #7</span>
+            <span class="pill sev-medium">Medium</span>
+            <span class="pill">UI / Layout</span>
+            <span class="pill status-fixed">Fixed</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Fix:</span> Enabled <code>TextWrapping.Wrap</code> in <code>CreateDarkCheckBox()</code> and shortened the label to <code>"Global Hotkeys (Ctrl+Alt+S / M)"</code>.</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code></div>
+      </article>
+
+      <article class="entry" data-kind="bug" data-source="qa" data-sev="medium">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">B18</span>
+            <h3 class="entry-title">"+ Add App" Search Input Had No Visible Placeholder Text</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-qa">QA Report · #8</span>
+            <span class="pill sev-medium">Medium</span>
+            <span class="pill">UX</span>
+            <span class="pill status-fixed">Fixed</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Fix:</span> Added a muted non-hit-testable overlay placeholder (<code>"Search running or installed apps..."</code>) visible whenever <code>_searchBox</code> is empty. Verified live via UIA.</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code></div>
+      </article>
+
+      <article class="entry" data-kind="bug" data-source="qa" data-sev="medium">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">B19</span>
+            <h3 class="entry-title">Per-App Playback Volume/Mute Didn't Live-Sync &amp; Misled When No Audio Session Existed</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-qa">QA Report · #9</span>
+            <span class="pill sev-medium">Medium</span>
+            <span class="pill">Core Audio / UX</span>
+            <span class="pill status-fixed">Fixed</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Fix:</span> Prioritized <code>AudioSessionStateActive</code> (skipping expired sessions) in <code>GetAppPlaybackState()</code>, disabled volume/mute controls with an <code>Idle</code> label when <code>!HasActiveSession</code>, and synced active volume/mute live in place during polling.</div>
+        <div class="files">Files: <code>src/AudioEngine.cs</code>, <code>src/MainWindow.cs</code></div>
+      </article>
+
+      <article class="entry" data-kind="bug" data-source="qa" data-sev="medium">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">B20</span>
+            <h3 class="entry-title">Tray Device Switch Lacked Error Handling &amp; Startup Toast Ignored Failure</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-qa">QA Report · #10</span>
+            <span class="pill sev-medium">Medium</span>
+            <span class="pill">Stability</span>
+            <span class="pill status-fixed">Fixed</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Fix:</span> Wrapped tray Output/Input switches in <code>try/catch</code> with toast feedback, and displayed a failure toast if <code>SettingsManager.SetStartWithWindows()</code> returns <code>false</code>.</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code></div>
+      </article>
+
+      <article class="entry" data-kind="bug" data-source="qa" data-sev="medium">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">B21</span>
+            <h3 class="entry-title">MonitorScalePercent Lost Case-Insensitivity After JSON Reload</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-qa">QA Report · #11</span>
+            <span class="pill sev-medium">Medium</span>
+            <span class="pill">Persistence</span>
+            <span class="pill status-fixed">Fixed</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Fix:</span> Reconstructed <code>settings.MonitorScalePercent</code> with <code>StringComparer.OrdinalIgnoreCase</code> inside <code>SettingsManager.Load()</code>.</div>
+        <div class="files">Files: <code>src/SettingsManager.cs</code></div>
+      </article>
+
+      <article class="entry" data-kind="bug" data-source="qa" data-sev="low">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">B22</span>
+            <h3 class="entry-title">Visual Theme Gaps: Light Win32 Scrollbars, Classic Checkboxes &amp; Unhighlighted Scale Presets</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-qa">QA Report · #12</span>
+            <span class="pill sev-low">Low</span>
+            <span class="pill">Visual Polish</span>
+            <span class="pill status-fixed">Fixed</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Fix:</span> Applied window-wide slim dark Fluent <code>ScrollBar</code> style, custom accent-colored dark <code>CheckBox</code> template, and active highlight state on the selected scale preset pill (<code>100%</code> / <code>125%</code> / <code>145%</code>).</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code></div>
+      </article>
+
+      <article class="entry" data-kind="bug" data-source="qa" data-sev="low">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">B23</span>
+            <h3 class="entry-title">Focus Rings, Windows Shutdown Cancel, Tray Font Leak &amp; Silent Hotkey Collisions</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-qa">QA Report · #13</span>
+            <span class="pill sev-low">Low</span>
+            <span class="pill">Lifecycle / A11y</span>
+            <span class="pill status-fixed">Fixed</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Fix:</span> Added subtle keyboard-only focus rings, hooked <code>Application.Current.SessionEnding</code> for clean Windows shutdown/logoff, cached/disposed a single tray <code>_boldFont</code> and old menu items, and surfaced <code>RegisterHotKey</code> conflicts via toast.</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code>, <code>src/TrayIconManager.cs</code>, <code>src/HotkeyManager.cs</code></div>
+      </article>
+
+      <article class="entry" data-kind="bug" data-source="qa" data-sev="low">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">B24</span>
+            <h3 class="entry-title">Dead Code, Stale Installed App Cache &amp; Compact 0-App Settings Min-Height</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-qa">QA Report · #14</span>
+            <span class="pill sev-low">Low</span>
+            <span class="pill">Code Hygiene</span>
+            <span class="pill status-fixed">Fixed</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Fix:</span> Removed unused <code>IsInteractiveSource()</code>, added a 60-second TTL + <code>InvalidateInstalledCache()</code> on <code>AppDiscoveryService</code>, and lowered <code>LockHeightToMainView()</code> minimum clamp from <code>300 px</code> to <code>240 px</code>.</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code>, <code>src/AppDiscoveryService.cs</code></div>
+      </article>
+
+      <article class="entry" data-kind="change" data-source="qa" data-sev="none">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">C13</span>
+            <h3 class="entry-title">Dark Fluent Scrollbars, Accent Checkboxes, Scale Preset Highlight &amp; Keyboard Focus Rings</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-qa">QA Report</span>
+            <span class="pill kind-change">Polish / A11y</span>
+          </div>
+        </div>
+        <div class="row">Upgraded default Win32 controls across the app to cohesive dark Fluent styling with keyboard focus indicators and live preset highlights.</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code></div>
+      </article>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- MILESTONE 3: MULTI-MONITOR, TOUCHSCREEN & LIVE USER TESTING      -->
+    <!-- ================================================================ -->
+    <section class="milestone">
+      <div class="milestone-header">
+        <h2 class="milestone-title">v1.2 — Multi-Monitor, Touchscreen, Scaling &amp; Live User Testing</h2>
+        <span class="milestone-date">2026-12-14 · Real-world fixes from multi-display touchscreen testing</span>
+      </div>
+
+      <article class="entry" data-kind="bug" data-source="user" data-sev="medium">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">B10</span>
+            <h3 class="entry-title">Opening Settings Suddenly Stretched Widget Window Height</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-user">User Testing</span>
+            <span class="pill sev-medium">Medium</span>
+            <span class="pill">UI / Layout</span>
+            <span class="pill status-fixed">Fixed</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Issue:</span> Tapping Settings abruptly jumped window height taller and snapped back on return.</div>
+        <div class="row"><span class="label">Fix:</span> Captured main view height via <code>LockHeightToMainView()</code> when opening Settings or <code>+ Add App</code> so views scroll smoothly inside the same card footprint (<code>0 px</code> jump).</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code></div>
+      </article>
+
+      <article class="entry" data-kind="change" data-source="user" data-sev="none">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">C12</span>
+            <h3 class="entry-title">Fixed-Height View Transitions &amp; Single Scroll Container</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-user">User Testing</span>
+            <span class="pill kind-change">UX / Layout</span>
+          </div>
+        </div>
+        <div class="row">Locked height across Settings and <code>+ Add App</code> view switches and removed the nested <code>ScrollViewer</code> inside Add App.</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code></div>
+      </article>
+
+      <article class="entry" data-kind="bug" data-source="user" data-sev="high">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">B9</span>
+            <h3 class="entry-title">"+ Add App" Picker Unresponsive / Hidden Below Scroll Fold on Scaled Screens</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-user">User Testing</span>
+            <span class="pill sev-high">High</span>
+            <span class="pill">UI / Touch</span>
+            <span class="pill status-fixed">Fixed</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Issue:</span> Full-body <code>WM_NCHITTEST</code> hijacked touch taps/scrolls as window drags, and the inline picker expanded below the visible fold at 120%+ scale.</div>
+        <div class="row"><span class="label">Fix:</span> Scoped window dragging strictly to the top title bar (<code>_titleDragArea</code>), promoted <code>+ Add App</code> to a dedicated full-card view with full-row tap buttons, and temporarily cleared <code>Topmost</code> during <code>Browse .exe…</code>.</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code></div>
+      </article>
+
+      <article class="entry" data-kind="bug" data-source="user" data-sev="high">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">B8</span>
+            <h3 class="entry-title">Out / In Dropdowns Showed Object Type Name &amp; Did Not Update After Selection</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-user">User Testing</span>
+            <span class="pill sev-high">High</span>
+            <span class="pill">WPF ComboBox</span>
+            <span class="pill status-fixed">Fixed</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Issue:</span> Dropdowns displayed <code>SoundWidget.MainWindow+RouteOption</code> instead of device names and failed to update visually when selecting a device.</div>
+        <div class="row"><span class="label">Fix:</span> Added <code>RouteOption.ToString()</code>, bound an explicit <code>DataTemplate</code> in both closed box and <code>ComboBoxItem</code>, named popup <code>PART_Popup</code> with <code>StaysOpen="False"</code>, switched to direct <code>SelectedItem</code>, and removed synchronous <code>ItemsSource</code> replacement inside <code>SelectionChanged</code>.</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code></div>
+      </article>
+
+      <article class="entry" data-kind="change" data-source="user" data-sev="none">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">C11</span>
+            <h3 class="entry-title">Dedicated "+ Add App" Full-Card View &amp; Header-Only Dragging</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-user">User Testing</span>
+            <span class="pill kind-change">UX / Touch</span>
+          </div>
+        </div>
+        <div class="row">Matched Settings' full-card navigation pattern for <code>+ Add App</code> with <code>← Back</code> and tappable full-width app rows.</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code></div>
+      </article>
+
+      <article class="entry" data-kind="bug" data-source="user" data-sev="medium">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">B7</span>
+            <h3 class="entry-title">Touchscreen Usability &amp; Small UI on High-Resolution Secondary Monitors</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-user">User Testing</span>
+            <span class="pill sev-medium">Medium</span>
+            <span class="pill">Touch / DPI</span>
+            <span class="pill status-fixed">Fixed</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Fix:</span> Added native touch window drag, <code>PanningMode.VerticalOnly</code> finger scrolling, enlarged tap targets, and per-monitor remembered vector UI scaling (<code>85%–160%</code>) with <code>100% Normal</code> / <code>125% Touch</code> / <code>145% Large</code> presets and <code>Ctrl + / - / 0</code> shortcuts.</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code>, <code>src/Models.cs</code>, <code>src/SettingsManager.cs</code></div>
+      </article>
+
+      <article class="entry" data-kind="change" data-source="user" data-sev="none">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">C10</span>
+            <h3 class="entry-title">Per-Monitor Remembered UI Scaling &amp; Touch Mode</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-user">User Testing</span>
+            <span class="pill kind-change">Feature / Touch</span>
+          </div>
+        </div>
+        <div class="row">Automatically applies each display's saved scale percentage (keyed by Windows display name) when dragged across monitors.</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code>, <code>src/Models.cs</code></div>
+      </article>
+
+      <article class="entry" data-kind="bug" data-source="user" data-sev="high">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">B6</span>
+            <h3 class="entry-title">Widget Jumped Back to Primary Monitor on Multi-Monitor Setup</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-user">User Testing</span>
+            <span class="pill sev-high">High</span>
+            <span class="pill">Multi-Monitor</span>
+            <span class="pill status-fixed">Fixed</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Issue:</span> Moving or resizing the widget on a 2nd/3rd monitor snapped it back onto the primary display because WPF's <code>SystemParameters.WorkArea</code> only covers Monitor 1.</div>
+        <div class="row"><span class="label">Fix:</span> Switched to Win32 <code>MonitorFromWindow(..., MONITOR_DEFAULTTONEAREST)</code>, <code>GetMonitorInfo</code> (<code>MONITORINFOEX</code>), <code>GetWindowRect</code>, and <code>SetWindowPos</code> with physical pixel persistence (<code>LeftPx</code>, <code>TopPx</code>).</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code>, <code>src/Models.cs</code></div>
+      </article>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- MILESTONE 2: NATIVE .NET 8 ARM64 RELEASE                         -->
+    <!-- ================================================================ -->
+    <section class="milestone">
+      <div class="milestone-header">
+        <h2 class="milestone-title">v1.1 — Native .NET 8 ARM64 Build &amp; Per-App Routing Engine</h2>
+        <span class="milestone-date">2026-12-14 · Full spec implementation &amp; HTML docs</span>
+      </div>
+
+      <article class="entry" data-kind="change" data-source="user" data-sev="none">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">C9</span>
+            <h3 class="entry-title">Standardized All Project Documentation to Standalone HTML</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-user">User Request</span>
+            <span class="pill kind-change">Docs</span>
+          </div>
+        </div>
+        <div class="row">Converted design specification and logs to standalone dark/light HTML under <code>docs/</code> and removed Markdown copies.</div>
+        <div class="files">Files: <code>docs/audio-route-spec.html</code>, <code>docs/audio-route-ui.html</code>, <code>docs/bug-fix-log.html</code></div>
+      </article>
+
+      <article class="entry" data-kind="change" data-source="user" data-sev="none">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">C8</span>
+            <h3 class="entry-title">Native .NET 8 ARM64 App &amp; WinRT Per-App Audio Routing Engine</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-user">Spec Build</span>
+            <span class="pill kind-change">Architecture</span>
+          </div>
+        </div>
+        <div class="row">Built native <code>net8.0-windows</code> (<code>win-arm64</code>) single-file WPF app with WinRT per-app routing (<code>IAudioPolicyConfigFactory</code>), multi-endpoint session volume/mute (<code>IAudioSessionManager2</code>), live process monitoring, and native icon extraction.</div>
+        <div class="files">Files: <code>SoundWidget.csproj</code>, <code>build.ps1</code>, <code>src/AudioPolicyConfig.cs</code>, <code>src/AudioEngine.cs</code>, <code>src/CoreAudioInterop.cs</code></div>
+      </article>
+
+      <article class="entry" data-kind="bug" data-source="dev" data-sev="low">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">B5</span>
+            <h3 class="entry-title">.NET 8 Build Ambiguities (<code>Path</code>, <code>UIElement.Margin</code>) &amp; Manifest DPI Warning</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-dev">Dev / Build</span>
+            <span class="pill sev-low">Low</span>
+            <span class="pill">Build</span>
+            <span class="pill status-fixed">Fixed</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Fix:</span> Aliased <code>Path = System.Windows.Shapes.Path</code>, returned <code>FrameworkElement</code> from <code>BuildNativeAppIconElement</code>, and moved PerMonitorV2 DPI config to <code>SoundWidget.csproj</code>.</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code>, <code>SoundWidget.csproj</code></div>
+      </article>
+
+      <article class="entry" data-kind="bug" data-source="dev" data-sev="medium">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">B4</span>
+            <h3 class="entry-title">winget .NET 8 SDK Install Stalled on UAC Elevation</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-dev">Dev / Build</span>
+            <span class="pill sev-medium">Medium</span>
+            <span class="pill">Environment</span>
+            <span class="pill status-fixed">Fixed</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Fix:</span> Installed SDK <code>8.0.428</code> (ARM64) user-locally into <code>%LOCALAPPDATA%\Microsoft\dotnet</code> via Microsoft's official <code>dotnet-install.ps1</code> with zero elevation needed.</div>
+        <div class="files">Files: <code>build.ps1</code></div>
+      </article>
+
+      <article class="entry" data-kind="bug" data-source="user" data-sev="high">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">B3</span>
+            <h3 class="entry-title">Early Prototype Executed Under x64 Emulation Instead of Native ARM64</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-user">User Review</span>
+            <span class="pill sev-high">High</span>
+            <span class="pill">ARM64 Architecture</span>
+            <span class="pill status-fixed">Fixed</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Issue:</span> Legacy <code>.NET Framework 4.8.1</code> <code>csc.exe</code> emitted <code>AnyCPU</code> <code>PE32</code> (<code>0x014C</code>), running under x64 Prism emulation (<code>xtajit64se.dll</code>).</div>
+        <div class="row"><span class="label">Fix:</span> Migrated to <strong>.NET 8 (<code>win-arm64</code>)</strong> single-file publish. Verified <code>PE Machine: 0xAA64</code> (<code>PE32+</code>), <code>ProcessArchitecture = Arm64</code>, and <code>0</code> emulation modules.</div>
+        <div class="files">Files: <code>SoundWidget.csproj</code>, <code>build.ps1</code></div>
+      </article>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- MILESTONE 1: PRODUCT DESIGN & INITIAL PROTOTYPE                  -->
+    <!-- ================================================================ -->
+    <section class="milestone">
+      <div class="milestone-header">
+        <h2 class="milestone-title">v1.0 — Product Design Phase &amp; Initial Prototype</h2>
+        <span class="milestone-date">2026-12-03 → 2026-12-14 · Requirements, UI mockup &amp; Core Audio validation</span>
+      </div>
+
+      <article class="entry" data-kind="change" data-source="user" data-sev="none">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">C7</span>
+            <h3 class="entry-title">Real Native App Icons Extracted from Windows Executables</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-user">Design Review</span>
+            <span class="pill kind-change">UI / Icons</span>
+          </div>
+        </div>
+        <div class="row">Specified and implemented native <code>.exe</code> icon extraction (<code>Icon.ExtractAssociatedIcon</code>) instead of emojis or custom icons.</div>
+        <div class="files">Files: <code>src/AppDiscoveryService.cs</code>, <code>docs/audio-route-ui.html</code></div>
+      </article>
+
+      <article class="entry" data-kind="change" data-source="user" data-sev="none">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">C6</span>
+            <h3 class="entry-title">Dedicated Settings View with Separate Output &amp; Input Device Sections</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-user">Design Review</span>
+            <span class="pill kind-change">UI / Settings</span>
+          </div>
+        </div>
+        <div class="row">Switched Settings to a full-card view (hiding audio cards while open) with distinct bordered cards for <strong>Output Devices</strong> and <strong>Input Devices</strong> visibility toggles.</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code>, <code>docs/audio-route-ui.html</code>, <code>docs/audio-route-spec.html</code></div>
+      </article>
+
+      <article class="entry" data-kind="change" data-source="user" data-sev="none">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">C5</span>
+            <h3 class="entry-title">Minimal Focus App Cards (Drag-Only Handle, Header Click-to-Collapse, Mini-Card Icon)</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-user">Design Review</span>
+            <span class="pill kind-change">UI / Minimalism</span>
+          </div>
+        </div>
+        <div class="row">Removed up/down move arrows (kept drag-and-drop <code>⋮⋮</code>), removed separate collapse button (click app name/header instead), and swapped the Compact icon (<code>⇅</code>) for a Windows 11 mini-card vector icon.</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code>, <code>docs/audio-route-ui.html</code>, <code>docs/audio-route-spec.html</code></div>
+      </article>
+
+      <article class="entry" data-kind="change" data-source="user" data-sev="none">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">C4</span>
+            <h3 class="entry-title">Inline Searchable "+ Add App" Picker</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-user">Design Review</span>
+            <span class="pill kind-change">Workflow</span>
+          </div>
+        </div>
+        <div class="row">Designed an in-widget app picker with live search by app name or <code>.exe</code>, grouped into <em>Running Now</em> and <em>Installed (Not Running)</em>, plus <code>Browse .exe…</code>.</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code>, <code>src/AppDiscoveryService.cs</code></div>
+      </article>
+
+      <article class="entry" data-kind="change" data-source="user" data-sev="none">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">C3</span>
+            <h3 class="entry-title">Closed-App Persistence (Dimmed Offline Card + Auto-Apply on Launch)</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-user">Design Review</span>
+            <span class="pill kind-change">Workflow</span>
+          </div>
+        </div>
+        <div class="row">Pinned apps stay visible and dimmed when closed and automatically re-apply their saved Output/Input route when launched again.</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code>, <code>src/AudioEngine.cs</code>, <code>docs/audio-route-spec.html</code></div>
+      </article>
+
+      <article class="entry" data-kind="change" data-source="user" data-sev="none">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">C2</span>
+            <h3 class="entry-title">Pivoted from Profiles to Direct Per-App Input/Output + Playback Volume/Mute</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-user">Design Review</span>
+            <span class="pill kind-change">Product Design</span>
+          </div>
+        </div>
+        <div class="row">Replaced audio profiles with direct per-app Output/Input selectors, playback Volume/Mute controls, System Default fallback, and documented Microsoft Teams/Zoom device precedence.</div>
+        <div class="files">Files: <code>docs/audio-route-spec.html</code>, <code>docs/audio-route-ui.html</code></div>
+      </article>
+
+      <article class="entry" data-kind="change" data-source="user" data-sev="none">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">C1</span>
+            <h3 class="entry-title">Initial Windows 11 Floating Audio Switcher Prototype</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-user">Initial Idea</span>
+            <span class="pill kind-change">Prototype</span>
+          </div>
+        </div>
+        <div class="row">Created initial floating always-on-top mini-card with global Output/Input switching, volume sliders, mute toggles, tray icon, global hotkeys, and Start with Windows support.</div>
+        <div class="files">Files: <code>src/</code> (superseded by v1.1 .NET 8 build)</div>
+      </article>
+
+      <article class="entry" data-kind="bug" data-source="dev" data-sev="high">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">B2</span>
+            <h3 class="entry-title">WPF Slider ControlTemplate Startup Crash (<code>IAddChild</code>)</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-dev">Dev / Build</span>
+            <span class="pill sev-high">High</span>
+            <span class="pill">WPF UI</span>
+            <span class="pill status-fixed">Fixed</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Issue:</span> Prototype crashed on launch with <code>InvalidOperationException: 'Track' type must implement IAddChild</code>.</div>
+        <div class="row"><span class="label">Fix:</span> Replaced programmatic <code>FrameworkElementFactory</code> track construction with a XAML <code>ControlTemplate</code> via <code>XamlReader.Parse</code>.</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code></div>
+      </article>
+
+      <article class="entry" data-kind="bug" data-source="dev" data-sev="high">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">B1</span>
+            <h3 class="entry-title">Core Audio COM Deadlock on STA UI Thread</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-dev">Dev / Build</span>
+            <span class="pill sev-high">High</span>
+            <span class="pill">Core Audio COM</span>
+            <span class="pill status-fixed">Fixed</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Issue:</span> Calling <code>IPolicyConfig.SetDefaultEndpoint</code> from an <code>[STAThread]</code> hung indefinitely when <code>IMMNotificationClient</code> called back into COM synchronously.</div>
+        <div class="row"><span class="label">Fix:</span> Initialized <code>IMMDeviceEnumerator</code> &amp; callbacks on a dedicated background <code>MTA</code> thread and deferred rebind/UI notifications onto <code>ThreadPool</code> with debouncing.</div>
+        <div class="files">Files: <code>src/AudioEngine.cs</code></div>
+      </article>
+    </section>
+  </div>
+
+  <script>
+    const filters = { kind: 'all', source: 'all', sev: 'all' };
+
+    function setFilter(group, val, btn) {
+      filters[group] = val;
+      document.querySelectorAll(`.fbtn[data-group="${group}"]`).forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const q = (document.getElementById('search-box').value || '').trim().toLowerCase();
+      const entries = document.querySelectorAll('.entry');
+      let shown = 0;
+
+      entries.forEach(el => {
+        const matchKind = filters.kind === 'all' || el.dataset.kind === filters.kind;
+        const matchSource = filters.source === 'all' || el.dataset.source === filters.source;
+        const matchSev = filters.sev === 'all' || el.dataset.sev === filters.sev;
+        const matchSearch = !q || el.textContent.toLowerCase().includes(q);
+        const visible = matchKind && matchSource && matchSev && matchSearch;
+        el.classList.toggle('hidden', !visible);
+        if (visible) shown++;
+      });
+
+      document.querySelectorAll('.milestone').forEach(sec => {
+        const anyVisible = sec.querySelectorAll('.entry:not(.hidden)').length > 0;
+        sec.classList.toggle('hidden', !anyVisible);
+      });
+
+      document.getElementById('visible-count').textContent = `Showing ${shown} of ${entries.length} entries`;
+      document.getElementById('empty-state').style.display = shown === 0 ? 'block' : 'none';
+    }
+  </script>
+</body>
+</html>

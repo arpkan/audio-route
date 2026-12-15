@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Windows 11 Per-App Audio Widget — Design Specification</title>
+  <style>
+    :root {
+      color-scheme: dark light;
+      --bg: #0f1117;
+      --surface: #171a22;
+      --surface-2: #1f232e;
+      --border: #2c3242;
+      --text: #eef1f7;
+      --muted: #9aa3b5;
+      --accent: #60cdff;
+      --success: #6ee7b7;
+      --code-bg: #232836;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f6f8fb;
+        --surface: #ffffff;
+        --surface-2: #f0f3f8;
+        --border: #d8dee9;
+        --text: #161b26;
+        --muted: #556075;
+        --accent: #0067c0;
+        --success: #0f7b4c;
+        --code-bg: #e9eef6;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 20px 64px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: 15px;
+      line-height: 1.65;
+    }
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    header {
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: 26px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .badge strong { color: var(--text); }
+    .badge.accent { border-color: var(--accent); color: var(--accent); }
+    .badge.success { border-color: var(--success); color: var(--success); }
+    a.preview-link {
+      margin-left: auto;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      background: var(--accent);
+      color: #0b1220;
+    }
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 24px;
+      margin-bottom: 20px;
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 18px;
+      font-weight: 650;
+      color: var(--accent);
+    }
+    h3 {
+      margin: 18px 0 8px;
+      font-size: 15px;
+      font-weight: 650;
+      color: var(--text);
+    }
+    p { margin: 0 0 10px; color: var(--text); }
+    ul, ol { margin: 6px 0 12px; padding-left: 22px; }
+    li { margin-bottom: 6px; }
+    code {
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 13px;
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 14px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+    }
+    th {
+      background: var(--surface-2);
+      font-weight: 600;
+    }
+    .diagram-wrap {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+    .decision-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .decision-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .decision-card .label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .decision-card p { margin: 0; font-size: 13.5px; color: var(--muted); }
+    .decision-card strong { color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Windows 11 Per-App Audio Widget — Design Specification</h1>
+      <div class="badges">
+        <span class="badge success"><strong>Status:</strong> Finalized (Ready for Build)</span>
+        <span class="badge accent"><strong>Target:</strong> Windows 11 Native ARM64</span>
+        <span class="badge"><strong>Stack:</strong> C# + WPF (.NET 8)</span>
+        <a class="preview-link" href="./audio-route-ui.html">Interactive UI Mockup →</a>
+        <a class="preview-link" style="margin-left:0;background:var(--surface-2);color:var(--accent);border:1px solid var(--border);" href="./bug-fix-log.html">Changes, Bugs &amp; Fixes Log</a>
+        <a class="preview-link" style="margin-left:0;background:var(--surface-2);color:var(--accent);border:1px solid var(--border);" href="./qa-test-report.html">QA Test Report</a>
+      </div>
+    </header>
+
+    <section>
+      <h2>1. Purpose &amp; Problem</h2>
+      <p>
+        With multiple audio devices connected (headsets, speakerphones, desk speakers, wireless mics, monitor audio),
+        Windows 11 requires too many clicks to switch outputs, hides microphone switching in Settings, and buries per-app
+        routing inside the Volume Mixer.
+      </p>
+      <p>This widget provides a lightweight, minimal, always-accessible floating card on the desktop to:</p>
+      <ol>
+        <li>Switch the <strong>System Default</strong> Output and Input for general apps.</li>
+        <li><strong>Add and focus on specific apps</strong> (e.g., <code>Firefox</code>, <code>Microsoft Teams</code>) to directly assign their <strong>Output</strong>, <strong>Input</strong>, <strong>Playback Volume</strong>, and <strong>Mute</strong> independently—without using profiles.</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>2. Core User Experience</h2>
+
+      <h3>2.1 Floating Widget Layout</h3>
+      <ul>
+        <li><strong>Always-visible mini-card:</strong> Draggable anywhere on screen, remembers position, and automatically clamps inside the active monitor's work area (safe when docking/undocking external monitors).</li>
+        <li><strong>Header controls:</strong> Compact Mode toggle (Windows 11 mini-card icon to hide/show sliders), Always-on-Top pin toggle, Settings button (switches into a dedicated full-card Settings view hiding the audio cards until you go back), and Hide-to-Tray button.</li>
+        <li><strong>Dedicated Settings View &amp; Device Filtering:</strong> Full-card view with <em>Start with Windows</em>, <em>Global Hotkeys</em>, and two distinct sections—<strong>Output Devices</strong> and <strong>Input Devices</strong>—with live shown counts so unused devices (such as monitor HDMI audio or webcam mics) can be hidden from all dropdowns and unhidden anytime.</li>
+        <li><strong>System Baseline Card:</strong> Controls the default Output and Input (plus master volume/mute) for every app that is not explicitly pinned.</li>
+      </ul>
+
+      <h3>2.2 Focus Apps &amp; Per-App Cards</h3>
+      <ul>
+        <li><strong><code>+ Add App</code> Inline Picker:</strong> Opens inside the widget with a live search bar (by app name or <code>.exe</code>), grouped into <em>Running Now</em> and <em>Installed (Not Running)</em> apps, plus a <em>Browse <code>.exe…</code></em> fallback.</li>
+        <li><strong>Drag-and-Drop Reordering:</strong> Each Focus App card includes a <code>⋮⋮</code> drag handle to reorder cards freely (order saved in <code>settings.json</code>; no extra up/down buttons).</li>
+        <li><strong>Real Native App Icons:</strong> Extracted directly from each application's <code>.exe</code> or Windows package (<code>Icon.ExtractAssociatedIcon</code> / <code>SHGetFileInfo</code> / <code>IAudioSessionControl2.GetIconPath</code>)—never generic emojis or custom-drawn icons.</li>
+        <li><strong>Clean Collapse / Expand:</strong> Clicking the app's name/header bar collapses or expands that card's selectors (no extra collapse button needed).</li>
+        <li><strong>Remove (<code>✕</code>):</strong> Unpins the app from Focus Apps and clears its Windows routing override.</li>
+        <li><strong>Closed-App Persistence:</strong> Closed apps stay visible and dimmed with an <em>Offline</em> badge, and automatically re-apply their saved route on relaunch.</li>
+        <li><strong>Per-App Controls:</strong> Direct Output dropdown (or <em>Follow System Default</em>), direct Input dropdown (or <em>Follow System Default</em>), and per-app playback Volume slider + Mute toggle (microphone gain is managed per mic device in Windows).</li>
+      </ul>
+
+      <h3>2.3 Important Windows 11 Routing Rules</h3>
+      <ul>
+        <li><strong>Per-Process Routing:</strong> Windows routes audio per executable (<code>firefox.exe</code>, <code>chrome.exe</code>, <code>ms-teams.exe</code>), not per browser tab. To isolate a browser meeting from general browsing, use a desktop app or a separate browser.</li>
+      </ul>
+      <table>
+        <thead>
+          <tr>
+            <th>Setting inside Microsoft Teams / Zoom</th>
+            <th>Who controls audio routing?</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Default / System Default</strong></td>
+            <td><strong>Your Widget controls the app</strong> — changing Output or Input on its card switches devices immediately.</td>
+          </tr>
+          <tr>
+            <td><strong>A specific device</strong> (e.g., Poly BT700)</td>
+            <td><strong>The app controls itself</strong> — it ignores the Widget until switched back to Default inside the app.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>3. Technical Architecture (Windows 11 ARM64)</h2>
+
+      <h3>3.1 Confirmed Tech Stack</h3>
+      <ul>
+        <li><strong>Language &amp; UI:</strong> C# + WPF on <strong>.NET 8 (<code>win-arm64</code>)</strong>.</li>
+        <li>Compiles natively to ARM64 (zero x64 Prism emulation), supports borderless translucent floating cards, PerMonitorV2 DPI awareness, and system tray integration.</li>
+        <li>Direct COM/WinRT interop for Windows Core Audio per-app routing APIs.</li>
+        <li><em>Prerequisite:</em> One-time install of the <strong>.NET 8 ARM64 SDK</strong>.</li>
+      </ul>
+
+      <h3>3.2 Component &amp; Windows Audio Flow</h3>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 780 230" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Architecture flow diagram">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#60cdff" />
+            </marker>
+          </defs>
+          <!-- UI Box -->
+          <rect x="12" y="25" width="175" height="62" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5" />
+          <text x="99" y="51" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="600">Floating Widget UI</text>
+          <text x="99" y="70" text-anchor="middle" fill="var(--muted)" font-size="12">WPF (.NET 8 ARM64)</text>
+
+          <!-- Device Enumerator Box -->
+          <rect x="12" y="138" width="175" height="68" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" />
+          <text x="99" y="164" text-anchor="middle" fill="var(--text)" font-size="12.5" font-weight="600">IMMDeviceEnumerator</text>
+          <text x="99" y="183" text-anchor="middle" fill="var(--muted)" font-size="12">&amp; NotificationClient</text>
+
+          <!-- Router Box -->
+          <rect x="242" y="78" width="180" height="72" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5" />
+          <text x="332" y="108" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="600">App Router &amp;</text>
+          <text x="332" y="128" text-anchor="middle" fill="var(--muted)" font-size="12">State Store (JSON)</text>
+
+          <!-- Right Boxes -->
+          <rect x="480" y="14" width="286" height="54" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" />
+          <text x="623" y="37" text-anchor="middle" fill="var(--text)" font-size="12.5" font-weight="600">IPolicyConfig</text>
+          <text x="623" y="54" text-anchor="middle" fill="var(--muted)" font-size="12">System Default Output &amp; Input</text>
+
+          <rect x="480" y="87" width="286" height="54" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5" />
+          <text x="623" y="110" text-anchor="middle" fill="var(--text)" font-size="12.5" font-weight="600">IAudioPolicyConfigFactory</text>
+          <text x="623" y="127" text-anchor="middle" fill="var(--muted)" font-size="12">Per-App Output &amp; Input Routing</text>
+
+          <rect x="480" y="160" width="286" height="54" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" />
+          <text x="623" y="183" text-anchor="middle" fill="var(--text)" font-size="12.5" font-weight="600">IAudioSessionManager2</text>
+          <text x="623" y="200" text-anchor="middle" fill="var(--muted)" font-size="12">Per-App Playback Volume &amp; Mute</text>
+
+          <!-- Arrows -->
+          <path d="M 187 56 L 240 100" fill="none" stroke="#60cdff" stroke-width="1.6" marker-end="url(#arrow)" />
+          <path d="M 187 172 L 240 128" fill="none" stroke="#60cdff" stroke-width="1.6" marker-end="url(#arrow)" />
+          <path d="M 422 98 L 478 45" fill="none" stroke="#60cdff" stroke-width="1.6" marker-end="url(#arrow)" />
+          <path d="M 422 114 L 478 114" fill="none" stroke="#60cdff" stroke-width="1.6" marker-end="url(#arrow)" />
+          <path d="M 422 130 L 478 183" fill="none" stroke="#60cdff" stroke-width="1.6" marker-end="url(#arrow)" />
+        </svg>
+      </div>
+
+      <h3>3.3 Core Modules</h3>
+      <ol>
+        <li><strong>Device Manager (<code>IMMDeviceEnumerator</code>, <code>IMMNotificationClient</code>):</strong> Enumerates active Output and Input devices and reacts live to hot-plug changes.</li>
+        <li><strong>System Default Switcher (<code>IPolicyConfig</code>):</strong> Switches global default Output/Input endpoints.</li>
+        <li><strong>Per-App Endpoint Router (<code>IAudioPolicyConfigFactory</code>):</strong> Persists per-executable Output and Input overrides in Windows Core Audio (matching Windows 11 Volume Mixer).</li>
+        <li><strong>Per-App Volume &amp; Mute (<code>IAudioSessionManager2</code>, <code>ISimpleAudioVolume</code>):</strong> Syncs playback volume and mute state per running process.</li>
+        <li><strong>Shell &amp; Persistence:</strong> Stores window position, pinned apps, card order, and hidden devices in <code>%APPDATA%\SoundWidget\settings.json</code>; supports tray menu, global hotkeys (<code>RegisterHotKey</code>), and <em>Start with Windows</em> (<code>HKCU\...\Run</code>).</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>4. Finalized Design Decisions</h2>
+      <div class="decision-grid">
+        <div class="decision-card">
+          <div class="label">Closed Apps</div>
+          <p><strong>Stay visible &amp; dimmed</strong> when closed, and auto-apply their saved route on relaunch.</p>
+        </div>
+        <div class="decision-card">
+          <div class="label">Tech Stack</div>
+          <p><strong>C# + WPF on .NET 8 (ARM64)</strong> for true native ARM64 execution and clean Windows COM access.</p>
+        </div>
+        <div class="decision-card">
+          <div class="label">Hidden Devices</div>
+          <p><strong>Dedicated Settings view</strong> with separate Output &amp; Input sections to hide/unhide unused devices.</p>
+        </div>
+        <div class="decision-card">
+          <div class="label">Minimal Cards</div>
+          <p><strong>Drag handle (<code>⋮⋮</code>)</strong> for reordering, click app header to collapse/expand, and <strong>real <code>.exe</code> icons</strong>.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Windows 11 Per-App Audio Widget — Specification v2.2</title>
+  <style>
+    :root {
+      color-scheme: dark light;
+      --bg: #0f1117;
+      --surface: #171a22;
+      --surface-2: #1f232e;
+      --border: #2c3242;
+      --text: #eef1f7;
+      --muted: #9aa3b5;
+      --accent: #60cdff;
+      --success: #6ee7b7;
+      --warning: #fbbf24;
+      --error: #f87171;
+      --code-bg: #232836;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f6f8fb;
+        --surface: #ffffff;
+        --surface-2: #f0f3f8;
+        --border: #d8dee9;
+        --text: #161b26;
+        --muted: #556075;
+        --accent: #0067c0;
+        --success: #0f7b4c;
+        --warning: #b45309;
+        --error: #dc2626;
+        --code-bg: #e9eef6;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 20px 64px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: 14.5px;
+      line-height: 1.65;
+    }
+    .container { max-width: 940px; margin: 0 auto; }
+    header {
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: 25px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .badge strong { color: var(--text); }
+    .badge.accent { border-color: var(--accent); color: var(--accent); }
+    .badge.success { border-color: var(--success); color: var(--success); }
+    a.nav-link {
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--accent);
+    }
+    a.nav-link.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #09131c;
+    }
+    .toc {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+    .toc a {
+      font-size: 12.5px;
+      padding: 4px 10px;
+      border-radius: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .toc a:hover { border-color: var(--accent); color: var(--accent); }
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 24px;
+      margin-bottom: 20px;
+    }
+    h2 {
+      margin: 0 0 14px;
+      font-size: 18px;
+      font-weight: 650;
+      color: var(--accent);
+    }
+    h3 {
+      margin: 20px 0 8px;
+      font-size: 15px;
+      font-weight: 650;
+      color: var(--text);
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    h3:first-of-type { border-top: none; padding-top: 0; margin-top: 8px; }
+    p { margin: 0 0 10px; }
+    ul, ol { margin: 6px 0 12px; padding-left: 22px; }
+    li { margin-bottom: 6px; }
+    code {
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 12.5px;
+      background: var(--code-bg);
+      padding: 1.5px 5.5px;
+      border-radius: 5px;
+    }
+    pre {
+      margin: 10px 0 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--text);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 14px;
+      font-size: 13.5px;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-2);
+      font-weight: 600;
+    }
+    .diagram-wrap {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+    .note {
+      background: var(--surface-2);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      padding: 10px 14px;
+      margin: 12px 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .note strong { color: var(--text); }
+    .swatch {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      vertical-align: -2px;
+      margin-right: 6px;
+    }
+    .qa-list {
+      list-style: none;
+      padding-left: 0;
+    }
+    .qa-list li {
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      font-size: 13.5px;
+    }
+    .qa-id {
+      display: inline-block;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-right: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Windows 11 Per-App Audio Widget — Specification v2</h1>
+      <div class="badges">
+        <span class="badge success"><strong>Status:</strong> Complete Standalone Specification (v2)</span>
+        <span class="badge accent"><strong>Target:</strong> Windows 11 Native ARM64</span>
+        <span class="badge"><strong>Stack:</strong> C# + WPF (.NET 8)</span>
+        <span class="badge"><strong>Updated:</strong> 2026-12-14</span>
+        <a class="nav-link primary" href="./audio-route-ui-v2.html">Interactive UI Design v2 →</a>
+        <a class="nav-link" href="./bug-fix-log.html">Changes &amp; Fixes Log</a>
+        <a class="nav-link" href="./qa-test-report-v2.2.html">QA Report v2.2 (PASS)</a>
+        <a class="nav-link" href="./qa-test-report-v2.html">QA Report v2.0</a>
+        <a class="nav-link" href="./qa-test-report.html">QA Report v1</a>
+      </div>
+    </header>
+
+    <nav class="toc" aria-label="Specification sections">
+      <a href="#sec-1">1. Purpose &amp; Platform</a>
+      <a href="#sec-2">2. Window, Touch &amp; Header</a>
+      <a href="#sec-3">3. Main Audio View</a>
+      <a href="#sec-4">4. Dedicated Subviews</a>
+      <a href="#sec-5">5. Tray, Hotkeys &amp; Lifecycle</a>
+      <a href="#sec-6">6. Design System &amp; Theme</a>
+      <a href="#sec-7">7. Architecture &amp; Schema</a>
+      <a href="#sec-8">8. QA Verification</a>
+      <a href="#sec-changelog">9. Change Log</a>
+    </nav>
+
+    <!-- SECTION 1 -->
+    <section id="sec-1">
+      <h2>1. Purpose, Problem &amp; Target Platform</h2>
+      <p>
+        With multiple audio devices connected simultaneously (Bluetooth headsets, USB speakerphones, desk speakers, wireless
+        microphones, monitor HDMI audio, and webcam mics), Windows 11 requires too many clicks to switch outputs, hides
+        microphone switching in Settings, and buries per-app routing inside the Volume Mixer.
+      </p>
+      <p><strong>AudioRoute</strong> is a lightweight, always-accessible floating desktop widget built to:</p>
+      <ol>
+        <li>Switch the <strong>System Default</strong> Output and Input (plus master volume and mute) for general applications.</li>
+        <li><strong>Pin specific Focus Apps</strong> (e.g., <code>Firefox</code>, <code>Microsoft Teams</code>, <code>Spotify</code>) to assign their <strong>Output</strong>, <strong>Input</strong>, <strong>Playback Volume</strong>, and <strong>Mute</strong> independently—directly and simultaneously, without profile abstractions.</li>
+        <li>Provide immediate glanceability of live audio activity and microphone mute state across the floating card and Windows System Tray.</li>
+      </ol>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Attribute</th>
+            <th>Specification</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Target OS &amp; Architecture</strong></td>
+            <td>Windows 11 Native ARM64 (<code>win-arm64</code>, PE32+ <code>0xAA64</code>, zero x64 Prism emulation).</td>
+          </tr>
+          <tr>
+            <td><strong>Framework &amp; UI</strong></td>
+            <td>C# + WPF on <strong>.NET 8</strong> (<code>net8.0-windows</code>, <code>UseWPF</code> + <code>UseWindowsForms</code> for <code>NotifyIcon</code>), published as a self-contained single-file <code>AudioRoute.exe</code>.</td>
+          </tr>
+          <tr>
+            <td><strong>DPI Awareness</strong></td>
+            <td><code>PerMonitorV2</code> via <code>&lt;ApplicationHighDpiMode&gt;PerMonitorV2&lt;/ApplicationHighDpiMode&gt;</code> plus per-monitor remembered vector scaling.</td>
+          </tr>
+          <tr>
+            <td><strong>Audio Engine</strong></td>
+            <td>Direct Core Audio COM/WinRT interop (<code>IMMDeviceEnumerator</code>, <code>IPolicyConfig</code>, <code>IAudioPolicyConfigFactory</code>, <code>IAudioSessionManager2</code>) initialized on a dedicated MTA thread to prevent STA UI deadlocks.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- SECTION 2 -->
+    <section id="sec-2">
+      <h2>2. Floating Window, Multi-Monitor &amp; Touch Ergonomics</h2>
+
+      <h3>§2.1 Floating Card Geometry &amp; Window Behavior</h3>
+      <ul>
+        <li><strong>Borderless Translucent Card:</strong> <code>WindowStyle.None</code>, <code>AllowsTransparency = true</code>, <code>ResizeMode.NoResize</code>, <code>ShowInTaskbar = false</code>, <code>SizeToContent = WidthAndHeight</code>, logical card width <code>380 px</code> (<code>CornerRadius = 14</code>, outer drop-shadow margin <code>10 px</code>), tuned so 4–5 short alias quick buttons fit on a single row while cutting overall widget height by ~40%.</li>
+        <li><strong>Title-Bar-Only Dragging:</strong> Both <code>DragMove()</code> and <code>WM_NCHITTEST</code> → <code>HTCAPTION</code> are scoped <strong>strictly</strong> to <code>_titleDragArea</code> (the top-left title bar). Finger swipes, dropdown taps, and sliders inside the card body are never hijacked as window drags.</li>
+        <li><strong>Touch Panning &amp; Hit Targets:</strong> All scrollable views share a single outer <code>ScrollViewer</code> with <code>PanningMode.VerticalOnly</code> and slim overlay-style scrollbars (temporarily switching to <code>PanningMode.None</code> during vertical <code>⋮⋮</code> drag reordering). Header and primary actions maintain <code>30–32 DIP</code> touch targets, while v2.2's ultra-compact body controls use touch-friendly hit zones (<code>26 px</code> alias pills, <code>28 px</code> full-band scrubbable sliders, <code>28×30 DIP</code> drag handles, and <code>24×24</code> inline Focus App mute buttons — scaling proportionally to ~33–38 px at 125%–145% Touch scale).</li>
+        <li><strong>Keyboard Accessibility:</strong> Subtle keyboard-only focus rings (<code>FocusVisualStyle</code>) appear during keyboard navigation; <code>Esc</code> closes <code>+ Add App</code> or <code>Settings</code>; window <code>Closing</code> hides to tray unless explicitly quitting.</li>
+      </ul>
+
+      <h3>§2.2 Multi-Monitor Positioning &amp; Per-Monitor Scaling</h3>
+      <ul>
+        <li><strong>Physical Pixel Persistence:</strong> Window coordinates are stored in physical screen pixels (<code>LeftPx</code>, <code>TopPx</code> via Win32 <code>GetWindowRect</code> / <code>SetWindowPos</code>) rather than primary-display-only DIPs, supporting negative and secondary-monitor coordinates.</li>
+        <li><strong>Active-Monitor Work-Area Clamping:</strong> On move completion (<code>WM_EXITSIZEMOVE</code>), size change, restore, or <code>SystemEvents.DisplaySettingsChanged</code>, clamp strictly against the active display's <code>MONITORINFOEX.rcWork</code> obtained via <code>MonitorFromWindow(..., MONITOR_DEFAULTTONEAREST)</code>.</li>
+        <li><strong>Per-Monitor Remembered UI Scale (<code>85%–160%</code>):</strong> Applied via WPF vector <code>LayoutTransform</code> (<code>ScaleTransform</code>) on the root card border. Saved per display key (<code>MONITORINFOEX.szDevice</code>, case-insensitive) in <code>settings.json</code> and switched automatically when dragged across monitors. Controlled via Settings stepper/presets (<code>100% Normal</code>, <code>125% Touch</code>, <code>145% Large</code>) or <code>Ctrl +</code> / <code>Ctrl -</code> / <code>Ctrl 0</code>.</li>
+        <li><strong>Dynamic Scroll Max-Height:</strong> Recompute <code>_mainScroll.MaxHeight = Clamp((workHeightDips - 115) / scaleFactor, 260, 680)</code> whenever monitor or scale changes.</li>
+      </ul>
+
+      <h3>§2.3 Header Bar &amp; Floating Toast Overlay</h3>
+      <ul>
+        <li><strong>Header Layout:</strong> Left drag region contains a <code>Grid</code> (<code>Auto</code> status dot, <code>*</code> title <code>"AudioRoute"</code> with <code>CharacterEllipsis</code>, <code>Auto</code> clickable <code>Mic Muted</code> pill). Right action bar contains 3 unmistakable icon buttons (<code>32×32</code>)—keeping the header uncluttered and avoiding any collapse/expand conflict with Focus App cards:
+          <ol>
+            <li><strong>Always on Top Toggle:</strong> Pin icon (controls <code>Window.Topmost</code>).</li>
+            <li><strong>Settings Toggle:</strong> Gear icon (opens/closes dedicated full-card Settings view, including <em>Compact Mode</em>).</li>
+            <li><strong>Hide to Tray:</strong> Minimize bar icon (hides window to system tray; <code>Ctrl+Alt+S</code> restores).</li>
+          </ol>
+        </li>
+        <li><strong>Live Header Status Dot &amp; Mic Muted Pill:</strong> The <code>8×8</code> status dot is <code>BrushSuccess</code> when ready and turns <code>BrushError</code> when the system microphone (<code>EDataFlow.Capture</code>) is muted. While muted, a compact clickable red pill (<code>"Mic Muted"</code>) appears beside the title; clicking it immediately unmutes the system microphone.</li>
+        <li><strong>Non-Resizing Floating Toast Overlay:</strong> Placed inside the outer card <code>Grid</code> layered over the bottom of the card (never stacked in <code>StackPanel</code>), guaranteeing <code>DeltaH = 0 px</code> and <code>DeltaY = 0 px</code> during toast display. Normal toasts auto-hide after <code>2.3 s</code> with <code>IsHitTestVisible = false</code> (click-through); interactive Undo toasts stay for <code>4.5 s</code> with <code>IsHitTestVisible = true</code> (see §3.3).</li>
+      </ul>
+    </section>
+
+    <!-- SECTION 3 -->
+    <section id="sec-3">
+      <h2>3. Main Audio View (System Default &amp; Focus Apps)</h2>
+
+      <h3 id="sec-3-1">§3.1 System Default Baseline Card, 1-Tap Alias Buttons &amp; Compact Mode</h3>
+      <p>
+        The top card (<strong>System Default</strong> for all unpinned apps) uses a subtle accent-tinted surface
+        (<code>BrushSystemSectionBg</code>) with minimal vertical padding (~108 px standard / ~74 px compact). Rather than
+        slow multi-click dropdowns with verbose Windows endpoint names, Output and Input selection uses
+        <strong>1-tap short alias quick-switch buttons</strong>:
+      </p>
+
+      <ul>
+        <li><strong>1-Tap Alias Quick Buttons (Zero Dropdowns):</strong>
+          <ul>
+            <li><strong>Output Row:</strong> <code>28×26</code> speaker mute button followed by a <code>WrapPanel</code> of short alias pill buttons (e.g., <code>MM-1</code>, <code>BT700</code>, <code>Sync 20</code>, <code>Laptop</code>). Clicking any pill switches the Windows default output across all roles (<code>Console</code>, <code>Multimedia</code>, <code>Communications</code>) in <strong>1 tap</strong>. The active device fills solid <code>BrushAccent</code> with <code>BrushAccentFg</code> text.</li>
+            <li><strong>Input Row:</strong> <code>28×26</code> microphone mute button followed by a <code>WrapPanel</code> of short input alias pills (e.g., <code>RØDE</code>, <code>BT700</code>, <code>Sync 20</code>). The active input fills solid <code>BrushSuccess</code> with <code>BrushSuccessFg</code> text.</li>
+            <li><strong>Full-Name Tooltips &amp; Hidden Preservation:</strong> Hovering any alias pill displays the full Windows <code>FriendlyName</code> in its <code>ToolTip</code>. If the currently active Windows default (or a Focus App's routed device) is hidden in Settings, it remains appended as a dashed chip (<code>Alias*</code>, tooltip noting <em>"(hidden in Settings)"</em>) so UI and OS state never diverge.</li>
+            <li><strong>Graceful Overflow:</strong> For typical 2–4 visible devices, all pills sit on a single crisp 26 px row; if 5+ devices are left visible, the <code>WrapPanel</code> wraps cleanly onto a second line without clipping.</li>
+          </ul>
+        </li>
+        <li><strong>Auto-Generated Default Aliases &amp; User Overrides:</strong> Each device resolves its short button label from <code>WidgetSettings.DeviceAliases[deviceId]</code> (user-editable in Settings, max 12 chars), falling back to a deterministic auto-shortener:
+<pre>public static string GenerateDefaultAlias(string friendlyName)
+{
+    if (string.IsNullOrWhiteSpace(friendlyName)) return "Device";
+    string s = friendlyName.Trim();
+
+    // 1. Extract primary hardware name inside trailing balanced "(...)" if present
+    string primary = s;
+    if (s.EndsWith(")"))
+    {
+        int depth = 0, openIdx = -1;
+        for (int i = s.Length - 1; i &gt;= 0; i--)
+        {
+            if (s[i] == ')') depth++;
+            else if (s[i] == '(') { depth--; if (depth == 0) { openIdx = i; break; } }
+        }
+        if (openIdx &gt; 0)
+        {
+            string inner = s.Substring(openIdx + 1, s.Length - openIdx - 2).Trim();
+            if (!string.IsNullOrWhiteSpace(inner)) primary = inner;
+        }
+    }
+
+    // 2. Strip verbose Windows audio suffixes &amp; brand boilerplate
+    string[] noise = { "Hands-Free AG Audio", "Hands-Free", "High Definition Audio",
+                       "USB Audio", "DisplayPort Audio", "Stereo", "Audio", "USB" };
+    foreach (var n in noise)
+        primary = primary.Replace(n, "", StringComparison.OrdinalIgnoreCase).Trim();
+
+    // 3. Clamp to a crisp button label (&lt;= 10 chars)
+    return primary.Length &lt;= 10 ? primary : primary.Substring(0, 10).TrimEnd();
+}</pre>
+          Users can rename any alias at any time in Settings (e.g., <code>MM-1</code>, <code>BT700</code>, <code>Sync 20</code>, <code>Laptop</code>, <code>RØDE</code>).
+        </li>
+        <li><strong>Slim Volume Bars &amp; Compact Mode (Settings &amp; Tray Preference):</strong>
+          <ul>
+            <li><strong>Standard Mode:</strong> A touch-friendly <code>28 px</code> full-band Fluent slider (<code>5 px</code> track, <code>17 px</code> thumb, direct touch/mouse scrub anywhere on track) + tabular percentage sits directly under the Output chip row and under the Input chip row (no duplicate mute buttons needed since mute already lives on the chip rows).</li>
+            <li><strong>Compact Mode:</strong> Toggled via the <em>Compact Mode</em> switch in Settings (§4.2) or the System Tray menu (§5.1). Hides all volume sliders while keeping 1-tap alias buttons and mute buttons permanently visible with zero layout shift.</li>
+          </ul>
+        </li>
+      </ul>
+
+      <h3 id="sec-3-2">§3.2 Focus Apps &amp; Compact 3-Row Per-App Cards</h3>
+      <p>
+        The <strong>FOCUS APPS</strong> header displays the section title, a compact <code>?</code> button toggling an inline
+        Teams/Zoom routing hint, and the primary accent <code>+ Add App</code> button. Each Focus App card is engineered for
+        minimal vertical height (~88 px expanded, 34 px collapsed):
+      </p>
+
+      <ul>
+        <li><strong>Row 1 — Compact Header + Inline Playback Volume/Mute (30 px):</strong>
+          <ul>
+            <li>Left: <code>⋮⋮</code> drag handle (unified mouse + touch pointer-capture reordering tracked by card reference), native <code>18×18</code> <code>.exe</code> icon, app display name (<code>CharacterEllipsis</code>), compact <code>8 px</code> live status dot (pulsing green = <code>Playing</code>, solid muted = <code>Running / Idle</code>, hollow ring = <code>Offline</code>), and collapse chevron (<code>▾</code>/<code>▸</code>). Clicking the app name/header owns the sole collapse/expand control in the widget.</li>
+            <li>Right (inline on the same row — eliminating a separate 4th slider row):
+              <ul>
+                <li><strong>Playing (Standard Mode):</strong> Compact <code>24×24</code> mute button + <code>94 px</code> full-band touch Fluent slider (<code>28 px</code> vertical hit zone, mouse-wheel ±5%) + tabular <code>%</code> readout + <code>✕</code> remove.</li>
+                <li><strong>Playing (Compact Mode):</strong> Compact <code>24×24</code> mute button + <code>✕</code> remove.</li>
+                <li><strong>Running (Idle) / Offline:</strong> Compact <code>Idle</code> or <code>Offline</code> pill + <code>✕</code> remove (never shows a dead/disabled slider).</li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+        <li><strong>Rows 2 &amp; 3 — 1-Tap Output &amp; Input Alias Chips (26 px each):</strong>
+          <ul>
+            <li>Each row leads with a colored <code>Out</code> (accent) or <code>In</code> (success) label, followed by a <code>Sys</code> button (Follow System Default) and every visible device's short alias button.</li>
+            <li>Tapping any device alias immediately routes that executable in 1 tap, highlights the chip, and renders a <code>3 px</code> left accent stripe inside the card so custom-routed apps stand out from <code>Sys</code>-following apps.</li>
+          </ul>
+        </li>
+        <li><strong>Offline Persistence &amp; Full Contrast:</strong> Closed Focus Apps stay pinned at <code>card.Opacity = 1.0</code> (dimming only the app icon to <code>0.55</code>) so routes can be pre-configured in 1 tap and auto-applied on launch.</li>
+        <li><strong>1-Line Collapsed Card (34 px):</strong> Collapses the <code>Out</code> and <code>In</code> rows into a single horizontal strip: <code>[⋮⋮] [Icon] Name [●] [▸]  [BT700 · BT700] [🔊] [✕]</code> — showing active alias route pill(s) plus a clickable <code>24×24</code> 1-tap mute button whenever the app is <code>Playing</code>.</li>
+        <li><strong>In-Place Live Polling &amp; Slider Drag Guard:</strong> A <code>1.5 s</code> <code>DispatcherTimer</code> updates status dots, inline playback sliders, and mute buttons in-place via <code>AppCardUiHandles</code> without rebuilding visual trees. It rebuilds only on process launch/exit (skipping while dragging or viewing subviews) and skips overwriting <code>Slider.Value</code> whenever <code>Slider.IsMouseCaptureWithin || Slider.AreAnyTouchesCapturedWithin</code>.</li>
+      </ul>
+
+      <h3 id="sec-3-3">§3.3 Undo Toast on Remove, Slider Ergonomics &amp; Windows Routing Rules</h3>
+      <ul>
+        <li><strong>Remove (<code>✕</code>) with 4.5 s Undo:</strong>
+          <ol>
+            <li>Clicking <code>✕</code> calls <code>_audio.ClearAppRoute(app.ExeName)</code>, removes the app from <code>PinnedApps</code>, saves <code>settings.json</code>, caches <code>(App, OriginalIndex)</code> in <code>_pendingUndo</code>, and shows a 4.5 s floating toast (<code>"Removed {Name} (route reset)"</code> + clickable <code>Undo</code> button, enabling <code>_toastBorder.IsHitTestVisible = true</code>).</li>
+            <li>Clicking <code>Undo</code> re-inserts the app at its original index, re-applies its saved route if running, saves settings, and confirms <code>"Restored {Name}"</code>.</li>
+            <li>Timer expiration, a new non-undo toast, or hiding to tray clears <code>_pendingUndo</code> and resets <code>_toastBorder.IsHitTestVisible = false</code>.</li>
+          </ol>
+        </li>
+        <li><strong>Slider Micro-Interactions:</strong>
+          <ul>
+            <li><strong>Mouse-Wheel Stepping:</strong> <code>PreviewMouseWheel</code> on any slider adjusts volume by <code>±5%</code> (clamped <code>0–100</code>) and sets <code>e.Handled = true</code> so the outer <code>ScrollViewer</code> does not scroll simultaneously.</li>
+            <li><strong>Tabular Numerals:</strong> All volume percentage labels set <code>Typography.SetNumeralAlignment(tb, FontNumeralAlignment.Tabular)</code> to prevent horizontal jitter.</li>
+            <li><strong>Dynamic Mute Tooltips:</strong> All mute buttons show state-aware tooltips (e.g., <em>"Mute Output"</em> / <em>"Unmute Output"</em>, <em>"Mute Microphone"</em> / <em>"Unmute Microphone"</em>, <em>"Mute {App}"</em>).</li>
+          </ul>
+        </li>
+        <li><strong>Windows 11 Per-App Routing Rules:</strong> Windows routes audio per executable (<code>firefox.exe</code>, <code>ms-teams.exe</code>), not per browser tab. Microphone gain is managed per microphone device in Windows (so Focus App cards expose playback volume/mute while mic gain lives on the Input device).
+          <table>
+            <thead>
+              <tr>
+                <th>Audio Device Setting Inside Teams / Zoom</th>
+                <th>Who Controls Routing?</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Default / System Default</strong></td>
+                <td><strong>AudioRoute controls the app</strong> — changing Output or Input on its card switches immediately.</td>
+              </tr>
+              <tr>
+                <td><strong>A specific device</strong> (e.g., Poly BT700)</td>
+                <td><strong>The app controls itself</strong> — it ignores Windows per-app routing until set back to Default inside the app.</td>
+              </tr>
+            </tbody>
+          </table>
+        </li>
+      </ul>
+    </section>
+
+    <!-- SECTION 4 -->
+    <section id="sec-4">
+      <h2>4. Dedicated Full-Card Subviews</h2>
+      <p>
+        Opening <code>+ Add App</code> or <code>Settings</code> hides the Main Audio View in place inside <code>_mainScroll</code>
+        and locks <code>_mainScroll.Height</code> to the main view's current height (clamped <code>[240, MaxHeight]</code>)
+        so the outer widget window never jumps taller when switching views. Returning via <code>← Back</code>, <code>Esc</code>,
+        or hiding to tray releases the height lock.
+      </p>
+
+      <h3 id="sec-4-1">§4.1 "+ Add App" Searchable Picker</h3>
+      <ul>
+        <li><strong>Rounded Fluent SearchBox:</strong> Outer rounded <code>Border</code> (<code>CornerRadius = 8</code>, border highlights to <code>BrushAccent</code> on focus) containing a leading 13 px magnifying glass icon, borderless transparent <code>TextBox</code> + placeholder overlay (<em>"Search running or installed apps…"</em>), and a trailing <code>26×26</code> <code>✕</code> clear button visible whenever text is non-empty.</li>
+        <li><strong>Live Discovery &amp; Grouping:</strong> Filters unpinned apps live by display name or <code>.exe</code> name into <strong>Running Now</strong> (active audio sessions + visible windows) and <strong>Installed (Not Running)</strong> (Start Menu shortcuts + Registry App Paths, cached with a 60-second TTL).</li>
+        <li><strong>Full-Row Tap Selection:</strong> Each row is a full-width tappable button with native app icon, display name, <code>.exe</code> subtitle, and <code>+ Add</code> pill. Selecting an app imports any existing Windows persisted route for that executable.</li>
+        <li><strong>Browse <code>.exe…</code> Fallback:</strong> Footer button opens <code>OpenFileDialog</code> while temporarily suspending <code>Topmost</code> so the file dialog is never obscured.</li>
+      </ul>
+
+      <h3 id="sec-4-2">§4.2 Settings View (Aliases, Visibility, Toggles &amp; Theme)</h3>
+      <ul>
+        <li><strong>Outputs &amp; Aliases / Inputs &amp; Aliases Cards:</strong> Placed at the top of Settings for fast customization. Each device row has 4 elements:
+          <ol>
+            <li><code>⋮⋮</code> unified mouse &amp; touch drag handle to rearrange device button order (persists to <code>OutputOrder</code> / <code>InputOrder</code> and immediately updates System Default, Focus App cards, and System Tray menus; newly connected devices append automatically).</li>
+            <li>Accent-colored square visibility checkbox (cyan for Outputs, green for Inputs; enforces ≥ 1 currently connected active device per flow).</li>
+            <li>Full Windows <code>FriendlyName</code> (ellipsized with full tooltip; struck-through when hidden).</li>
+            <li>Compact editable <strong>Alias</strong> text box (<code>74 px</code> wide, <code>MaxLength = 12</code>, pre-filled with <code>GenerateDefaultAlias()</code>). Edits save to <code>WidgetSettings.DeviceAliases</code> and immediately update every quick-switch button on return.</li>
+          </ol>
+        </li>
+        <li><strong>General Toggles (Fluent Toggle Switches):</strong> Styled as right-aligned <code>38×20</code> pill toggle switches inside a grouped card:
+          <ul>
+            <li><em>Compact Mode</em> — hides volume sliders across the widget while keeping 1-tap alias buttons and mute icons visible (synced with the System Tray menu's <em>Compact Mode</em> item).</li>
+            <li><em>Start with Windows</em> (reads/writes <code>HKCU\Software\Microsoft\Windows\CurrentVersion\Run\AudioRoute</code>, shows error toast if write fails).</li>
+            <li><em>Global Hotkeys</em> (<code>Ctrl+Alt+S</code> show/hide, <code>Ctrl+Alt+M</code> mute mic; surfaces registration conflicts via toast).</li>
+          </ul>
+        </li>
+        <li><strong>UI Size (This Monitor):</strong> Displays active monitor label (e.g., <code>Display 2</code>), <code>[ − ]  125%  [ + ]</code> stepper (tap percentage to reset to 100%), and three quick presets (<code>100% Normal</code>, <code>125% Touch</code>, <code>145% Large</code>) with active pill highlighting.</li>
+        <li><strong>Appearance (Theme Sync):</strong> 3-button segmented selector: <code>Auto</code> (follows Windows 11 Light/Dark app mode live), <code>Dark</code>, and <code>Light</code>.</li>
+        <li><strong>Utility Row:</strong> <em>Reset Position</em> (docks to bottom-right of current monitor work area) and <em>Quit App</em> (accented in <code>BrushError</code>).</li>
+      </ul>
+    </section>
+
+    <!-- SECTION 5 -->
+    <section id="sec-5">
+      <h2>5. System Tray, Global Hotkeys &amp; App Lifecycle</h2>
+
+      <h3 id="sec-5-1">§5.1 System Tray Icon, Mic-Muted Badge &amp; Context Menu</h3>
+      <ul>
+        <li><strong>Cached Dual-State Icons (Zero GDI Leaks):</strong> Pre-render and cache two 32×32 icons at startup: <code>_iconNormal</code> (dark circle, cyan ring, white speaker + cyan waves) and <code>_iconMicMuted</code> (same icon plus a 10×10 <code>#F87171</code> badge circle with 1.5 px <code>#1D212C</code> outline at top-right <code>(21, 1)</code>). Dispose both icons in <code>Dispose()</code>.</li>
+        <li><strong>Live Sync:</strong> <code>TrayIconManager.SetMicMuted(bool muted)</code> swaps <code>_notifyIcon.Icon</code> and updates tooltip text to <code>"AudioRoute — Mic Muted"</code> or <code>"AudioRoute"</code> whenever system Capture mute changes from any source (widget, hotkey, tray menu, or Windows).</li>
+        <li><strong>Click &amp; Context Menu:</strong> Left-click toggles show/hide. Right-click rebuilds the menu cleanly (disposing previous <code>ToolStripItem</code>s and reusing a single cached bold <code>Font</code>):
+          <ol>
+            <li><strong>Show / Hide Widget</strong> (bold)</li>
+            <li><em>Separator</em></li>
+            <li><strong>Mute System Output</strong> (checkable) &amp; <strong>Mute System Mic</strong> (checkable)</li>
+            <li><em>Separator</em></li>
+            <li><strong>System Output ▸</strong> &amp; <strong>System Input ▸</strong> (visible endpoints, checked for default, exception-guarded)</li>
+            <li><em>Separator</em></li>
+            <li><strong>Always on Top</strong>, <strong>Compact Mode</strong>, <strong>Start with Windows</strong>, <strong>Reset Widget Position</strong></li>
+            <li><em>Separator</em></li>
+            <li><strong>Exit</strong></li>
+          </ol>
+        </li>
+      </ul>
+
+      <h3 id="sec-5-2">§5.2 Global Hotkeys, Single Instance &amp; Shutdown</h3>
+      <ul>
+        <li><strong>Global Hotkeys (<code>RegisterHotKey</code>):</strong> <code>Ctrl+Alt+S</code> toggles widget visibility; <code>Ctrl+Alt+M</code> toggles system mic mute and displays a toast. Returns any failed keybindings so conflicts are reported to the user.</li>
+        <li><strong>Single-Instance Guard:</strong> Named mutex <code>Local\AudioRoute_Net8_SingleInstance_Mutex</code> + <code>EventWaitHandle</code> <code>Local\AudioRoute_Net8_ShowWindow_Event</code> brings the existing instance to front if launched twice.</li>
+        <li><strong>Clean Lifecycle Disposal:</strong> Both <em>Quit App</em> and <code>Application.Current.SessionEnding</code> (Windows logoff/shutdown) set <code>_allowClose = true</code>, stop timers, save position, unsubscribe <code>SystemEvents</code>, and dispose hotkeys, tray icon, and Core Audio COM objects cleanly.</li>
+      </ul>
+    </section>
+
+    <!-- SECTION 6 -->
+    <section id="sec-6">
+      <h2>6. Visual Design System &amp; Theme Engine</h2>
+
+      <h3>§6.1 Dark &amp; Light Theme Palette</h3>
+      <p>
+        When <code>ThemePreference == "Auto"</code>, read <code>HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize\AppsUseLightTheme</code>
+        (<code>1</code> = Light, <code>0</code> or missing = Dark) and listen to <code>SystemEvents.UserPreferenceChanged</code>
+        (<code>UserPreferenceCategory.General</code>) to switch themes live without restarting. Store brushes in
+        <code>Window.Resources</code> and reference them via <code>DynamicResource</code> inside WPF templates.
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Resource Key</th>
+            <th>Dark Theme (ARGB)</th>
+            <th>Light Theme (ARGB)</th>
+            <th>Role</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>BrushCardBg</code></td>
+            <td><span class="swatch" style="background:#191C24"></span><code>#F5191C24</code></td>
+            <td><span class="swatch" style="background:#F9FAFD"></span><code>#F7F9FAFD</code></td>
+            <td>Outer floating card background</td>
+          </tr>
+          <tr>
+            <td><code>BrushCardBorder</code></td>
+            <td><span class="swatch" style="background:#383D4A"></span><code>#38FFFFFF</code></td>
+            <td><span class="swatch" style="background:#D0D6E2"></span><code>#24161B26</code></td>
+            <td>Outer card 1 px border</td>
+          </tr>
+          <tr>
+            <td><code>BrushSectionBg</code></td>
+            <td><span class="swatch" style="background:#232732"></span><code>#14FFFFFF</code></td>
+            <td><span class="swatch" style="background:#EFF2F7"></span><code>#0A161B26</code></td>
+            <td>Focus App cards, Settings &amp; Add App surfaces</td>
+          </tr>
+          <tr>
+            <td><code>BrushSystemSectionBg</code></td>
+            <td><span class="swatch" style="background:#1E2733"></span><code>#0C60CDFF</code></td>
+            <td><span class="swatch" style="background:#EBF2FA"></span><code>#0D0067C0</code></td>
+            <td>System Default card subtle accent wash</td>
+          </tr>
+          <tr>
+            <td><code>BrushSectionBorder</code></td>
+            <td><span class="swatch" style="background:#343A48"></span><code>#1EFFFFFF</code></td>
+            <td><span class="swatch" style="background:#DCE2EC"></span><code>#1A161B26</code></td>
+            <td>Inner card borders &amp; horizontal dividers</td>
+          </tr>
+          <tr>
+            <td><code>BrushControlBg</code></td>
+            <td><span class="swatch" style="background:#20242E"></span><code>#FF20242E</code></td>
+            <td><span class="swatch" style="background:#FFFFFF"></span><code>#FFFFFFFF</code></td>
+            <td>Alias buttons, mute buttons, search input, settings cards</td>
+          </tr>
+          <tr>
+            <td><code>BrushControlBorder</code></td>
+            <td><span class="swatch" style="background:#2C3242"></span><code>#FF2C3242</code></td>
+            <td><span class="swatch" style="background:#D0D7E4"></span><code>#FFD0D7E4</code></td>
+            <td>Alias chip &amp; SearchBox resting border</td>
+          </tr>
+          <tr>
+            <td><code>BrushTextPrimary</code></td>
+            <td><span class="swatch" style="background:#EEF1F7"></span><code>#FFEEF1F7</code></td>
+            <td><span class="swatch" style="background:#161B26"></span><code>#FF161B26</code></td>
+            <td>Headings, app names, primary device names</td>
+          </tr>
+          <tr>
+            <td><code>BrushTextSecondary</code></td>
+            <td><span class="swatch" style="background:#9AA3B5"></span><code>#FF9AA3B5</code></td>
+            <td><span class="swatch" style="background:#5A657B"></span><code>#FF5A657B</code></td>
+            <td>Section headers, device types, percentages, hints</td>
+          </tr>
+          <tr>
+            <td><code>BrushAccent</code></td>
+            <td><span class="swatch" style="background:#60CDFF"></span><code>#FF60CDFF</code></td>
+            <td><span class="swatch" style="background:#0067C0"></span><code>#FF0067C0</code></td>
+            <td>Output accent, primary CTA, active pins/presets</td>
+          </tr>
+          <tr>
+            <td><code>BrushAccentFg</code></td>
+            <td><span class="swatch" style="background:#09131C"></span><code>#FF09131C</code></td>
+            <td><span class="swatch" style="background:#FFFFFF"></span><code>#FFFFFFFF</code></td>
+            <td>Foreground text/icons on solid <code>BrushAccent</code></td>
+          </tr>
+          <tr>
+            <td><code>BrushAccentBg</code></td>
+            <td><span class="swatch" style="background:#243F52"></span><code>#2A60CDFF</code></td>
+            <td><span class="swatch" style="background:#E0EDF8"></span><code>#1C0067C0</code></td>
+            <td>Active toggle fills &amp; active <code>Sys</code> output chip</td>
+          </tr>
+          <tr>
+            <td><code>BrushSuccess</code></td>
+            <td><span class="swatch" style="background:#6EE7B7"></span><code>#FF6EE7B7</code></td>
+            <td><span class="swatch" style="background:#0F7B4C"></span><code>#FF0F7B4C</code></td>
+            <td>Input accent, active Input alias chip, Ready &amp; Playing dots</td>
+          </tr>
+          <tr>
+            <td><code>BrushSuccessFg</code></td>
+            <td><span class="swatch" style="background:#082018"></span><code>#FF082018</code></td>
+            <td><span class="swatch" style="background:#FFFFFF"></span><code>#FFFFFFFF</code></td>
+            <td>Foreground text on solid active <code>BrushSuccess</code> chip</td>
+          </tr>
+          <tr>
+            <td><code>BrushSuccessBg</code></td>
+            <td><span class="swatch" style="background:#203B36"></span><code>#246EE7B7</code></td>
+            <td><span class="swatch" style="background:#E4F3EC"></span><code>#1C0F7B4C</code></td>
+            <td>Active <code>Sys</code> input chip subtle fill</td>
+          </tr>
+          <tr>
+            <td><code>BrushError</code></td>
+            <td><span class="swatch" style="background:#F87171"></span><code>#FFF87171</code></td>
+            <td><span class="swatch" style="background:#C42B1C"></span><code>#FFC42B1C</code></td>
+            <td>Muted icons/borders, Mic Muted pill, Quit text</td>
+          </tr>
+          <tr>
+            <td><code>BrushErrorBg</code></td>
+            <td><span class="swatch" style="background:#3F2429"></span><code>#2DEF4444</code></td>
+            <td><span class="swatch" style="background:#FBEAE8"></span><code>#1CC42B1C</code></td>
+            <td>Muted button &amp; Mic Muted pill background</td>
+          </tr>
+          <tr>
+            <td><code>BrushHoverOverlay</code> / <code>BrushPressOverlay</code></td>
+            <td><code>#1CFFFFFF</code> / <code>#2BFFFFFF</code></td>
+            <td><code>#0D000000</code> / <code>#1A000000</code></td>
+            <td>Translucent overlay for semantic button hover/press</td>
+          </tr>
+          <tr>
+            <td><code>BrushToastBg</code></td>
+            <td><span class="swatch" style="background:#162A38"></span><code>#F5162A38</code></td>
+            <td><span class="swatch" style="background:#182230"></span><code>#F5182230</code></td>
+            <td>High-contrast floating toast pill (light text)</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>§6.2 WPF ControlTemplate Standards</h3>
+      <ul>
+        <li><strong>Semantic Button Hover Overlay:</strong> Every styled button (including 1-tap alias pills, mute buttons, header icons, and scale presets) layers a non-hit-testable <code>Border x:Name="HoverOverlay"</code> over its bound <code>Background</code> and sets <code>HoverOverlay.Background</code> to <code>BrushHoverOverlay</code> / <code>BrushPressOverlay</code> on hover/press.</li>
+        <li><strong>Quick-Switch Alias Chips:</strong> <code>WrapPanel</code> of <code>26 px</code>-tall rounded (<code>CornerRadius = 7</code>) buttons with <code>MaxWidth = 104</code>, <code>CharacterEllipsis</code>, full-name <code>ToolTip</code>, and dashed border when displaying a hidden active fallback device. Scales proportionally with per-monitor <code>LayoutTransform</code> (reaching ~33–38 px touch height at 125%–145%).</li>
+        <li><strong>ScrollBar:</strong> Window-wide <code>8 px</code> slim Fluent scrollbar with transparent track and rounded pill thumb (brightening to accent tint on hover/drag).</li>
+        <li><strong>Slim Slider:</strong> <code>3.5 px</code> rounded track, accent active fill, generous invisible touch hit-target wrapping a <code>13–16 px</code> circular thumb with hover scale feedback.</li>
+        <li><strong>ToggleSwitch vs CheckBox:</strong> Global Settings options use a <code>38×20</code> Fluent pill toggle switch template; Device Visibility lists use <code>18×18</code> rounded-5 accent checkboxes paired with compact rounded alias <code>TextBox</code> inputs.</li>
+      </ul>
+    </section>
+
+    <!-- SECTION 7 -->
+    <section id="sec-7">
+      <h2>7. Technical Architecture, Modules &amp; Persistence Schema</h2>
+
+      <h3>§7.1 Component &amp; Windows Core Audio Flow</h3>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 780 230" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AudioRoute Architecture Flow Diagram">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#60cdff" />
+            </marker>
+          </defs>
+          <rect x="12" y="25" width="175" height="62" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5" />
+          <text x="99" y="51" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="600">Floating Widget UI</text>
+          <text x="99" y="70" text-anchor="middle" fill="var(--muted)" font-size="12">WPF (.NET 8 ARM64)</text>
+
+          <rect x="12" y="138" width="175" height="68" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" />
+          <text x="99" y="164" text-anchor="middle" fill="var(--text)" font-size="12.5" font-weight="600">IMMDeviceEnumerator</text>
+          <text x="99" y="183" text-anchor="middle" fill="var(--muted)" font-size="12">&amp; NotificationClient</text>
+
+          <rect x="242" y="78" width="180" height="72" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5" />
+          <text x="332" y="108" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="600">AudioEngine &amp;</text>
+          <text x="332" y="128" text-anchor="middle" fill="var(--muted)" font-size="12">Settings Store (JSON)</text>
+
+          <rect x="480" y="14" width="286" height="54" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" />
+          <text x="623" y="37" text-anchor="middle" fill="var(--text)" font-size="12.5" font-weight="600">IPolicyConfig</text>
+          <text x="623" y="54" text-anchor="middle" fill="var(--muted)" font-size="12">System Default Output &amp; Input</text>
+
+          <rect x="480" y="87" width="286" height="54" rx="10" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5" />
+          <text x="623" y="110" text-anchor="middle" fill="var(--text)" font-size="12.5" font-weight="600">IAudioPolicyConfigFactory</text>
+          <text x="623" y="127" text-anchor="middle" fill="var(--muted)" font-size="12">Per-App Output &amp; Input Routing</text>
+
+          <rect x="480" y="160" width="286" height="54" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="1.5" />
+          <text x="623" y="183" text-anchor="middle" fill="var(--text)" font-size="12.5" font-weight="600">IAudioSessionManager2</text>
+          <text x="623" y="200" text-anchor="middle" fill="var(--muted)" font-size="12">Per-App Playback Volume &amp; Mute</text>
+
+          <path d="M 187 56 L 240 100" fill="none" stroke="#60cdff" stroke-width="1.6" marker-end="url(#arrow)" />
+          <path d="M 187 172 L 240 128" fill="none" stroke="#60cdff" stroke-width="1.6" marker-end="url(#arrow)" />
+          <path d="M 422 98 L 478 45" fill="none" stroke="#60cdff" stroke-width="1.6" marker-end="url(#arrow)" />
+          <path d="M 422 114 L 478 114" fill="none" stroke="#60cdff" stroke-width="1.6" marker-end="url(#arrow)" />
+          <path d="M 422 130 L 478 183" fill="none" stroke="#60cdff" stroke-width="1.6" marker-end="url(#arrow)" />
+        </svg>
+      </div>
+
+      <h3>§7.2 Source Module Map</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Source File</th>
+            <th>Responsibility</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>src/App.cs</code></td><td>STA entry point, single-instance mutex &amp; wakeup watcher, explicit-shutdown WPF lifecycle.</td></tr>
+          <tr><td><code>src/Models.cs</code></td><td>Core enums &amp; DTOs: <code>AudioDeviceInfo</code>, <code>EndpointState</code>, <code>AppPlaybackState</code>, <code>FocusAppConfig</code>, <code>DiscoverableApp</code>, <code>WidgetSettings</code>.</td></tr>
+          <tr><td><code>src/SettingsManager.cs</code></td><td>Portable JSON persistence in <code>settings.json</code> next to <code>AudioRoute.exe</code> (with one-time migration from legacy <code>%APPDATA%\AudioRoute</code> / <code>SoundWidget</code> and read-only fallback, case-insensitive dictionaries, defaults normalization) + Windows <code>Run</code> registry toggle.</td></tr>
+          <tr><td><code>src/ThemePalette.cs</code></td><td>Dark/Light frozen brush palettes, Windows 11 <code>AppsUseLightTheme</code> registry reader, dynamic resource updates.</td></tr>
+          <tr><td><code>src/AudioEngine.cs</code></td><td>Dedicated MTA Core Audio manager: endpoint enumeration, hot-plug notifications, system default switching, per-app routing, and active-session volume/mute sync.</td></tr>
+          <tr><td><code>src/AudioPolicyConfig.cs</code></td><td>WinRT/COM interop wrapper for Windows 11 <code>IAudioPolicyConfigFactory</code> per-process persisted endpoints.</td></tr>
+          <tr><td><code>src/CoreAudioInterop.cs</code></td><td>COM interface definitions (<code>IMMDeviceEnumerator</code>, <code>IAudioEndpointVolume</code>, <code>IAudioSessionManager2</code>, <code>IPolicyConfig</code>, <code>IPropertyStore</code>).</td></tr>
+          <tr><td><code>src/AppDiscoveryService.cs</code></td><td>Running audio/window process discovery, Start Menu + Registry installed-app scan (60 s TTL cache), and native <code>.exe</code> icon extraction cache.</td></tr>
+          <tr><td><code>src/HotkeyManager.cs</code></td><td>Win32 <code>RegisterHotKey</code> lifecycle with conflict reporting for <code>Ctrl+Alt+S</code> and <code>Ctrl+Alt+M</code>.</td></tr>
+          <tr><td><code>src/TrayIconManager.cs</code></td><td>Dual-icon cached <code>NotifyIcon</code> (normal + mic-muted badge) and dynamically rebuilt context menu with quick-mute &amp; device switchers.</td></tr>
+          <tr><td><code>src/MainWindow.cs</code></td><td>Floating WPF card UI, header/toast/subviews, multi-monitor Win32 clamping &amp; scaling, touch/mouse drag reorder, live polling, and Undo state machine.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>§7.3 Settings JSON Schema (<code>settings.json</code> next to <code>AudioRoute.exe</code>)</h3>
+<pre>{
+  "Left": 1520.0,
+  "Top": 480.0,
+  "LeftPx": 2280,
+  "TopPx": 720,
+  "HasPixelPosition": true,
+  "HasPosition": true,
+  "AlwaysOnTop": true,
+  "CompactMode": false,
+  "HotkeysEnabled": true,
+  "ThemePreference": "Auto",
+  "HiddenOutputIds": ["{0.0.0.00000000}.{...}"],
+  "HiddenInputIds": ["{0.0.1.00000000}.{...}"],
+  "OutputOrder": ["{0.0.0.00000000}.{mm1-id}", "{0.0.0.00000000}.{bt700-id}"],
+  "InputOrder": ["{0.0.1.00000000}.{rode-id}", "{0.0.1.00000000}.{bt700-id}"],
+  "DeviceAliases": {
+    "{0.0.0.00000000}.{mm1-id}": "MM-1",
+    "{0.0.0.00000000}.{bt700-id}": "BT700",
+    "{0.0.1.00000000}.{rode-id}": "RØDE"
+  },
+  "MonitorScalePercent": {
+    "\\\\.\\DISPLAY1": 100,
+    "\\\\.\\DISPLAY2": 125
+  },
+  "PinnedApps": [
+    {
+      "ExeName": "firefox.exe",
+      "ExePath": "C:\\Program Files\\Mozilla Firefox\\firefox.exe",
+      "DisplayName": "Firefox",
+      "OutputDeviceId": "{0.0.0.00000000}.{...}",
+      "InputDeviceId": "{0.0.1.00000000}.{...}",
+      "Collapsed": false
+    }
+  ]
+}</pre>
+    </section>
+
+    <!-- SECTION 8 -->
+    <section id="sec-8">
+      <h2>8. QA Verification Checklist</h2>
+      <ul class="qa-list">
+        <li><span class="qa-id">QA-01</span><strong>Native ARM64 Build:</strong> Published <code>AudioRoute.exe</code> is native <code>win-arm64</code> (<code>PE Machine 0xAA64</code>) with zero x64 emulation DLLs loaded and single-instance relaunch focuses the existing window.</li>
+        <li><span class="qa-id">QA-02</span><strong>Core Audio Routing &amp; Persistence:</strong> Switching System Default updates all roles (Console/Multimedia/Communications); per-app Output/Input overrides persist across app restart and auto-apply on relaunch.</li>
+        <li><span class="qa-id">QA-03</span><strong>Multi-Monitor, Scaling &amp; Touch:</strong> Widget persists physical coordinates across secondary/negative displays, switches saved UI scale (<code>85%–160%</code>) per display, clamps inside <code>rcWork</code>, drags strictly from title bar, pans vertically via touch, and keeps touch targets ≥ 30×30 DIPs.</li>
+        <li><span class="qa-id">QA-04</span><strong>3-State Indicators &amp; Drag Guard:</strong> Focus Apps accurately distinguish <code>Playing</code> (green dot + inline slider/mute), <code>Running</code> (<code>Idle</code> chip), and <code>Offline</code> (<code>Offline</code> chip); live 1.5 s polling updates state in-place without rebuilding cards or fighting an active slider drag.</li>
+        <li><span class="qa-id">QA-05</span><strong>Offline Contrast, Custom-Route Cue &amp; 1-Line Collapsed Card:</strong> Offline cards retain 100% control opacity (dimming only icon) with no dead slider; custom-routed cards display the 3 px left accent stripe; collapsed cards shrink to a single 34 px row showing active alias route chip + clickable 1-tap mute when <code>Playing</code>.</li>
+        <li><span class="qa-id">QA-06</span><strong>1-Tap Alias Quick Buttons &amp; Live Alias Editing:</strong> Clicking any alias pill switches Output/Input in 1 tap (zero dropdown popups); hovering shows full Windows <code>FriendlyName</code>; editing an alias in Settings persists to <code>DeviceAliases</code> and immediately updates all quick buttons; hidden active devices display as dashed fallback chips.</li>
+        <li><span class="qa-id">QA-07</span><strong>Semantic Hover &amp; Rounded SearchBox:</strong> Hovering alias chips, muted red buttons, active cyan header buttons, active scale presets, and <code>+ Add App</code> preserves semantic hues via <code>HoverOverlay</code>; <code>+ Add App</code> SearchBox has 8 px rounded corners, search icon, placeholder, and working <code>✕</code> clear button.</li>
+        <li><span class="qa-id">QA-08</span><strong>3-Button Header &amp; Ultra-Compact Density:</strong> Top header shows only Pin, Settings, and Hide (no conflicting collapse/compact toggle); enabling Compact Mode from Settings or Tray hides sliders while keeping 1-tap alias chips and mute icons permanently accessible.</li>
+        <li><span class="qa-id">QA-09</span><strong>Mic-Muted Header &amp; Tray Alerts:</strong> Muting system mic (via widget, <code>Ctrl+Alt+M</code>, tray menu, or Windows Settings) turns the header dot red, displays the clickable <code>Mic Muted</code> pill (without clipping header actions at 145% scale), and switches the tray icon to the cached red-badge icon with zero GDI handle growth.</li>
+        <li><span class="qa-id">QA-10</span><strong>Undo Toast &amp; Slider Ergonomics:</strong> Removing a Focus App shows a non-resizing (<code>DeltaH = 0 px</code>) 4.5 s Undo toast restoring exact index &amp; route; normal toasts are click-through; mouse-wheel over sliders steps ±5% without scrolling the card; volume percentages use tabular numerals.</li>
+        <li><span class="qa-id">QA-11</span><strong>Fixed-Height Subviews &amp; Settings Switches:</strong> Opening Settings or <code>+ Add App</code> keeps outer window height steady; global settings render as Fluent pill switches while Output/Input visibility cards render as accent checklists enforcing ≥ 1 active visible device.</li>
+        <li><span class="qa-id">QA-12</span><strong>Dark/Light Theme &amp; Clean Shutdown:</strong> Switching <code>Auto / Dark / Light</code> (or toggling Windows System Light/Dark while on <code>Auto</code>) re-themes the entire widget and popups live without restart; Quit and Windows logoff/shutdown dispose all COM, hotkey, and tray resources cleanly.</li>
+      </ul>
+    </section>
+    <!-- SECTION 9: DOCUMENT CHANGE LOG -->
+    <section id="sec-changelog">
+      <h2>9. Document Change Log</h2>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:110px;">Revision</th>
+            <th style="width:120px;">Date</th>
+            <th>Summary of Changes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>v2.2.1</code></td>
+            <td>2026-12-14</td>
+            <td>
+              Added custom mouse &amp; touch drag-and-drop device button reordering via <code>⋮⋮</code> handles in
+              Settings' <strong>OUTPUTS &amp; ALIASES</strong> and <strong>INPUTS &amp; ALIASES</strong> cards (§4.2),
+              persisting <code>OutputOrder</code> / <code>InputOrder</code> in <code>settings.json</code> (§7.3) and
+              syncing button order across System Default, Focus Apps, and System Tray menus.
+            </td>
+          </tr>
+          <tr>
+            <td><code>v2.2</code></td>
+            <td>2026-12-14</td>
+            <td>
+              Replaced verbose multi-click dropdowns with <strong>1-tap short alias quick-switch buttons</strong> across
+              System Default and Focus Apps (§3.1, §3.2), added <code>GenerateDefaultAlias()</code> + persistent
+              <code>DeviceAliases</code> editing in Settings (§4.2, §7.3), moved Focus App playback volume &amp; mute
+              <strong>inline onto the app header row</strong> with an 8 px live status dot, and tightened card density
+              (380 px logical width, ~40% shorter vertically, 34 px 1-line collapsed cards).
+            </td>
+          </tr>
+          <tr>
+            <td><code>v2.1.1</code></td>
+            <td>2026-12-14</td>
+            <td>
+              Switched settings persistence to portable mode (<code>settings.json</code> right next to <code>SoundWidget.exe</code>, §7.2–§7.3) with automatic one-time migration from <code>%APPDATA%\SoundWidget\settings.json</code> and automatic fallback if the executable folder is read-only.
+            </td>
+          </tr>
+          <tr>
+            <td><code>v2.1</code></td>
+            <td>2026-12-14</td>
+            <td>
+              Moved <strong>Compact Mode (Hide Volume Sliders)</strong> out of the top widget header into
+              <strong>Settings</strong> (Fluent toggle switch, §4.2) and the System Tray menu (§5.1), simplifying the top
+              header to 3 actions (<code>Pin</code>, <code>Settings</code>, <code>Hide</code>, §2.3) so Focus App card headers
+              own the sole collapse/expand control without state conflicts; upgraded collapsed <code>Playing</code> Focus App
+              cards to include a clickable 1-tap inline mute button (§3.2); updated QA-05 and QA-08 accordingly.
+            </td>
+          </tr>
+          <tr>
+            <td><code>v2.0</code></td>
+            <td>2026-12-14</td>
+            <td>
+              Published complete standalone v2 specification covering Windows 11 native ARM64 architecture, multi-monitor
+              pixel persistence &amp; per-monitor scaling, 3-state Focus App badges (<code>Playing</code> / <code>Running</code>
+              / <code>Offline</code>), full-contrast offline cards, balanced-parenthesis device parsing + tooltips, semantic
+              button hover overlay, rounded SearchBox with Clear button, Compact Mode inline mute, live <code>Mic Muted</code>
+              header pill &amp; cached tray badge, Undo removal toast, Fluent toggle switches, and Dark/Light/Auto theme engine.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+</body>
+</html>
