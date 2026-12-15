@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Windows 11 Per-App Audio Widget — UI Design v2.2</title>
+  <title>AudioRoute — UI Design v2.3</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     :root {
@@ -205,14 +205,14 @@
     <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[var(--border)]">
       <div class="space-y-1.5">
         <div class="flex flex-wrap items-center gap-2">
-          <h1 class="text-lg font-semibold text-[var(--foreground)]">AudioRoute — Interactive UI Design (v2.2)</h1>
-          <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--primary)]">1-Tap Quick-Switch Layout</span>
+          <h1 class="text-lg font-semibold text-[var(--foreground)]">AudioRoute — Interactive UI Design (v2.3)</h1>
+          <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--primary)]">Side-by-Side · 1-Tap Icons</span>
         </div>
         <p class="text-xs text-[var(--muted-foreground)]">
-          Ultra-compact floating audio widget with <strong class="text-[var(--foreground)]">1-tap short alias buttons</strong> (zero dropdown clicks), inline Focus App volume, editable device aliases, and 3-action header.
+          Ultra-compact floating audio widget with a <strong class="text-[var(--foreground)]">side-by-side Out | In System Default card</strong>, <strong class="text-[var(--foreground)]">1-tap short alias buttons</strong>, <strong class="text-[var(--foreground)]">Speaker/Mic &amp; Monitor icons</strong>, inline Focus App volume, and 3-action header.
         </p>
         <div class="flex flex-wrap items-center gap-2 pt-0.5">
-          <a href="./audio-route-spec-v2.html" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">Specification v2.2 →</a>
+          <a href="./audio-route-spec-v2.html" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">Specification v2.3 →</a>
           <a href="./bug-fix-log.html" class="text-xs text-[var(--primary)] hover:underline">Changes &amp; Fixes Log</a>
           <span class="text-xs text-[var(--muted-foreground)]">·</span>
           <a href="./qa-test-report-v2.2.html" class="text-xs text-[var(--primary)] hover:underline">QA Report v2.2</a>
@@ -353,11 +353,15 @@
     <footer class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-2.5">
       <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
         <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Document Change Log</h2>
-        <span class="text-xs text-[var(--muted-foreground)]">Current: v2.2</span>
+        <span class="text-xs text-[var(--muted-foreground)]">Current: v2.3</span>
       </div>
       <div class="space-y-2 text-xs">
         <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
-          <span class="font-mono font-semibold text-[var(--primary)] shrink-0">v2.2 · 2026-12-14</span>
+          <span class="font-mono font-semibold text-[var(--primary)] shrink-0">v2.3 · 2026-12-15</span>
+          <span class="text-[var(--muted-foreground)]">Compacted the <strong class="text-[var(--foreground)]">System Default</strong> card into a <strong class="text-[var(--foreground)]">side-by-side 2-column Out | In split</strong> (~86 px tall with both sliders always visible), replaced <code>Out</code>/<code>In</code> text labels on Focus App cards with cyan <strong class="text-[var(--foreground)]">Speaker</strong> &amp; green <strong class="text-[var(--foreground)]">Mic</strong> icons (including collapsed route badges), and replaced the <code>Sys</code> button with a compact <strong class="text-[var(--foreground)]">Monitor icon</strong> paired with a live dashed outline on the active System Default device.</span>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
+          <span class="font-mono font-semibold text-[var(--muted-foreground)] shrink-0">v2.2 · 2026-12-14</span>
           <span class="text-[var(--muted-foreground)]">Replaced verbose multi-click dropdowns with <strong class="text-[var(--foreground)]">1-tap short alias quick-switch buttons</strong> across System Default and Focus Apps, added <strong class="text-[var(--foreground)]">live editable device aliases</strong> in Settings, moved Focus App playback volume &amp; mute <strong class="text-[var(--foreground)]">inline onto the app header row</strong>, and tightened vertical padding—cutting overall widget height by ~40% while making every device switch a single tap.</span>
         </div>
         <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
@@ -384,9 +388,13 @@
 
     const SVG = {
       speaker: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-5v16l-5-5H3z"/><path d="M15.5 8.5c1.4 1.4 1.4 5.6 0 7"/><path d="M18.2 5.8c2.9 2.9 2.9 9.5 0 12.4"/></svg>`,
+      speakerSm: `<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-5v16l-5-5H3z"/><path d="M15.5 8.5c1.4 1.4 1.4 5.6 0 7"/></svg>`,
       speakerMuted: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-5v16l-5-5H3z"/><path d="M15 9l6 6M21 9l-6 6"/></svg>`,
       mic: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"/></svg>`,
+      micSm: `<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/></svg>`,
       micMuted: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M4 4l16 16"/></svg>`,
+      pc: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>`,
+      pcSm: `<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>`,
       pin: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.8c0 .8-.5 1.4-1.1 1.7l-1.8.9c-.7.4-1.1 1.1-1.1 1.8V16h14v-.8c0-.7-.4-1.4-1.1-1.8l-1.8-.9c-.6-.3-1.1-.9-1.1-1.7V6l1-1V4H8v1l1 1z"/></svg>`,
       gear: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
       min: `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 12h12"/></svg>`,
@@ -400,15 +408,15 @@
       {
         id: 'quick-buttons',
         tag: 'Spec §3.1',
-        title: '1-Tap Alias Quick Buttons (Zero Dropdowns)',
-        desc: 'Click any short device pill (MM-1, BT700, Sync 20, RØDE) to switch immediately in 1 tap. Hover any button to see the full Windows FriendlyName.',
+        title: 'Side-by-Side System Default Card (~86 px)',
+        desc: '2-column Out | In split keeps both Speaker & Mic sliders always visible above compact 2-up 1-tap alias grids.',
         action: () => { applyScenario('standard'); }
       },
       {
         id: 'inline-volume',
         tag: 'Spec §3.2',
-        title: 'Compact 3-Row Focus Cards (~40% Shorter)',
-        desc: 'Playback mute + volume slider sit inline on the app header row alongside a live status dot, followed by compact 1-tap Out & In chip rows.',
+        title: 'Icon-Labeled Focus Cards + Monitor Default Button',
+        desc: 'Cyan Speaker & green Mic icons replace "Out"/"In" labels; a Monitor icon replaces "Sys" with a live dashed ring on the active System Default device.',
         action: () => {
           state.view = 'main'; state.compact = false;
           state.pinnedApps.forEach(a => { if (a.id === 'firefox') a.collapsed = false; });
@@ -770,10 +778,12 @@
       `;
     }
 
-    function renderQuickChipRow(flow, selectedId, includeSys, onSelectPrefix) {
+    function renderQuickChipRow(flow, selectedId, includeMonitorDefault, onSelectPrefix) {
       const isOut = flow === 'out';
       const activeBg = isOut ? 'var(--w-accent)' : 'var(--w-success)';
       const activeFg = isOut ? 'var(--w-accent-fg)' : 'var(--w-success-fg)';
+      const activeSubBg = isOut ? 'var(--w-accent-bg)' : 'var(--w-success-bg)';
+      const sysSelectedId = isOut ? state.system.out : state.system.in;
       const devices = visibleDevices(flow).slice();
 
       // Preserve hidden selected device so OS state is always visible
@@ -781,25 +791,40 @@
       if (selDev && selDev.hidden) devices.push(selDev);
 
       const chips = [];
-      if (includeSys) {
+      if (includeMonitorDefault) {
         const active = selectedId === 'default';
+        const sysAl = deviceAlias(flow, sysSelectedId);
         chips.push(`
-          <button onclick="${onSelectPrefix}'default')" title="Follow System Default"
-            class="btn-semantic px-2 h-[26px] rounded-[7px] text-xs cursor-pointer shrink-0 ${active ? 'font-semibold' : 'font-medium'}"
-            style="background:${active ? (isOut ? 'var(--w-accent-bg)' : 'var(--w-success-bg)') : 'var(--w-control)'};border:1px solid ${active ? activeBg : 'var(--w-control-border)'};color:${active ? activeBg : 'var(--w-muted)'};">
-            Sys
+          <button onclick="${onSelectPrefix}'default')" title="Follow System Default (${sysAl})"
+            class="btn-semantic w-[26px] h-[24px] rounded-[6px] text-xs inline-flex items-center justify-center cursor-pointer shrink-0"
+            style="background:${active ? activeSubBg : 'var(--w-control)'};border:1px solid ${active ? activeBg : 'var(--w-control-border)'};color:${active ? activeBg : 'var(--w-muted)'};">
+            ${SVG.pc}
           </button>
         `);
       }
 
       devices.forEach(d => {
         const active = d.id === selectedId;
+        const followingSysHere = includeMonitorDefault && selectedId === 'default' && d.id === sysSelectedId;
         const label = (d.alias.trim() || d.full.slice(0, 10)) + (d.hidden ? '*' : '');
-        const tip = d.full + (d.hidden ? ' (hidden in Settings)' : '');
+        let tip = d.full + (d.hidden ? ' (hidden in Settings)' : '');
+        let bg = active ? activeBg : 'var(--w-control)';
+        let fg = active ? activeFg : 'var(--w-text)';
+        let bd = active ? activeBg : 'var(--w-control-border)';
+        let extra = d.hidden && !active ? 'border-style:dashed;' : '';
+
+        if (followingSysHere) {
+          bg = 'transparent';
+          fg = activeBg;
+          bd = activeBg;
+          extra = 'border-style:dashed;';
+          tip = `Following System Default: ${tip} (click to pin)`;
+        }
+
         chips.push(`
           <button onclick="${onSelectPrefix}'${d.id}')" title="${tip}"
-            class="btn-semantic px-2.5 h-[26px] rounded-[7px] text-xs cursor-pointer truncate max-w-[104px] ${active ? 'font-semibold' : 'font-medium'}"
-            style="background:${active ? activeBg : 'var(--w-control)'};border:1px solid ${active ? activeBg : 'var(--w-control-border)'};color:${active ? activeFg : 'var(--w-text)'};${d.hidden && !active ? 'border-style:dashed;' : ''}">
+            class="btn-semantic px-2 h-[24px] rounded-[6px] text-xs cursor-pointer truncate max-w-[104px] ${active ? 'font-semibold' : 'font-medium'}"
+            style="background:${bg};border:1px solid ${bd};color:${fg};${extra}">
             ${label}
           </button>
         `);
@@ -808,14 +833,53 @@
       return `<div class="flex flex-wrap items-center gap-1 flex-1 min-w-0">${chips.join('')}</div>`;
     }
 
-    function renderSlimSlider(val, accentVar, onInput, wheelKind, wheelId = '') {
-      const trackBg = `linear-gradient(to right, ${accentVar} 0%, ${accentVar} ${val}%, var(--w-track) ${val}%, var(--w-track) 100%)`;
+    function renderSysSplitColumn(flow) {
+      const isOut = flow === 'out';
+      const muted = isOut ? state.system.outMuted : state.system.inMuted;
+      const vol = isOut ? state.system.outVol : state.system.inVol;
+      const selectedId = isOut ? state.system.out : state.system.in;
+      const accent = isOut ? 'var(--w-accent)' : 'var(--w-success)';
+      const activeFg = isOut ? 'var(--w-accent-fg)' : 'var(--w-success-fg)';
+      const trackBg = `linear-gradient(to right, ${accent} 0%, ${accent} ${vol}%, var(--w-track) ${vol}%, var(--w-track) 100%)`;
+      const devices = visibleDevices(flow).slice();
+      const selDev = findDevice(flow, selectedId);
+      if (selDev && selDev.hidden) devices.push(selDev);
+
+      const muteIcon = isOut ? (muted ? SVG.speakerMuted : SVG.speaker) : (muted ? SVG.micMuted : SVG.mic);
+      const muteBtnHtml = `
+        <button onclick="toggleSystemMute('${flow}')" title="${muted ? 'Unmute' : 'Mute'} System ${isOut ? 'Output' : 'Mic'}"
+          class="btn-semantic w-6 h-6 rounded-[6px] flex items-center justify-center shrink-0 cursor-pointer"
+          style="background:${muted ? 'var(--w-error-bg)' : 'var(--w-control)'};border:1px solid ${muted ? 'var(--w-error)' : 'var(--w-section-border)'};color:${muted ? 'var(--w-error)' : accent};">
+          ${muteIcon}
+        </button>
+      `;
+
+      const topBar = state.compact
+        ? `<div class="flex items-center gap-1.5">${muteBtnHtml}<span class="text-xs font-semibold" style="color:${accent};">${isOut ? 'Output' : 'Mic'}</span></div>`
+        : `<div class="flex items-center gap-1.5" onwheel="wheelVol(event, '${isOut ? 'sys-out' : 'sys-in'}')">
+            ${muteBtnHtml}
+            <input type="range" min="0" max="100" value="${vol}" oninput="setSystemVol('${flow}', this.value)"
+              class="fluent-range flex-1 min-w-0" style="--slider-accent:${accent};background:${trackBg};" />
+            <span class="text-xs text-right w-7 shrink-0 tabular-nums font-medium" style="color:var(--w-muted);">${vol}%</span>
+          </div>`;
+
+      const gridChips = devices.map(d => {
+        const active = d.id === selectedId;
+        const label = (d.alias.trim() || d.full.slice(0, 10)) + (d.hidden ? '*' : '');
+        const tip = d.full + (d.hidden ? ' (hidden in Settings)' : '');
+        return `
+          <button onclick="setSystemDevice('${flow}','${d.id}')" title="${tip}"
+            class="btn-semantic px-2 h-[24px] rounded-[6px] text-xs cursor-pointer truncate ${active ? 'font-semibold' : 'font-medium'}"
+            style="background:${active ? accent : 'var(--w-control)'};border:1px solid ${active ? accent : 'var(--w-control-border)'};color:${active ? activeFg : 'var(--w-text)'};${d.hidden && !active ? 'border-style:dashed;' : ''}">
+            ${label}
+          </button>
+        `;
+      }).join('');
+
       return `
-        <div class="flex items-center gap-2 pl-9 pr-0.5 pt-0.5" onwheel="wheelVol(event, '${wheelKind}', '${wheelId}')">
-          <input type="range" min="0" max="100" value="${val}" oninput="${onInput}"
-            class="fluent-range flex-1 min-w-0"
-            style="--slider-accent:${accentVar};background:${trackBg};" />
-          <span class="text-xs text-right w-8 shrink-0 tabular-nums font-medium" style="color:var(--w-muted);">${val}%</span>
+        <div class="space-y-1.5 ${isOut ? 'pr-1.5' : ''}" ${isOut ? 'style="border-right:1px solid var(--w-section-border);"' : ''}>
+          ${topBar}
+          <div class="grid grid-cols-2 gap-1">${gridChips}</div>
         </div>
       `;
     }
@@ -843,24 +907,9 @@
 
     function renderMainView() {
       const sysCard = `
-        <div class="rounded-[11px] px-2.5 py-2 space-y-1.5" style="background:var(--w-section-sys);border:1px solid var(--w-section-border);">
-          <div>
-            <div class="flex items-center gap-1.5">
-              ${renderMuteButton(state.system.outMuted, 'out', "toggleSystemMute('out')", state.system.outMuted ? 'Unmute System Output' : 'Mute System Output')}
-              ${renderQuickChipRow('out', state.system.out, false, "setSystemDevice('out',")}
-            </div>
-            ${!state.compact ? renderSlimSlider(state.system.outVol, 'var(--w-accent)', "setSystemVol('out', this.value)", 'sys-out') : ''}
-          </div>
-
-          <div class="h-px" style="background:var(--w-section-border);"></div>
-
-          <div>
-            <div class="flex items-center gap-1.5">
-              ${renderMuteButton(state.system.inMuted, 'in', "toggleSystemMute('in')", state.system.inMuted ? 'Unmute System Mic' : 'Mute System Mic')}
-              ${renderQuickChipRow('in', state.system.in, false, "setSystemDevice('in',")}
-            </div>
-            ${!state.compact ? renderSlimSlider(state.system.inVol, 'var(--w-success)', "setSystemVol('in', this.value)", 'sys-in') : ''}
-          </div>
+        <div class="rounded-[11px] p-2 grid grid-cols-2 gap-2" style="background:var(--w-section-sys);border:1px solid var(--w-section-border);">
+          ${renderSysSplitColumn('out')}
+          ${renderSysSplitColumn('in')}
         </div>
       `;
 
@@ -915,11 +964,12 @@
       // Right-hand inline playback control on the header row!
       let rightInlineCtrl = '';
       if (app.collapsed) {
-        const outAl = deviceAlias('out', app.out);
-        const inAl = deviceAlias('in', app.in);
+        const outAl = app.out === 'default' ? deviceAlias('out', state.system.out) : deviceAlias('out', app.out);
+        const inAl = app.in === 'default' ? deviceAlias('in', state.system.in) : deviceAlias('in', app.in);
         const routeChip = (app.out === 'default' && app.in === 'default')
-          ? `<span class="px-1.5 py-0.5 rounded text-xs" style="background:var(--w-control);color:var(--w-muted);border:1px solid var(--w-section-border);">Sys</span>`
-          : `<span class="px-1.5 py-0.5 rounded text-xs truncate max-w-[115px]" style="background:var(--w-accent-bg);color:var(--w-accent);border:1px solid rgba(96,205,255,0.35);">${outAl} · ${inAl}</span>`;
+          ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs" style="background:var(--w-control);color:var(--w-muted);border:1px dashed var(--w-control-border);" title="Following System Default">${SVG.pcSm}<span>Default</span></span>`
+          : `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs" style="background:var(--w-accent-bg);color:var(--w-accent);border:1px solid rgba(96,205,255,0.3);" title="Output: ${outAl}">${SVG.speakerSm}<span>${outAl}</span></span>
+             <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs" style="background:var(--w-success-bg);color:var(--w-success);border:1px solid rgba(110,231,183,0.3);" title="Input: ${inAl}">${SVG.micSm}<span>${inAl}</span></span>`;
         rightInlineCtrl = `
           <div class="flex items-center gap-1 shrink-0">
             ${routeChip}
@@ -953,11 +1003,11 @@
       const expandedRows = app.collapsed ? '' : `
         <div class="space-y-1 pt-1.5">
           <div class="flex items-center gap-1.5">
-            <span class="w-6 text-xs font-semibold shrink-0" style="color:var(--w-accent);">Out</span>
+            <span class="w-5 flex items-center justify-center shrink-0" style="color:var(--w-accent);" title="App Output device">${SVG.speaker}</span>
             ${renderQuickChipRow('out', app.out, true, `setAppRoute('${app.id}','out',`)}
           </div>
           <div class="flex items-center gap-1.5">
-            <span class="w-6 text-xs font-semibold shrink-0" style="color:var(--w-success);">In</span>
+            <span class="w-5 flex items-center justify-center shrink-0" style="color:var(--w-success);" title="App Input (Mic) device">${SVG.mic}</span>
             ${renderQuickChipRow('in', app.in, true, `setAppRoute('${app.id}','in',`)}
           </div>
         </div>

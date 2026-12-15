@@ -125,12 +125,14 @@ namespace AudioRoute
         private StackPanel _hideOutputsPanel = null!;
         private StackPanel _hideInputsPanel = null!;
 
-        // Main audio view (System Default 1-tap alias chips + slim sliders)
+        // Main audio view (v2.3: Side-by-side 2-column Out | In System Default card)
         private StackPanel _mainAudioView = null!;
-        private WrapPanel _sysOutChipsPanel = null!;
-        private WrapPanel _sysInChipsPanel = null!;
+        private UniformGrid _sysOutChipsPanel = null!;
+        private UniformGrid _sysInChipsPanel = null!;
         private Grid _sysOutSliderRow = null!;
         private Grid _sysInSliderRow = null!;
+        private TextBlock _sysOutCompactLabel = null!;
+        private TextBlock _sysInCompactLabel = null!;
         private Button _sysOutMuteBtn = null!;
         private Path _sysOutMuteIcon = null!;
         private Slider _sysOutSlider = null!;
@@ -169,6 +171,7 @@ namespace AudioRoute
         private const string GeoSearch = "M11,4 A7,7 0 1,0 11,18 A7,7 0 1,0 11,4 Z M16.2,16.2 L20,20";
         private const string GeoChevronDown = "M6,9 L12,15 L18,9";
         private const string GeoChevronRight = "M9,6 L15,12 L9,18";
+        private const string GeoMonitor = "M3,4 H21 V16 H3 Z M8,20 H16 M12,16 V20";
 
         public MainWindow()
         {
@@ -881,34 +884,33 @@ namespace AudioRoute
             {
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(11),
-                Padding = new Thickness(9, 8, 9, 8),
+                Padding = new Thickness(8, 7, 8, 7),
                 Margin = new Thickness(0, 0, 0, 8)
             };
             BindRes(card, Border.BackgroundProperty, "BrushSystemSectionBg");
             BindRes(card, Border.BorderBrushProperty, "BrushSectionBorder");
 
-            var stack = new StackPanel();
+            // §3.1: Side-by-side 2-column Out | In split separated by 1 px vertical divider
+            var splitGrid = new Grid();
+            splitGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            splitGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            splitGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
-            // Output Row: [28x26 Mute] [WrapPanel of 1-tap alias pills]
-            var outRow = new Grid();
-            outRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            outRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            // Left Column — Output (Cyan Accent)
+            var outCol = new StackPanel { Margin = new Thickness(0, 0, 7, 0) };
+            var outTopRow = new Grid { MinHeight = 26 };
+            outTopRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            outTopRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
-            _sysOutMuteIcon = CreateIcon(GeoSpeaker, "BrushTextPrimary", 13.5);
-            _sysOutMuteBtn = CreateSemanticButton(_sysOutMuteIcon, new Thickness(0), 7);
-            _sysOutMuteBtn.Width = 28;
-            _sysOutMuteBtn.Height = 26;
-            _sysOutMuteBtn.VerticalAlignment = VerticalAlignment.Top;
+            _sysOutMuteIcon = CreateIcon(GeoSpeaker, "BrushAccent", 13);
+            _sysOutMuteBtn = CreateSemanticButton(_sysOutMuteIcon, new Thickness(0), 6);
+            _sysOutMuteBtn.Width = 24;
+            _sysOutMuteBtn.Height = 24;
+            _sysOutMuteBtn.VerticalAlignment = VerticalAlignment.Center;
             _sysOutMuteBtn.ToolTip = "Mute Output";
             _sysOutMuteBtn.Click += (_, _) => ToggleSystemMuteAndSync(EDataFlow.Render, showToast: false);
-            outRow.Children.Add(_sysOutMuteBtn);
+            outTopRow.Children.Add(_sysOutMuteBtn);
 
-            _sysOutChipsPanel = new WrapPanel { Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
-            Grid.SetColumn(_sysOutChipsPanel, 1);
-            outRow.Children.Add(_sysOutChipsPanel);
-            stack.Children.Add(outRow);
-
-            // Output touch-friendly slim slider row
             _sysOutSliderRow = BuildSlimSliderRow(
                 "BrushAccent",
                 out _sysOutSlider,
@@ -918,33 +920,58 @@ namespace AudioRoute
                     _audio.SetSystemVolume(EDataFlow.Render, val);
                     _sysOutVolText.Text = val + "%";
                 });
-            _sysOutSliderRow.Margin = new Thickness(34, 0, 0, 0);
-            stack.Children.Add(_sysOutSliderRow);
+            _sysOutSliderRow.Margin = new Thickness(5, -1, 0, -1);
+            Grid.SetColumn(_sysOutSliderRow, 1);
+            outTopRow.Children.Add(_sysOutSliderRow);
 
-            var sysDivider = new Border { Height = 1, Margin = new Thickness(0, 6, 0, 6) };
-            BindRes(sysDivider, Border.BackgroundProperty, "BrushSectionBorder");
-            stack.Children.Add(sysDivider);
+            _sysOutCompactLabel = new TextBlock
+            {
+                Text = "Output",
+                FontSize = 11.5,
+                FontWeight = FontWeights.SemiBold,
+                VerticalAlignment = VerticalAlignment.Center,
+                Margin = new Thickness(6, 0, 0, 0),
+                Visibility = Visibility.Collapsed
+            };
+            BindRes(_sysOutCompactLabel, TextBlock.ForegroundProperty, "BrushAccent");
+            Grid.SetColumn(_sysOutCompactLabel, 1);
+            outTopRow.Children.Add(_sysOutCompactLabel);
+            outCol.Children.Add(outTopRow);
 
-            // Input Row: [28x26 Mic Mute] [WrapPanel of 1-tap alias pills]
-            var inRow = new Grid();
-            inRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            inRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            _sysOutChipsPanel = new UniformGrid
+            {
+                Columns = 2,
+                Margin = new Thickness(-2, 5, -2, -2)
+            };
+            outCol.Children.Add(_sysOutChipsPanel);
+            Grid.SetColumn(outCol, 0);
+            splitGrid.Children.Add(outCol);
 
-            _sysInMuteIcon = CreateIcon(GeoMic, "BrushTextPrimary", 13.5);
-            _sysInMuteBtn = CreateSemanticButton(_sysInMuteIcon, new Thickness(0), 7);
-            _sysInMuteBtn.Width = 28;
-            _sysInMuteBtn.Height = 26;
-            _sysInMuteBtn.VerticalAlignment = VerticalAlignment.Top;
+            // Vertical 1 px divider
+            var vDivider = new Border
+            {
+                Width = 1,
+                Margin = new Thickness(0, 2, 0, 2)
+            };
+            BindRes(vDivider, Border.BackgroundProperty, "BrushSectionBorder");
+            Grid.SetColumn(vDivider, 1);
+            splitGrid.Children.Add(vDivider);
+
+            // Right Column — Input / Mic (Green Accent)
+            var inCol = new StackPanel { Margin = new Thickness(7, 0, 0, 0) };
+            var inTopRow = new Grid { MinHeight = 26 };
+            inTopRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            inTopRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+
+            _sysInMuteIcon = CreateIcon(GeoMic, "BrushSuccess", 13);
+            _sysInMuteBtn = CreateSemanticButton(_sysInMuteIcon, new Thickness(0), 6);
+            _sysInMuteBtn.Width = 24;
+            _sysInMuteBtn.Height = 24;
+            _sysInMuteBtn.VerticalAlignment = VerticalAlignment.Center;
             _sysInMuteBtn.ToolTip = "Mute Microphone";
             _sysInMuteBtn.Click += (_, _) => ToggleSystemMuteAndSync(EDataFlow.Capture, showToast: false);
-            inRow.Children.Add(_sysInMuteBtn);
+            inTopRow.Children.Add(_sysInMuteBtn);
 
-            _sysInChipsPanel = new WrapPanel { Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
-            Grid.SetColumn(_sysInChipsPanel, 1);
-            inRow.Children.Add(_sysInChipsPanel);
-            stack.Children.Add(inRow);
-
-            // Input touch-friendly slim slider row
             _sysInSliderRow = BuildSlimSliderRow(
                 "BrushSuccess",
                 out _sysInSlider,
@@ -954,10 +981,34 @@ namespace AudioRoute
                     _audio.SetSystemVolume(EDataFlow.Capture, val);
                     _sysInVolText.Text = val + "%";
                 });
-            _sysInSliderRow.Margin = new Thickness(34, 0, 0, 0);
-            stack.Children.Add(_sysInSliderRow);
+            _sysInSliderRow.Margin = new Thickness(5, -1, 0, -1);
+            Grid.SetColumn(_sysInSliderRow, 1);
+            inTopRow.Children.Add(_sysInSliderRow);
 
-            card.Child = stack;
+            _sysInCompactLabel = new TextBlock
+            {
+                Text = "Mic",
+                FontSize = 11.5,
+                FontWeight = FontWeights.SemiBold,
+                VerticalAlignment = VerticalAlignment.Center,
+                Margin = new Thickness(6, 0, 0, 0),
+                Visibility = Visibility.Collapsed
+            };
+            BindRes(_sysInCompactLabel, TextBlock.ForegroundProperty, "BrushSuccess");
+            Grid.SetColumn(_sysInCompactLabel, 1);
+            inTopRow.Children.Add(_sysInCompactLabel);
+            inCol.Children.Add(inTopRow);
+
+            _sysInChipsPanel = new UniformGrid
+            {
+                Columns = 2,
+                Margin = new Thickness(-2, 5, -2, -2)
+            };
+            inCol.Children.Add(_sysInChipsPanel);
+            Grid.SetColumn(inCol, 2);
+            splitGrid.Children.Add(inCol);
+
+            card.Child = splitGrid;
             return card;
         }
 
@@ -1212,9 +1263,9 @@ namespace AudioRoute
         {
             var grid = new Grid { Height = 28 };
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(34) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(30) });
 
-            slider = CreateSlimSlider(accentResKey, height: 28, thumbVisualSize: 17);
+            slider = CreateSlimSlider(accentResKey, height: 28, thumbVisualSize: 16);
             Slider localSlider = slider;
             slider.ValueChanged += (_, _) =>
             {
@@ -1590,8 +1641,11 @@ namespace AudioRoute
         private void ApplyCompactVisibility()
         {
             Visibility sliderVis = _settings.CompactMode ? Visibility.Collapsed : Visibility.Visible;
+            Visibility compactLblVis = _settings.CompactMode ? Visibility.Visible : Visibility.Collapsed;
             _sysOutSliderRow.Visibility = sliderVis;
             _sysInSliderRow.Visibility = sliderVis;
+            _sysOutCompactLabel.Visibility = compactLblVis;
+            _sysInCompactLabel.Visibility = compactLblVis;
             RenderFocusApps();
         }
 
@@ -1607,7 +1661,7 @@ namespace AudioRoute
 
         private string ResolveAliasLabel(string? deviceId, List<AudioDeviceInfo> allDevices)
         {
-            if (string.IsNullOrWhiteSpace(deviceId) || deviceId == "default") return "Sys";
+            if (string.IsNullOrWhiteSpace(deviceId) || deviceId == "default") return "Default";
             var dev = allDevices.FirstOrDefault(d => string.Equals(d.Id, deviceId, StringComparison.OrdinalIgnoreCase));
             return dev != null ? GetDeviceAlias(dev) : "Offline";
         }
@@ -1685,13 +1739,12 @@ namespace AudioRoute
         {
             var visOut = GetVisibleOutputs();
             var defOut = _allOutputs.FirstOrDefault(d => d.IsDefault);
-            PopulateQuickChipPanel(
+            PopulateSystemSplitGrid(
                 _sysOutChipsPanel,
                 EDataFlow.Render,
                 visOut,
                 _allOutputs,
                 defOut?.Id,
-                includeSysButton: false,
                 onSelectDevice: devId =>
                 {
                     try
@@ -1699,6 +1752,7 @@ namespace AudioRoute
                         _audio.SetSystemDefault(devId);
                         foreach (var d in _allOutputs) d.IsDefault = string.Equals(d.Id, devId, StringComparison.OrdinalIgnoreCase);
                         RenderSystemDefaultChips();
+                        RenderFocusApps();
                         var outSt = _audio.GetSystemEndpointState(EDataFlow.Render);
                         UpdateSystemVolumeUi(EDataFlow.Render, outSt.VolumePercent, outSt.IsMuted);
                         var dev = _allOutputs.FirstOrDefault(d => string.Equals(d.Id, devId, StringComparison.OrdinalIgnoreCase));
@@ -1712,13 +1766,12 @@ namespace AudioRoute
 
             var visIn = GetVisibleInputs();
             var defIn = _allInputs.FirstOrDefault(d => d.IsDefault);
-            PopulateQuickChipPanel(
+            PopulateSystemSplitGrid(
                 _sysInChipsPanel,
                 EDataFlow.Capture,
                 visIn,
                 _allInputs,
                 defIn?.Id,
-                includeSysButton: false,
                 onSelectDevice: devId =>
                 {
                     try
@@ -1726,6 +1779,7 @@ namespace AudioRoute
                         _audio.SetSystemDefault(devId);
                         foreach (var d in _allInputs) d.IsDefault = string.Equals(d.Id, devId, StringComparison.OrdinalIgnoreCase);
                         RenderSystemDefaultChips();
+                        RenderFocusApps();
                         var inSt = _audio.GetSystemEndpointState(EDataFlow.Capture);
                         UpdateSystemVolumeUi(EDataFlow.Capture, inSt.VolumePercent, inSt.IsMuted);
                         var dev = _allInputs.FirstOrDefault(d => string.Equals(d.Id, devId, StringComparison.OrdinalIgnoreCase));
@@ -1738,36 +1792,19 @@ namespace AudioRoute
                 });
         }
 
-        private void PopulateQuickChipPanel(
-            WrapPanel panel,
+        private void PopulateSystemSplitGrid(
+            UniformGrid grid,
             EDataFlow flow,
             List<AudioDeviceInfo> visibleDevices,
             List<AudioDeviceInfo> allDevices,
             string? selectedId,
-            bool includeSysButton,
             Action<string> onSelectDevice)
         {
-            panel.Children.Clear();
+            grid.Children.Clear();
             bool isOut = flow == EDataFlow.Render;
             string accentKey = isOut ? "BrushAccent" : "BrushSuccess";
             string accentFgKey = isOut ? "BrushAccentFg" : "BrushSuccessFg";
             string accentBgKey = isOut ? "BrushAccentBg" : "BrushSuccessBg";
-
-            if (includeSysButton)
-            {
-                bool sysActive = string.IsNullOrWhiteSpace(selectedId) || string.Equals(selectedId, "default", StringComparison.OrdinalIgnoreCase);
-                var sysChip = CreateAliasChipButton(
-                    label: "Sys",
-                    tooltip: "Follow System Default",
-                    active: sysActive,
-                    isSysChip: true,
-                    isDashedHidden: false,
-                    accentKey: accentKey,
-                    accentFgKey: accentFgKey,
-                    accentBgKey: accentBgKey);
-                sysChip.Click += (_, _) => onSelectDevice("default");
-                panel.Children.Add(sysChip);
-            }
 
             foreach (var dev in visibleDevices)
             {
@@ -1778,18 +1815,18 @@ namespace AudioRoute
                     label: GetDeviceAlias(dev),
                     tooltip: dev.FriendlyName,
                     active: active,
-                    isSysChip: false,
+                    isFollowingSysDashed: false,
                     isDashedHidden: false,
                     accentKey: accentKey,
                     accentFgKey: accentFgKey,
-                    accentBgKey: accentBgKey);
+                    accentBgKey: accentBgKey,
+                    gridCellMode: true);
                 chip.Click += (_, _) => onSelectDevice(devId);
-                panel.Children.Add(chip);
+                grid.Children.Add(chip);
             }
 
-            // Preserve hidden or disconnected selected device as a dashed fallback chip so OS state never diverges
+            // Preserve hidden selected device as dashed fallback chip
             if (!string.IsNullOrWhiteSpace(selectedId) &&
-                !string.Equals(selectedId, "default", StringComparison.OrdinalIgnoreCase) &&
                 !visibleDevices.Any(d => string.Equals(d.Id, selectedId, StringComparison.OrdinalIgnoreCase)))
             {
                 var hiddenDev = allDevices.FirstOrDefault(d => string.Equals(d.Id, selectedId, StringComparison.OrdinalIgnoreCase));
@@ -1803,11 +1840,110 @@ namespace AudioRoute
                     label: fallbackLabel,
                     tooltip: fallbackTip,
                     active: true,
-                    isSysChip: false,
+                    isFollowingSysDashed: false,
                     isDashedHidden: true,
                     accentKey: accentKey,
                     accentFgKey: accentFgKey,
-                    accentBgKey: accentBgKey);
+                    accentBgKey: accentBgKey,
+                    gridCellMode: true);
+                hiddenChip.Click += (_, _) => onSelectDevice(savedId);
+                grid.Children.Add(hiddenChip);
+            }
+        }
+
+        private void PopulateQuickChipPanel(
+            WrapPanel panel,
+            EDataFlow flow,
+            List<AudioDeviceInfo> visibleDevices,
+            List<AudioDeviceInfo> allDevices,
+            string? selectedId,
+            string? systemDefaultId,
+            bool includeMonitorDefault,
+            Action<string> onSelectDevice)
+        {
+            panel.Children.Clear();
+            bool isOut = flow == EDataFlow.Render;
+            string accentKey = isOut ? "BrushAccent" : "BrushSuccess";
+            string accentFgKey = isOut ? "BrushAccentFg" : "BrushSuccessFg";
+            string accentBgKey = isOut ? "BrushAccentBg" : "BrushSuccessBg";
+            bool followingDefault = string.IsNullOrWhiteSpace(selectedId) || string.Equals(selectedId, "default", StringComparison.OrdinalIgnoreCase);
+
+            if (includeMonitorDefault)
+            {
+                var sysDev = !string.IsNullOrWhiteSpace(systemDefaultId)
+                    ? allDevices.FirstOrDefault(d => string.Equals(d.Id, systemDefaultId, StringComparison.OrdinalIgnoreCase))
+                    : null;
+                string sysAlias = sysDev != null ? GetDeviceAlias(sysDev) : "System";
+
+                var monitorIcon = CreateIcon(GeoMonitor, followingDefault ? accentKey : "BrushTextSecondary", 13);
+                var monitorBtn = CreateSemanticButton(monitorIcon, new Thickness(0), 6);
+                monitorBtn.Width = 26;
+                monitorBtn.Height = 24;
+                monitorBtn.Margin = new Thickness(0, 0, 4, 3);
+                monitorBtn.ToolTip = $"Follow System Default ({sysAlias})";
+
+                if (followingDefault)
+                {
+                    BindRes(monitorBtn, Control.BackgroundProperty, accentBgKey);
+                    BindRes(monitorBtn, Control.BorderBrushProperty, accentKey);
+                }
+                else
+                {
+                    BindRes(monitorBtn, Control.BackgroundProperty, "BrushControlBg");
+                    BindRes(monitorBtn, Control.BorderBrushProperty, "BrushControlBorder");
+                }
+
+                monitorBtn.Click += (_, _) => onSelectDevice("default");
+                panel.Children.Add(monitorBtn);
+            }
+
+            foreach (var dev in visibleDevices)
+            {
+                string devId = dev.Id;
+                bool active = !followingDefault &&
+                              string.Equals(dev.Id, selectedId, StringComparison.OrdinalIgnoreCase);
+                bool followingSysHere = includeMonitorDefault && followingDefault &&
+                                        !string.IsNullOrWhiteSpace(systemDefaultId) &&
+                                        string.Equals(dev.Id, systemDefaultId, StringComparison.OrdinalIgnoreCase);
+                string tip = followingSysHere
+                    ? $"Following System Default: {dev.FriendlyName} (click to pin)"
+                    : dev.FriendlyName;
+
+                var chip = CreateAliasChipButton(
+                    label: GetDeviceAlias(dev),
+                    tooltip: tip,
+                    active: active,
+                    isFollowingSysDashed: followingSysHere,
+                    isDashedHidden: false,
+                    accentKey: accentKey,
+                    accentFgKey: accentFgKey,
+                    accentBgKey: accentBgKey,
+                    gridCellMode: false);
+                chip.Click += (_, _) => onSelectDevice(devId);
+                panel.Children.Add(chip);
+            }
+
+            // Preserve hidden or disconnected selected device as a dashed fallback chip so OS state never diverges
+            if (!followingDefault &&
+                !visibleDevices.Any(d => string.Equals(d.Id, selectedId, StringComparison.OrdinalIgnoreCase)))
+            {
+                var hiddenDev = allDevices.FirstOrDefault(d => string.Equals(d.Id, selectedId, StringComparison.OrdinalIgnoreCase));
+                string fallbackLabel = hiddenDev != null ? GetDeviceAlias(hiddenDev) + "*" : "Unplugged*";
+                string fallbackTip = hiddenDev != null
+                    ? hiddenDev.FriendlyName + " (hidden in Settings)"
+                    : "Disconnected device (saved route)";
+                string savedId = selectedId!;
+
+                var hiddenChip = CreateAliasChipButton(
+                    label: fallbackLabel,
+                    tooltip: fallbackTip,
+                    active: true,
+                    isFollowingSysDashed: false,
+                    isDashedHidden: true,
+                    accentKey: accentKey,
+                    accentFgKey: accentFgKey,
+                    accentBgKey: accentBgKey,
+                    gridCellMode: false);
                 hiddenChip.Click += (_, _) => onSelectDevice(savedId);
                 panel.Children.Add(hiddenChip);
             }
@@ -1817,40 +1953,52 @@ namespace AudioRoute
             string label,
             string tooltip,
             bool active,
-            bool isSysChip,
+            bool isFollowingSysDashed,
             bool isDashedHidden,
             string accentKey,
             string accentFgKey,
-            string accentBgKey)
+            string accentBgKey,
+            bool gridCellMode)
         {
             var tb = new TextBlock
             {
                 Text = label,
-                FontSize = 11.5,
+                FontSize = 11.2,
                 FontWeight = active ? FontWeights.SemiBold : FontWeights.Medium,
                 TextTrimming = TextTrimming.CharacterEllipsis,
-                MaxWidth = 88,
+                HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center
             };
+            if (!gridCellMode) tb.MaxWidth = 88;
 
-            if (active && isSysChip)
-                BindRes(tb, TextBlock.ForegroundProperty, accentKey);
-            else if (active && isDashedHidden)
+            if (isFollowingSysDashed || (active && isDashedHidden))
                 BindRes(tb, TextBlock.ForegroundProperty, accentKey);
             else if (active)
                 BindRes(tb, TextBlock.ForegroundProperty, accentFgKey);
-            else if (isSysChip)
-                BindRes(tb, TextBlock.ForegroundProperty, "BrushTextSecondary");
             else
                 BindRes(tb, TextBlock.ForegroundProperty, "BrushTextPrimary");
 
-            var btn = CreateSemanticButton(tb, new Thickness(isSysChip ? 7 : 8, 0, isSysChip ? 7 : 8, 0), 7, dashedBorder: isDashedHidden);
-            btn.Height = 26;
-            btn.MaxWidth = 104;
-            btn.Margin = new Thickness(0, 0, 4, 3);
+            bool useDashed = isDashedHidden || isFollowingSysDashed;
+            var btn = CreateSemanticButton(tb, new Thickness(gridCellMode ? 5 : 7, 0, gridCellMode ? 5 : 7, 0), 6, dashedBorder: useDashed);
+            btn.Height = 24;
+            if (gridCellMode)
+            {
+                btn.HorizontalAlignment = HorizontalAlignment.Stretch;
+                btn.Margin = new Thickness(2);
+            }
+            else
+            {
+                btn.MaxWidth = 104;
+                btn.Margin = new Thickness(0, 0, 4, 3);
+            }
             btn.ToolTip = tooltip;
 
-            if (active && (isSysChip || isDashedHidden))
+            if (isFollowingSysDashed)
+            {
+                btn.Background = Brushes.Transparent;
+                BindRes(btn, Control.BorderBrushProperty, accentKey);
+            }
+            else if (active && isDashedHidden)
             {
                 BindRes(btn, Control.BackgroundProperty, accentBgKey);
                 BindRes(btn, Control.BorderBrushProperty, accentKey);
@@ -1882,7 +2030,7 @@ namespace AudioRoute
                         _sysOutSlider.Value = percent;
                         _sysOutVolText.Text = percent + "%";
                     }
-                    ApplyMuteButtonStyle(_sysOutMuteBtn, _sysOutMuteIcon, GeoSpeaker, GeoSpeakerMuted, muted, muted ? "Unmute Output" : "Mute Output");
+                    ApplyMuteButtonStyle(_sysOutMuteBtn, _sysOutMuteIcon, GeoSpeaker, GeoSpeakerMuted, muted, muted ? "Unmute Output" : "Mute Output", "BrushAccent");
                 }
                 else
                 {
@@ -1892,7 +2040,7 @@ namespace AudioRoute
                         _sysInSlider.Value = percent;
                         _sysInVolText.Text = percent + "%";
                     }
-                    ApplyMuteButtonStyle(_sysInMuteBtn, _sysInMuteIcon, GeoMic, GeoMicMuted, muted, muted ? "Unmute Microphone" : "Mute Microphone");
+                    ApplyMuteButtonStyle(_sysInMuteBtn, _sysInMuteIcon, GeoMic, GeoMicMuted, muted, muted ? "Unmute Microphone" : "Mute Microphone", "BrushSuccess");
 
                     // Live Header Status Dot + Mic Muted Pill + Tray Badge sync
                     BindRes(_headerStatusDot, Shape.FillProperty, muted ? "BrushError" : "BrushSuccess");
@@ -1911,10 +2059,10 @@ namespace AudioRoute
             return slider != null && (slider.IsMouseCaptureWithin || slider.AreAnyTouchesCapturedWithin);
         }
 
-        private static void ApplyMuteButtonStyle(Button btn, Path icon, string normalGeo, string mutedGeo, bool muted, string tooltip)
+        private static void ApplyMuteButtonStyle(Button btn, Path icon, string normalGeo, string mutedGeo, bool muted, string tooltip, string normalIconResKey = "BrushTextPrimary")
         {
             icon.Data = Geometry.Parse(muted ? mutedGeo : normalGeo);
-            BindRes(icon, Shape.StrokeProperty, muted ? "BrushError" : "BrushTextPrimary");
+            BindRes(icon, Shape.StrokeProperty, muted ? "BrushError" : normalIconResKey);
             BindRes(btn, Control.BackgroundProperty, muted ? "BrushErrorBg" : "BrushControlBg");
             BindRes(btn, Control.BorderBrushProperty, muted ? "BrushError" : "BrushSectionBorder");
             btn.ToolTip = tooltip;
@@ -2706,31 +2854,97 @@ namespace AudioRoute
 
                 string outAlias = ResolveAliasLabel(app.OutputDeviceId, _allOutputs);
                 string inAlias = ResolveAliasLabel(app.InputDeviceId, _allInputs);
-                bool allDefault = string.IsNullOrWhiteSpace(app.OutputDeviceId) && string.IsNullOrWhiteSpace(app.InputDeviceId);
+                bool hasCustomOut = !string.IsNullOrWhiteSpace(app.OutputDeviceId);
+                bool hasCustomIn = !string.IsNullOrWhiteSpace(app.InputDeviceId);
+                bool allDefault = !hasCustomOut && !hasCustomIn;
 
-                var routeText = new TextBlock
+                static Border BuildCollapsedBadge(string iconGeo, string text, string fgRes, string bgRes, string borderRes, string tip, bool dashed = false)
                 {
-                    Text = allDefault ? "Sys" : $"{outAlias} · {inAlias}",
-                    FontSize = 10.5,
-                    FontWeight = allDefault ? FontWeights.Normal : FontWeights.SemiBold,
-                    TextTrimming = TextTrimming.CharacterEllipsis,
-                    MaxWidth = 115,
-                    VerticalAlignment = VerticalAlignment.Center
-                };
-                BindRes(routeText, TextBlock.ForegroundProperty, allDefault ? "BrushTextSecondary" : "BrushAccent");
+                    var rowPanel = new StackPanel
+                    {
+                        Orientation = Orientation.Horizontal,
+                        VerticalAlignment = VerticalAlignment.Center
+                    };
+                    var badgeIcon = CreateIcon(iconGeo, fgRes, 10.5);
+                    badgeIcon.Margin = new Thickness(0, 0, 3.5, 0);
+                    rowPanel.Children.Add(badgeIcon);
 
-                var routeChip = new Border
+                    var badgeText = new TextBlock
+                    {
+                        Text = text,
+                        FontSize = 10.2,
+                        FontWeight = dashed ? FontWeights.Normal : FontWeights.SemiBold,
+                        TextTrimming = TextTrimming.CharacterEllipsis,
+                        MaxWidth = 64,
+                        VerticalAlignment = VerticalAlignment.Center
+                    };
+                    BindRes(badgeText, TextBlock.ForegroundProperty, fgRes);
+                    rowPanel.Children.Add(badgeText);
+
+                    if (dashed)
+                    {
+                        var dashHost = new Grid();
+                        var rect = new Rectangle
+                        {
+                            StrokeThickness = 1.1,
+                            StrokeDashArray = new DoubleCollection { 3, 2 },
+                            RadiusX = 5,
+                            RadiusY = 5,
+                            IsHitTestVisible = false
+                        };
+                        BindRes(rect, Shape.StrokeProperty, borderRes);
+                        dashHost.Children.Add(rect);
+                        rowPanel.Margin = new Thickness(6, 2, 6, 2);
+                        dashHost.Children.Add(rowPanel);
+
+                        var dashBorder = new Border
+                        {
+                            CornerRadius = new CornerRadius(5),
+                            VerticalAlignment = VerticalAlignment.Center,
+                            ToolTip = tip,
+                            Child = dashHost
+                        };
+                        BindRes(dashBorder, Border.BackgroundProperty, bgRes);
+                        return dashBorder;
+                    }
+
+                    var solidBorder = new Border
+                    {
+                        BorderThickness = new Thickness(1),
+                        CornerRadius = new CornerRadius(5),
+                        Padding = new Thickness(5.5, 2, 5.5, 2),
+                        VerticalAlignment = VerticalAlignment.Center,
+                        ToolTip = tip,
+                        Child = rowPanel
+                    };
+                    BindRes(solidBorder, Border.BackgroundProperty, bgRes);
+                    BindRes(solidBorder, Border.BorderBrushProperty, borderRes);
+                    return solidBorder;
+                }
+
+                if (allDefault)
                 {
-                    BorderThickness = new Thickness(1),
-                    CornerRadius = new CornerRadius(5),
-                    Padding = new Thickness(6, 2, 6, 2),
-                    VerticalAlignment = VerticalAlignment.Center,
-                    ToolTip = allDefault ? "Following System Default" : $"Output: {outAlias} · Input: {inAlias}",
-                    Child = routeText
-                };
-                BindRes(routeChip, Border.BackgroundProperty, allDefault ? "BrushControlBg" : "BrushAccentBg");
-                BindRes(routeChip, Border.BorderBrushProperty, allDefault ? "BrushSectionBorder" : "BrushAccent");
-                collapsedRight.Children.Add(routeChip);
+                    collapsedRight.Children.Add(BuildCollapsedBadge(
+                        GeoMonitor, "Default", "BrushTextSecondary", "BrushControlBg", "BrushControlBorder",
+                        "Following System Default", dashed: true));
+                }
+                else
+                {
+                    if (hasCustomOut)
+                    {
+                        collapsedRight.Children.Add(BuildCollapsedBadge(
+                            GeoSpeaker, outAlias, "BrushAccent", "BrushAccentBg", "BrushAccent",
+                            $"Output: {outAlias}"));
+                    }
+                    if (hasCustomIn)
+                    {
+                        var inBadge = BuildCollapsedBadge(
+                            GeoMic, inAlias, "BrushSuccess", "BrushSuccessBg", "BrushSuccess",
+                            $"Input: {inAlias}");
+                        if (hasCustomOut) inBadge.Margin = new Thickness(4, 0, 0, 0);
+                        collapsedRight.Children.Add(inBadge);
+                    }
+                }
 
                 var collapsedMuteIcon = CreateIcon(playback.IsMuted ? GeoSpeakerMuted : GeoSpeaker, "BrushTextPrimary", 12.5);
                 var collapsedMuteBtn = CreateSemanticButton(collapsedMuteIcon, new Thickness(0), 6);
@@ -2871,32 +3085,30 @@ namespace AudioRoute
             // Rows 2 & 3 (only when expanded): 1-tap Output & Input alias quick buttons
             if (!app.Collapsed)
             {
-                // Output quick buttons row
+                // Output quick buttons row (cyan Speaker icon + Monitor default button + alias chips)
                 var outRow = new Grid { Margin = new Thickness(0, 5, 0, 2) };
-                outRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(28) });
+                outRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(22) });
                 outRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
-                var outLbl = new TextBlock
-                {
-                    Text = "Out",
-                    FontSize = 11,
-                    FontWeight = FontWeights.SemiBold,
-                    Margin = new Thickness(0, 4, 0, 0),
-                    VerticalAlignment = VerticalAlignment.Top
-                };
-                BindRes(outLbl, TextBlock.ForegroundProperty, "BrushAccent");
-                outRow.Children.Add(outLbl);
+                var outRowIcon = CreateIcon(GeoSpeaker, "BrushAccent", 13.5);
+                outRowIcon.HorizontalAlignment = HorizontalAlignment.Left;
+                outRowIcon.VerticalAlignment = VerticalAlignment.Top;
+                outRowIcon.Margin = new Thickness(1, 5, 0, 0);
+                outRowIcon.ToolTip = "App Output device";
+                outRow.Children.Add(outRowIcon);
 
                 var outChipsPanel = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
                 void PopulateAppOutChips()
                 {
+                    string? sysOutId = _allOutputs.FirstOrDefault(d => d.IsDefault)?.Id;
                     PopulateQuickChipPanel(
                         outChipsPanel,
                         EDataFlow.Render,
                         visibleOutputs,
                         _allOutputs,
                         app.OutputDeviceId,
-                        includeSysButton: true,
+                        sysOutId,
+                        includeMonitorDefault: true,
                         onSelectDevice: devId =>
                         {
                             app.OutputDeviceId = devId == "default" ? null : devId;
@@ -2917,32 +3129,30 @@ namespace AudioRoute
                 outRow.Children.Add(outChipsPanel);
                 stack.Children.Add(outRow);
 
-                // Input quick buttons row
+                // Input quick buttons row (green Mic icon + Monitor default button + alias chips)
                 var inRow = new Grid { Margin = new Thickness(0, 1, 0, 0) };
-                inRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(28) });
+                inRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(22) });
                 inRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
-                var inLbl = new TextBlock
-                {
-                    Text = "In",
-                    FontSize = 11,
-                    FontWeight = FontWeights.SemiBold,
-                    Margin = new Thickness(0, 4, 0, 0),
-                    VerticalAlignment = VerticalAlignment.Top
-                };
-                BindRes(inLbl, TextBlock.ForegroundProperty, "BrushSuccess");
-                inRow.Children.Add(inLbl);
+                var inRowIcon = CreateIcon(GeoMic, "BrushSuccess", 13.5);
+                inRowIcon.HorizontalAlignment = HorizontalAlignment.Left;
+                inRowIcon.VerticalAlignment = VerticalAlignment.Top;
+                inRowIcon.Margin = new Thickness(1, 5, 0, 0);
+                inRowIcon.ToolTip = "App Input (Mic) device";
+                inRow.Children.Add(inRowIcon);
 
                 var inChipsPanel = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
                 void PopulateAppInChips()
                 {
+                    string? sysInId = _allInputs.FirstOrDefault(d => d.IsDefault)?.Id;
                     PopulateQuickChipPanel(
                         inChipsPanel,
                         EDataFlow.Capture,
                         visibleInputs,
                         _allInputs,
                         app.InputDeviceId,
-                        includeSysButton: true,
+                        sysInId,
+                        includeMonitorDefault: true,
                         onSelectDevice: devId =>
                         {
                             app.InputDeviceId = devId == "default" ? null : devId;

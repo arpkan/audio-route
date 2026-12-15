@@ -23,7 +23,7 @@ Built with **C# + WPF on .NET 8** using direct **Windows Core Audio COM & WinRT 
     <td align="center" width="33%">
       <img src="assets/audioroute-dark.png" alt="AudioRoute Dark Mode" width="275" />
       <br />
-      <sub><strong>Dark Mode</strong> — 1-tap alias chips, per-app routes, live volume &amp; 1-line collapsed strip</sub>
+      <sub><strong>Dark Mode</strong> — Side-by-side Out | In card, icon-labeled Focus rows, Monitor default &amp; 1-line collapsed strip</sub>
     </td>
     <td align="center" width="33%">
       <img src="assets/audioroute-light.png" alt="AudioRoute Light Mode" width="275" />
@@ -42,8 +42,8 @@ Built with **C# + WPF on .NET 8** using direct **Windows Core Audio COM & WinRT 
 
 ## What It Solves
 
-- **Instant 1-Tap Switching:** Replaces nested Windows Sound Settings and slow dropdowns with compact, customizable device pills (`Speakers`, `Headset`, `Monitor`, `Desk Mic`).
-- **True Per-App Audio Isolation:** Pin apps like **Microsoft Teams**, **Firefox**, or **Spotify** and assign independent speaker and microphone endpoints per executable—rules stay pinned while apps are closed and auto-apply on launch.
+- **Side-by-Side 1-Tap Switching:** Compact 2-column **Output | Mic** System Default card keeps both touch volume sliders always visible above 2-up customizable alias grids (`Speakers`, `Headset`, `Monitor`, `Desk Mic`), replacing nested Windows Sound Settings and slow dropdowns.
+- **True Per-App Audio Isolation:** Pin apps like **Microsoft Teams**, **Firefox**, or **Spotify** and assign independent speaker and microphone endpoints per executable—clean Speaker/Mic row icons and a Monitor default button with a live dashed ring make custom vs. system-default routes unmistakable at a glance.
 - **Built for Multi-Monitor & Touchscreens:** Remembers physical window placement across displays, auto-scales per monitor (`85%–160%`), and supports finger-friendly volume scrubbing and drag-and-drop reordering.
 
 ---

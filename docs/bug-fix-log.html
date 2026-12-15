@@ -310,11 +310,11 @@
     <div class="kpi-grid">
       <div class="kpi">
         <div class="kpi-label">Total Logged</div>
-        <div class="kpi-value">65 <span class="kpi-sub">32 Changes · 33 Bugs</span></div>
+        <div class="kpi-value">66 <span class="kpi-sub">33 Changes · 33 Bugs</span></div>
       </div>
       <div class="kpi">
         <div class="kpi-label" style="color:var(--ui)">UI Designer · Spec v2</div>
-        <div class="kpi-value">14 <span class="kpi-sub">9 v2.0 · 2 v2.1 · 3 v2.2</span></div>
+        <div class="kpi-value">15 <span class="kpi-sub">9 v2.0 · 2 v2.1 · 3 v2.2 · 1 v2.3</span></div>
       </div>
       <div class="kpi">
         <div class="kpi-label" style="color:var(--qa)">From QA Reports</div>
@@ -336,7 +336,7 @@
         <span class="filter-label">Type:</span>
         <button class="fbtn active" data-group="kind" data-val="all" onclick="setFilter('kind','all',this)">All</button>
         <button class="fbtn" data-group="kind" data-val="bug" onclick="setFilter('kind','bug',this)">Bug Fixes (33)</button>
-        <button class="fbtn" data-group="kind" data-val="change" onclick="setFilter('kind','change',this)">Changes &amp; Features (32)</button>
+        <button class="fbtn" data-group="kind" data-val="change" onclick="setFilter('kind','change',this)">Changes &amp; Features (33)</button>
       </div>
       <div class="filter-row">
         <span class="filter-label">Source:</span>
@@ -356,11 +356,38 @@
       </div>
       <div class="search-row">
         <input id="search-box" class="search-input" type="text" placeholder="Search by ID (e.g. QA #1, C26, B25), keyword, or file..." oninput="applyFilters()" />
-        <span id="visible-count" class="count-badge">Showing 65 of 65 entries</span>
+        <span id="visible-count" class="count-badge">Showing 66 of 66 entries</span>
       </div>
     </div>
 
     <div id="empty-state" class="empty-state">No entries match the current filters.</div>
+
+    <!-- ================================================================ -->
+    <!-- MILESTONE 8: SPEC v2.3 SIDE-BY-SIDE SYSTEM CARD & ICON LABELS    -->
+    <!-- ================================================================ -->
+    <section class="milestone">
+      <div class="milestone-header">
+        <h2 class="milestone-title">v2.3 — Side-by-Side System Card, Icon-Labeled Focus Rows &amp; Monitor Default</h2>
+        <span class="milestone-date">2026-12-15 · Spec v2.3 side-by-side Out | In split &amp; icon-first Focus cards</span>
+      </div>
+
+      <article class="entry" data-kind="change" data-source="ui" data-sev="none">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">C33</span>
+            <h3 class="entry-title">Spec v2.3 — Side-by-Side Out | In System Card, Icon-Labeled Focus Rows &amp; Monitor Default Button</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-ui">UI Designer · Spec v2.3</span>
+            <span class="pill kind-change">UX / Layout</span>
+            <span class="pill">§3.1 / §3.2 · QA-05 / QA-06</span>
+            <span class="pill status-fixed">Implemented</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Change:</span> Compacted the System Default card into a side-by-side 2-column <strong>Out | In</strong> split (~86 px tall with always-visible inline touch sliders, cyan/green <code>24×24</code> mute buttons, Compact Mode <code>Output</code>/<code>Mic</code> labels, and 2-up <code>UniformGrid</code> alias grids separated by a 1 px divider). Updated Focus App cards to lead routing rows with cyan Speaker and green Mic vector icons (including collapsed <code>[🔊 Alias] [🎤 Alias]</code> / dashed <code>[🖥 Default]</code> badges) and replaced the <code>Sys</code> text button with a <code>26×24</code> <strong>Monitor icon</strong> paired with a live dashed outline tracking the active System Default device.</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code>, <code>AudioRoute.csproj</code>, <code>docs/audio-route-spec-v2.html</code>, <code>docs/audio-route-ui-v2.html</code></div>
+      </article>
+    </section>
 
     <!-- ================================================================ -->
     <!-- MILESTONE 7: SPEC v2.2 1-TAP ALIAS BUTTONS & COMPACT DENSITY     -->

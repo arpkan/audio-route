@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Windows 11 Per-App Audio Widget — Specification v2.2</title>
+  <title>AudioRoute — Specification v2.3</title>
   <style>
     :root {
       color-scheme: dark light;
@@ -220,13 +220,13 @@
 <body>
   <div class="container">
     <header>
-      <h1>Windows 11 Per-App Audio Widget — Specification v2</h1>
+      <h1>AudioRoute — Specification v2.3</h1>
       <div class="badges">
-        <span class="badge success"><strong>Status:</strong> Complete Standalone Specification (v2)</span>
-        <span class="badge accent"><strong>Target:</strong> Windows 11 Native ARM64</span>
+        <span class="badge success"><strong>Status:</strong> Complete Standalone Specification (v2.3)</span>
+        <span class="badge accent"><strong>Target:</strong> Windows 11 Native ARM64 &amp; x64</span>
         <span class="badge"><strong>Stack:</strong> C# + WPF (.NET 8)</span>
-        <span class="badge"><strong>Updated:</strong> 2026-12-14</span>
-        <a class="nav-link primary" href="./audio-route-ui-v2.html">Interactive UI Design v2 →</a>
+        <span class="badge"><strong>Updated:</strong> 2026-12-15</span>
+        <a class="nav-link primary" href="./audio-route-ui-v2.html">Interactive UI Design v2.3 →</a>
         <a class="nav-link" href="./bug-fix-log.html">Changes &amp; Fixes Log</a>
         <a class="nav-link" href="./qa-test-report-v2.2.html">QA Report v2.2 (PASS)</a>
         <a class="nav-link" href="./qa-test-report-v2.html">QA Report v2.0</a>
@@ -327,21 +327,21 @@
     <section id="sec-3">
       <h2>3. Main Audio View (System Default &amp; Focus Apps)</h2>
 
-      <h3 id="sec-3-1">§3.1 System Default Baseline Card, 1-Tap Alias Buttons &amp; Compact Mode</h3>
+      <h3 id="sec-3-1">§3.1 Side-by-Side System Default Card, 1-Tap Alias Buttons &amp; Compact Mode</h3>
       <p>
         The top card (<strong>System Default</strong> for all unpinned apps) uses a subtle accent-tinted surface
-        (<code>BrushSystemSectionBg</code>) with minimal vertical padding (~108 px standard / ~74 px compact). Rather than
-        slow multi-click dropdowns with verbose Windows endpoint names, Output and Input selection uses
-        <strong>1-tap short alias quick-switch buttons</strong>:
+        (<code>BrushSystemSectionBg</code>) organized into a compact <strong>side-by-side 2-column Out | In split</strong>
+        (~86 px tall with both sliders permanently visible, ~72 px in Compact Mode), separated by a 1 px vertical
+        <code>BrushSectionBorder</code> divider:
       </p>
 
       <ul>
-        <li><strong>1-Tap Alias Quick Buttons (Zero Dropdowns):</strong>
+        <li><strong>2-Column Side-by-Side Out | In Layout (Zero Dropdowns):</strong>
           <ul>
-            <li><strong>Output Row:</strong> <code>28×26</code> speaker mute button followed by a <code>WrapPanel</code> of short alias pill buttons (e.g., <code>MM-1</code>, <code>BT700</code>, <code>Sync 20</code>, <code>Laptop</code>). Clicking any pill switches the Windows default output across all roles (<code>Console</code>, <code>Multimedia</code>, <code>Communications</code>) in <strong>1 tap</strong>. The active device fills solid <code>BrushAccent</code> with <code>BrushAccentFg</code> text.</li>
-            <li><strong>Input Row:</strong> <code>28×26</code> microphone mute button followed by a <code>WrapPanel</code> of short input alias pills (e.g., <code>RØDE</code>, <code>BT700</code>, <code>Sync 20</code>). The active input fills solid <code>BrushSuccess</code> with <code>BrushSuccessFg</code> text.</li>
-            <li><strong>Full-Name Tooltips &amp; Hidden Preservation:</strong> Hovering any alias pill displays the full Windows <code>FriendlyName</code> in its <code>ToolTip</code>. If the currently active Windows default (or a Focus App's routed device) is hidden in Settings, it remains appended as a dashed chip (<code>Alias*</code>, tooltip noting <em>"(hidden in Settings)"</em>) so UI and OS state never diverge.</li>
-            <li><strong>Graceful Overflow:</strong> For typical 2–4 visible devices, all pills sit on a single crisp 26 px row; if 5+ devices are left visible, the <code>WrapPanel</code> wraps cleanly onto a second line without clipping.</li>
+            <li><strong>Left Column — Output (Cyan Accent):</strong> Row 1 holds a <code>24×24</code> speaker mute button + full-width touch Fluent slider + tabular <code>%</code> readout (in Compact Mode: mute button + <code>Output</code> label). Directly below sits a 2-column grid of 1-tap short alias buttons (e.g., <code>MM-1</code>, <code>BT700</code>, <code>Sync</code>, <code>Laptop</code>). Clicking any button switches Windows default output across all roles (<code>Console</code>, <code>Multimedia</code>, <code>Communications</code>) in <strong>1 tap</strong>, filling solid <code>BrushAccent</code> with <code>BrushAccentFg</code> text.</li>
+            <li><strong>Right Column — Input / Mic (Green Accent):</strong> Row 1 holds a <code>24×24</code> mic mute button + full-width touch Fluent slider + tabular <code>%</code> readout (in Compact Mode: mute button + <code>Mic</code> label). Directly below sits a 2-column grid of 1-tap input alias buttons (e.g., <code>RØDE</code>, <code>BT700</code>, <code>Sync</code>), filling solid <code>BrushSuccess</code> with <code>BrushSuccessFg</code> text when active.</li>
+            <li><strong>Full-Name Tooltips &amp; Hidden Preservation:</strong> Hovering any alias button displays the full Windows <code>FriendlyName</code> in its <code>ToolTip</code>. If the currently active Windows default (or a Focus App's routed device) is hidden in Settings, it remains appended as a dashed chip (<code>Alias*</code>, tooltip noting <em>"(hidden in Settings)"</em>) so UI and OS state never diverge.</li>
+            <li><strong>Graceful Grid Overflow:</strong> Each half-column displays 2 alias chips per row (<code>UniformGrid</code> / 2-column <code>Grid</code>); additional visible devices flow cleanly onto subsequent rows without clipping.</li>
           </ul>
         </li>
         <li><strong>Auto-Generated Default Aliases &amp; User Overrides:</strong> Each device resolves its short button label from <code>WidgetSettings.DeviceAliases[deviceId]</code> (user-editable in Settings, max 12 chars), falling back to a deterministic auto-shortener:
@@ -378,10 +378,10 @@
 }</pre>
           Users can rename any alias at any time in Settings (e.g., <code>MM-1</code>, <code>BT700</code>, <code>Sync 20</code>, <code>Laptop</code>, <code>RØDE</code>).
         </li>
-        <li><strong>Slim Volume Bars &amp; Compact Mode (Settings &amp; Tray Preference):</strong>
+        <li><strong>Inline Column Sliders &amp; Compact Mode (Settings &amp; Tray Preference):</strong>
           <ul>
-            <li><strong>Standard Mode:</strong> A touch-friendly <code>28 px</code> full-band Fluent slider (<code>5 px</code> track, <code>17 px</code> thumb, direct touch/mouse scrub anywhere on track) + tabular percentage sits directly under the Output chip row and under the Input chip row (no duplicate mute buttons needed since mute already lives on the chip rows).</li>
-            <li><strong>Compact Mode:</strong> Toggled via the <em>Compact Mode</em> switch in Settings (§4.2) or the System Tray menu (§5.1). Hides all volume sliders while keeping 1-tap alias buttons and mute buttons permanently visible with zero layout shift.</li>
+            <li><strong>Standard Mode:</strong> Each column's top row pairs its mute button with a touch-friendly full-band Fluent slider (direct touch/mouse scrub anywhere on track, mouse-wheel ±5%) + tabular percentage.</li>
+            <li><strong>Compact Mode:</strong> Toggled via the <em>Compact Mode</em> switch in Settings (§4.2) or the System Tray menu (§5.1). Replaces each column's slider with a crisp <code>Output</code> / <code>Mic</code> label beside the mute button and hides Focus App sliders while keeping 1-tap alias buttons and mute buttons permanently visible.</li>
           </ul>
         </li>
       </ul>
@@ -406,14 +406,17 @@
             </li>
           </ul>
         </li>
-        <li><strong>Rows 2 &amp; 3 — 1-Tap Output &amp; Input Alias Chips (26 px each):</strong>
+        <li><strong>Rows 2 &amp; 3 — Stacked Icon-Labeled Output &amp; Input Rows (24–26 px each):</strong>
           <ul>
-            <li>Each row leads with a colored <code>Out</code> (accent) or <code>In</code> (success) label, followed by a <code>Sys</code> button (Follow System Default) and every visible device's short alias button.</li>
-            <li>Tapping any device alias immediately routes that executable in 1 tap, highlights the chip, and renders a <code>3 px</code> left accent stripe inside the card so custom-routed apps stand out from <code>Sys</code>-following apps.</li>
+            <li>Focus App cards keep the clean <strong>stacked 2-row routing layout</strong> (full horizontal width for 4–5 devices without wrapping).</li>
+            <li>Each row leads with a crisp <code>14×14</code> vector icon instead of text words: a cyan <strong>Speaker</strong> icon (<code>BrushAccent</code>, tooltip <em>"App Output device"</em>) on Row 2 and a green <strong>Microphone</strong> icon (<code>BrushSuccess</code>, tooltip <em>"App Input (Mic) device"</em>) on Row 3.</li>
+            <li>The first button on each row is a compact <code>26×24</code> <strong>Monitor / PC icon</strong> (<code>M3,4 H21 V16 H3 Z M8,20 H16 M12,16 V20</code>, tooltip <em>"Follow System Default ({ActiveSystemAlias})"</em>) representing Follow System Default—followed by every visible device's short alias button.</li>
+            <li>When the Monitor icon is active (following System Default), the Monitor button highlights with <code>BrushAccentBg</code>/<code>BrushAccent</code> (or <code>BrushSuccessBg</code>/<code>BrushSuccess</code> for Input) <strong>and</strong> the device button matching the current System Default renders a subtle dashed outline that automatically tracks System Default switches.</li>
+            <li>Tapping any device alias immediately pins that executable in 1 tap (solid fill) and renders a <code>3 px</code> left accent stripe inside the card so custom-routed apps stand out from System-Default apps.</li>
           </ul>
         </li>
         <li><strong>Offline Persistence &amp; Full Contrast:</strong> Closed Focus Apps stay pinned at <code>card.Opacity = 1.0</code> (dimming only the app icon to <code>0.55</code>) so routes can be pre-configured in 1 tap and auto-applied on launch.</li>
-        <li><strong>1-Line Collapsed Card (34 px):</strong> Collapses the <code>Out</code> and <code>In</code> rows into a single horizontal strip: <code>[⋮⋮] [Icon] Name [●] [▸]  [BT700 · BT700] [🔊] [✕]</code> — showing active alias route pill(s) plus a clickable <code>24×24</code> 1-tap mute button whenever the app is <code>Playing</code>.</li>
+        <li><strong>1-Line Collapsed Card (34 px):</strong> Collapses the routing rows into a single horizontal strip: <code>[⋮⋮] [Icon] Name [●] [▸]  [🔊 BT700] [🎙 BT700] [🔊] [✕]</code> — displaying compact icon-labeled Output/Input alias chips (or a dashed <code>[🖥 Default]</code> chip when following System Default) plus a clickable <code>24×24</code> 1-tap mute button whenever the app is <code>Playing</code>.</li>
         <li><strong>In-Place Live Polling &amp; Slider Drag Guard:</strong> A <code>1.5 s</code> <code>DispatcherTimer</code> updates status dots, inline playback sliders, and mute buttons in-place via <code>AppCardUiHandles</code> without rebuilding visual trees. It rebuilds only on process launch/exit (skipping while dragging or viewing subviews) and skips overwriting <code>Slider.Value</code> whenever <code>Slider.IsMouseCaptureWithin || Slider.AreAnyTouchesCapturedWithin</code>.</li>
       </ul>
 
@@ -620,7 +623,7 @@
             <td><code>BrushAccentBg</code></td>
             <td><span class="swatch" style="background:#243F52"></span><code>#2A60CDFF</code></td>
             <td><span class="swatch" style="background:#E0EDF8"></span><code>#1C0067C0</code></td>
-            <td>Active toggle fills &amp; active <code>Sys</code> output chip</td>
+            <td>Active toggle fills &amp; active Monitor (System Default) output button</td>
           </tr>
           <tr>
             <td><code>BrushSuccess</code></td>
@@ -638,7 +641,7 @@
             <td><code>BrushSuccessBg</code></td>
             <td><span class="swatch" style="background:#203B36"></span><code>#246EE7B7</code></td>
             <td><span class="swatch" style="background:#E4F3EC"></span><code>#1C0F7B4C</code></td>
-            <td>Active <code>Sys</code> input chip subtle fill</td>
+            <td>Active Monitor (System Default) input button subtle fill</td>
           </tr>
           <tr>
             <td><code>BrushError</code></td>
@@ -670,7 +673,7 @@
       <h3>§6.2 WPF ControlTemplate Standards</h3>
       <ul>
         <li><strong>Semantic Button Hover Overlay:</strong> Every styled button (including 1-tap alias pills, mute buttons, header icons, and scale presets) layers a non-hit-testable <code>Border x:Name="HoverOverlay"</code> over its bound <code>Background</code> and sets <code>HoverOverlay.Background</code> to <code>BrushHoverOverlay</code> / <code>BrushPressOverlay</code> on hover/press.</li>
-        <li><strong>Quick-Switch Alias Chips:</strong> <code>WrapPanel</code> of <code>26 px</code>-tall rounded (<code>CornerRadius = 7</code>) buttons with <code>MaxWidth = 104</code>, <code>CharacterEllipsis</code>, full-name <code>ToolTip</code>, and dashed border when displaying a hidden active fallback device. Scales proportionally with per-monitor <code>LayoutTransform</code> (reaching ~33–38 px touch height at 125%–145%).</li>
+        <li><strong>Quick-Switch Alias Chips &amp; Monitor Default Button:</strong> System Default uses a 2-column chip grid per side; Focus Apps use a <code>WrapPanel</code> of <code>24–26 px</code>-tall rounded (<code>CornerRadius = 6–7</code>) chips led by a <code>14×14</code> Speaker/Mic vector icon and a <code>26×24</code> Monitor icon button for Follow System Default. Dashed borders indicate either the device currently followed via System Default or a hidden active fallback device. Scales proportionally with per-monitor <code>LayoutTransform</code> (reaching ~31–38 px touch height at 125%–145%).</li>
         <li><strong>ScrollBar:</strong> Window-wide <code>8 px</code> slim Fluent scrollbar with transparent track and rounded pill thumb (brightening to accent tint on hover/drag).</li>
         <li><strong>Slim Slider:</strong> <code>3.5 px</code> rounded track, accent active fill, generous invisible touch hit-target wrapping a <code>13–16 px</code> circular thumb with hover scale feedback.</li>
         <li><strong>ToggleSwitch vs CheckBox:</strong> Global Settings options use a <code>38×20</code> Fluent pill toggle switch template; Device Visibility lists use <code>18×18</code> rounded-5 accent checkboxes paired with compact rounded alias <code>TextBox</code> inputs.</li>
@@ -790,8 +793,8 @@
         <li><span class="qa-id">QA-02</span><strong>Core Audio Routing &amp; Persistence:</strong> Switching System Default updates all roles (Console/Multimedia/Communications); per-app Output/Input overrides persist across app restart and auto-apply on relaunch.</li>
         <li><span class="qa-id">QA-03</span><strong>Multi-Monitor, Scaling &amp; Touch:</strong> Widget persists physical coordinates across secondary/negative displays, switches saved UI scale (<code>85%–160%</code>) per display, clamps inside <code>rcWork</code>, drags strictly from title bar, pans vertically via touch, and keeps touch targets ≥ 30×30 DIPs.</li>
         <li><span class="qa-id">QA-04</span><strong>3-State Indicators &amp; Drag Guard:</strong> Focus Apps accurately distinguish <code>Playing</code> (green dot + inline slider/mute), <code>Running</code> (<code>Idle</code> chip), and <code>Offline</code> (<code>Offline</code> chip); live 1.5 s polling updates state in-place without rebuilding cards or fighting an active slider drag.</li>
-        <li><span class="qa-id">QA-05</span><strong>Offline Contrast, Custom-Route Cue &amp; 1-Line Collapsed Card:</strong> Offline cards retain 100% control opacity (dimming only icon) with no dead slider; custom-routed cards display the 3 px left accent stripe; collapsed cards shrink to a single 34 px row showing active alias route chip + clickable 1-tap mute when <code>Playing</code>.</li>
-        <li><span class="qa-id">QA-06</span><strong>1-Tap Alias Quick Buttons &amp; Live Alias Editing:</strong> Clicking any alias pill switches Output/Input in 1 tap (zero dropdown popups); hovering shows full Windows <code>FriendlyName</code>; editing an alias in Settings persists to <code>DeviceAliases</code> and immediately updates all quick buttons; hidden active devices display as dashed fallback chips.</li>
+        <li><span class="qa-id">QA-05</span><strong>Offline Contrast, Custom-Route Cue &amp; 1-Line Collapsed Card:</strong> Offline cards retain 100% control opacity (dimming only icon) with no dead slider; custom-routed cards display the 3 px left accent stripe; collapsed cards shrink to a single 34 px row showing icon-labeled Output/Input chips (or dashed Monitor <code>Default</code> chip) + clickable 1-tap mute when <code>Playing</code>.</li>
+        <li><span class="qa-id">QA-06</span><strong>Side-by-Side System Card, Icon Labels &amp; Monitor Default Button:</strong> System Default renders as a 2-column Out | In split (~86 px) with working inline sliders and 2-up alias grids; Focus App rows lead with cyan Speaker &amp; green Mic icons + Monitor icon button (with live dashed outline following System Default); editing aliases or order in Settings updates all buttons immediately.</li>
         <li><span class="qa-id">QA-07</span><strong>Semantic Hover &amp; Rounded SearchBox:</strong> Hovering alias chips, muted red buttons, active cyan header buttons, active scale presets, and <code>+ Add App</code> preserves semantic hues via <code>HoverOverlay</code>; <code>+ Add App</code> SearchBox has 8 px rounded corners, search icon, placeholder, and working <code>✕</code> clear button.</li>
         <li><span class="qa-id">QA-08</span><strong>3-Button Header &amp; Ultra-Compact Density:</strong> Top header shows only Pin, Settings, and Hide (no conflicting collapse/compact toggle); enabling Compact Mode from Settings or Tray hides sliders while keeping 1-tap alias chips and mute icons permanently accessible.</li>
         <li><span class="qa-id">QA-09</span><strong>Mic-Muted Header &amp; Tray Alerts:</strong> Muting system mic (via widget, <code>Ctrl+Alt+M</code>, tray menu, or Windows Settings) turns the header dot red, displays the clickable <code>Mic Muted</code> pill (without clipping header actions at 145% scale), and switches the tray icon to the cached red-badge icon with zero GDI handle growth.</li>
@@ -812,6 +815,18 @@
           </tr>
         </thead>
         <tbody>
+          <tr>
+            <td><code>v2.3</code></td>
+            <td>2026-12-15</td>
+            <td>
+              Redesigned the <strong>System Default</strong> card into a compact <strong>side-by-side 2-column Out | In split</strong>
+              (~86 px tall with always-visible inline sliders and 2-up alias grids, §3.1); kept the stacked 3-row Focus App card layout
+              while replacing <code>Out</code>/<code>In</code> text labels with cyan <strong>Speaker</strong> &amp; green
+              <strong>Mic</strong> vector icons (including collapsed route badges) and replacing the <code>Sys</code> button with a
+              compact <code>26×24</code> <strong>Monitor icon</strong> paired with a live dashed outline on the active System Default
+              device (§3.2, §6.2, QA-05, QA-06).
+            </td>
+          </tr>
           <tr>
             <td><code>v2.2.1</code></td>
             <td>2026-12-14</td>
