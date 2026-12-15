@@ -333,7 +333,7 @@
           <ol>
             <li><strong>Always on Top Toggle:</strong> Pin icon (controls <code>Window.Topmost</code>).</li>
             <li><strong>Settings Toggle:</strong> Gear icon (opens/closes dedicated full-card Settings view, including <em>Compact Mode</em>).</li>
-            <li><strong>Hide to Tray:</strong> Minimize bar icon (hides window to system tray; <code>Ctrl+Alt+S</code> restores).</li>
+            <li><strong>Hide to Tray:</strong> Minimize bar icon (hides window to system tray; <code>Ctrl+Alt+M</code> restores).</li>
           </ol>
         </li>
         <li><strong>Live Header Status Dot &amp; Mic Muted Pill:</strong> The <code>8×8</code> status dot is <code>BrushSuccess</code> when ready and turns <code>BrushError</code> when the system microphone (<code>EDataFlow.Capture</code>) is muted. While muted, a compact clickable red pill (<code>"Mic Muted"</code>) appears beside the title; clicking it immediately unmutes the system microphone.</li>
@@ -510,7 +510,7 @@
           <ul>
             <li><em>Compact Mode</em> — hides volume sliders across the widget while keeping 1-tap alias buttons and mute icons visible (synced with the System Tray menu's <em>Compact Mode</em> item).</li>
             <li><em>Start with Windows</em> (reads/writes <code>HKCU\Software\Microsoft\Windows\CurrentVersion\Run\AudioRoute</code>, shows error toast if write fails).</li>
-            <li><em>Global Hotkeys</em> (<code>Ctrl+Alt+S</code> show/hide, <code>Ctrl+Alt+M</code> mute mic; surfaces registration conflicts via toast).</li>
+            <li><em>Global Hotkey</em> (<code>Ctrl+Alt+M</code> show/hide; surfaces registration conflicts via toast).</li>
           </ul>
         </li>
         <li><strong>UI Size (This Monitor):</strong> Displays active monitor label (e.g., <code>Display 2</code>), <code>[ − ]  125%  [ + ]</code> stepper (tap percentage to reset to 100%), and three quick presets (<code>100% Normal</code>, <code>125% Touch</code>, <code>145% Large</code>) with active pill highlighting.</li>
@@ -526,7 +526,7 @@
       <h3 id="sec-5-1">§5.1 System Tray Icon, Mic-Muted Badge &amp; Context Menu</h3>
       <ul>
         <li><strong>Cached Dual-State Icons (Zero GDI Leaks):</strong> Pre-render and cache two 32×32 icons at startup: <code>_iconNormal</code> (dark circle, cyan ring, white speaker + cyan waves) and <code>_iconMicMuted</code> (same icon plus a 10×10 <code>#F87171</code> badge circle with 1.5 px <code>#1D212C</code> outline at top-right <code>(21, 1)</code>). Dispose both icons in <code>Dispose()</code>.</li>
-        <li><strong>Live Sync:</strong> <code>TrayIconManager.SetMicMuted(bool muted)</code> swaps <code>_notifyIcon.Icon</code> and updates tooltip text to <code>"AudioRoute — Mic Muted"</code> or <code>"AudioRoute"</code> whenever system Capture mute changes from any source (widget, hotkey, tray menu, or Windows).</li>
+        <li><strong>Live Sync:</strong> <code>TrayIconManager.SetMicMuted(bool muted)</code> swaps <code>_notifyIcon.Icon</code> and updates tooltip text to <code>"AudioRoute — Mic Muted"</code> or <code>"AudioRoute"</code> whenever system Capture mute changes from any source (widget, tray menu, or Windows).</li>
         <li><strong>Click &amp; Context Menu:</strong> Left-click toggles show/hide. Right-click rebuilds the menu cleanly (disposing previous <code>ToolStripItem</code>s and reusing a single cached bold <code>Font</code>):
           <ol>
             <li><strong>Show / Hide Widget</strong> (bold)</li>
@@ -544,7 +544,7 @@
 
       <h3 id="sec-5-2">§5.2 Global Hotkeys, Single Instance &amp; Shutdown</h3>
       <ul>
-        <li><strong>Global Hotkeys (<code>RegisterHotKey</code>):</strong> <code>Ctrl+Alt+S</code> toggles widget visibility; <code>Ctrl+Alt+M</code> toggles system mic mute and displays a toast. Returns any failed keybindings so conflicts are reported to the user.</li>
+        <li><strong>Global Hotkey (<code>RegisterHotKey</code>):</strong> <code>Ctrl+Alt+M</code> toggles widget visibility (show/hide). Returns any failed keybinding so conflicts are reported to the user.</li>
         <li><strong>Single-Instance Guard:</strong> Named mutex <code>Local\AudioRoute_Net8_SingleInstance_Mutex</code> + <code>EventWaitHandle</code> <code>Local\AudioRoute_Net8_ShowWindow_Event</code> brings the existing instance to front if launched twice.</li>
         <li><strong>Clean Lifecycle Disposal:</strong> Both <em>Quit App</em> and <code>Application.Current.SessionEnding</code> (Windows logoff/shutdown) set <code>_allowClose = true</code>, stop timers, save position, unsubscribe <code>SystemEvents</code>, and dispose hotkeys, tray icon, and Core Audio COM objects cleanly.</li>
       </ul>
@@ -760,7 +760,7 @@
           <tr><td><code>src/AudioPolicyConfig.cs</code></td><td>WinRT/COM interop wrapper for Windows 11 <code>IAudioPolicyConfigFactory</code> per-process persisted endpoints.</td></tr>
           <tr><td><code>src/CoreAudioInterop.cs</code></td><td>COM interface definitions (<code>IMMDeviceEnumerator</code>, <code>IAudioEndpointVolume</code>, <code>IAudioSessionManager2</code>, <code>IPolicyConfig</code>, <code>IPropertyStore</code>).</td></tr>
           <tr><td><code>src/AppDiscoveryService.cs</code></td><td>Running audio/window process discovery, Start Menu + Registry installed-app scan (60 s TTL cache), and native <code>.exe</code> icon extraction cache.</td></tr>
-          <tr><td><code>src/HotkeyManager.cs</code></td><td>Win32 <code>RegisterHotKey</code> lifecycle with conflict reporting for <code>Ctrl+Alt+S</code> and <code>Ctrl+Alt+M</code>.</td></tr>
+          <tr><td><code>src/HotkeyManager.cs</code></td><td>Win32 <code>RegisterHotKey</code> lifecycle with conflict reporting for <code>Ctrl+Alt+M</code> (show/hide).</td></tr>
           <tr><td><code>src/TrayIconManager.cs</code></td><td>Dual-icon cached <code>NotifyIcon</code> (normal + mic-muted badge) and dynamically rebuilt context menu with quick-mute &amp; device switchers.</td></tr>
           <tr><td><code>src/MainWindow.cs</code></td><td>Floating WPF card UI, header/toast/subviews, 2-axis edge/corner <code>Thumb</code> resizing, multi-monitor Win32 clamping &amp; scaling, touch/mouse drag reorder, live polling, and Undo state machine.</td></tr>
         </tbody>
@@ -818,7 +818,7 @@
         <li><span class="qa-id">QA-06</span><strong>Side-by-Side System Card, Icon Labels &amp; Monitor Default Button:</strong> System Default renders as a 2-column Out | In split (~86 px) with working inline sliders and responsive alias grids; Focus App rows lead with cyan Speaker &amp; green Mic icons + Monitor icon button (with live dashed outline following System Default); editing aliases or order in Settings updates all buttons immediately.</li>
         <li><span class="qa-id">QA-07</span><strong>Semantic Hover &amp; Rounded SearchBox:</strong> Hovering alias chips, muted red buttons, active cyan header buttons, active scale presets, and <code>+ Add App</code> preserves semantic hues via <code>HoverOverlay</code>; <code>+ Add App</code> SearchBox has 8 px rounded corners, search icon, placeholder, and working <code>✕</code> clear button.</li>
         <li><span class="qa-id">QA-08</span><strong>3-Button Header &amp; Ultra-Compact Density:</strong> Top header shows only Pin, Settings, and Hide (no conflicting collapse/compact toggle); enabling Compact Mode from Settings or Tray hides sliders while keeping 1-tap alias chips and mute icons permanently accessible.</li>
-        <li><span class="qa-id">QA-09</span><strong>Mic-Muted Header &amp; Tray Alerts:</strong> Muting system mic (via widget, <code>Ctrl+Alt+M</code>, tray menu, or Windows Settings) turns the header dot red, displays the clickable <code>Mic Muted</code> pill (without clipping header actions at 145% scale), and switches the tray icon to the cached red-badge icon with zero GDI handle growth.</li>
+        <li><span class="qa-id">QA-09</span><strong>Mic-Muted Header &amp; Tray Alerts:</strong> Muting system mic (via widget, tray menu, or Windows Settings) turns the header dot red, displays the clickable <code>Mic Muted</code> pill (without clipping header actions at 145% scale), and switches the tray icon to the cached red-badge icon with zero GDI handle growth.</li>
         <li><span class="qa-id">QA-10</span><strong>Undo Toast &amp; Slider Ergonomics:</strong> Removing a Focus App shows a non-resizing (<code>DeltaH = 0 px</code>) 4.5 s Undo toast restoring exact index &amp; route; normal toasts are click-through; mouse-wheel over sliders steps ±5% without scrolling the card; volume percentages use tabular numerals.</li>
         <li><span class="qa-id">QA-11</span><strong>Fixed-Height Subviews &amp; Settings Switches:</strong> Opening Settings or <code>+ Add App</code> keeps outer window height steady; global settings render as Fluent pill switches while Output/Input visibility cards render as accent checklists enforcing ≥ 1 active visible device.</li>
         <li><span class="qa-id">QA-12</span><strong>Dark/Light Theme &amp; Clean Shutdown:</strong> Switching <code>Auto / Dark / Light</code> (or toggling Windows System Light/Dark while on <code>Auto</code>) re-themes the entire widget and popups live without restart; Quit and Windows logoff/shutdown dispose all COM, hotkey, and tray resources cleanly.</li>

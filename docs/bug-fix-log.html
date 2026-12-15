@@ -310,7 +310,7 @@
     <div class="kpi-grid">
       <div class="kpi">
         <div class="kpi-label">Total Logged</div>
-        <div class="kpi-value">68 <span class="kpi-sub">34 Changes · 34 Bugs</span></div>
+        <div class="kpi-value">69 <span class="kpi-sub">35 Changes · 34 Bugs</span></div>
       </div>
       <div class="kpi">
         <div class="kpi-label" style="color:var(--ui)">UI Designer · Spec v2</div>
@@ -322,7 +322,7 @@
       </div>
       <div class="kpi">
         <div class="kpi-label" style="color:var(--user)">From User Testing</div>
-        <div class="kpi-value">9 <span class="kpi-sub">Bugs · +17 Design/UX</span></div>
+        <div class="kpi-value">9 <span class="kpi-sub">Bugs · +18 Design/UX</span></div>
       </div>
       <div class="kpi">
         <div class="kpi-label" style="color:var(--dev)">Caught in Dev / Build</div>
@@ -336,7 +336,7 @@
         <span class="filter-label">Type:</span>
         <button class="fbtn active" data-group="kind" data-val="all" onclick="setFilter('kind','all',this)">All</button>
         <button class="fbtn" data-group="kind" data-val="bug" onclick="setFilter('kind','bug',this)">Bug Fixes (34)</button>
-        <button class="fbtn" data-group="kind" data-val="change" onclick="setFilter('kind','change',this)">Changes &amp; Features (34)</button>
+        <button class="fbtn" data-group="kind" data-val="change" onclick="setFilter('kind','change',this)">Changes &amp; Features (35)</button>
       </div>
       <div class="filter-row">
         <span class="filter-label">Source:</span>
@@ -356,7 +356,7 @@
       </div>
       <div class="search-row">
         <input id="search-box" class="search-input" type="text" placeholder="Search by ID (e.g. QA #1, C26, B25), keyword, or file..." oninput="applyFilters()" />
-        <span id="visible-count" class="count-badge">Showing 68 of 68 entries</span>
+        <span id="visible-count" class="count-badge">Showing 69 of 69 entries</span>
       </div>
     </div>
 
@@ -370,6 +370,23 @@
         <h2 class="milestone-title">v2.4 — Free 2-Axis Resizing &amp; Responsive Single-Row Reflow</h2>
         <span class="milestone-date">2026-12-15 · Spec v2.4 edge/corner resize grips, responsive chip grids &amp; size persistence</span>
       </div>
+
+      <article class="entry" data-kind="change" data-source="user" data-sev="none">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">C35</span>
+            <h3 class="entry-title">Single Global Hotkey — Ctrl+Alt+M for Show / Hide Only</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-user">User Feedback</span>
+            <span class="pill kind-change">UX / Hotkeys</span>
+            <span class="pill">§5.2</span>
+            <span class="pill status-fixed">Implemented</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Change:</span> Simplified global hotkeys to a single binding: <code>Ctrl+Alt+M</code> toggles widget visibility (show/hide). Removed the separate <code>Ctrl+Alt+S</code> and mic-mute global hotkeys and updated the Hide button tooltip, Settings toggle copy, README, and specification docs.</div>
+        <div class="files">Files: <code>src/HotkeyManager.cs</code>, <code>src/MainWindow.cs</code>, <code>README.md</code>, <code>docs/audio-route-spec-v2.html</code>, <code>docs/audio-route-ui-v2.html</code></div>
+      </article>
 
       <article class="entry" data-kind="change" data-source="ui" data-sev="none">
         <div class="entry-head">

@@ -14,10 +14,8 @@ namespace AudioRoute
         private const uint ModNoRepeat = 0x4000;
 
         private const uint VkM = 0x4D;
-        private const uint VkS = 0x53;
 
         public const int HotkeyToggleShow = 1001;
-        public const int HotkeyToggleMicMute = 1002;
 
         private HwndSource? _source;
         private IntPtr _hwnd;
@@ -47,8 +45,7 @@ namespace AudioRoute
             if (!enabled || _hwnd == IntPtr.Zero) return failed;
 
             uint mods = ModControl | ModAlt | ModNoRepeat;
-            if (!TryRegister(HotkeyToggleShow, mods, VkS)) failed.Add("Ctrl+Alt+S");
-            if (!TryRegister(HotkeyToggleMicMute, mods, VkM)) failed.Add("Ctrl+Alt+M");
+            if (!TryRegister(HotkeyToggleShow, mods, VkM)) failed.Add("Ctrl+Alt+M");
             return failed;
         }
 

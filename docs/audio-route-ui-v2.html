@@ -390,7 +390,7 @@
               Cycle Teams (Offline / Running / Playing)
             </button>
             <button onclick="toggleSystemMute('in')" class="px-3 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition cursor-pointer">
-              Toggle System Mic Mute (Ctrl+Alt+M)
+              Toggle System Mic Mute
             </button>
           </div>
         </div>
@@ -1083,8 +1083,8 @@
           title="Settings, Aliases & Compact Mode"
           class="btn-semantic w-7 h-7 rounded-lg flex items-center justify-center cursor-pointer"
           style="${activeStyle(state.view === 'settings')}">${SVG.gear}</button>
-        <button onclick="state.trayMenuOpen=true;showToast('Hidden to System Tray (Ctrl+Alt+S)');render();"
-          title="Hide to System Tray (Ctrl+Alt+S to restore)"
+        <button onclick="state.trayMenuOpen=true;showToast('Hidden to System Tray (Ctrl+Alt+M)');render();"
+          title="Hide to System Tray (Ctrl+Alt+M to restore)"
           class="btn-semantic w-7 h-7 rounded-lg flex items-center justify-center cursor-pointer"
           style="${activeStyle(false)}">${SVG.min}</button>
       `;
@@ -1382,7 +1382,7 @@
             <div class="h-px" style="background:var(--w-section-border);"></div>
             ${renderFluentSwitch('Start with Windows', '', state.startup, "state.startup=!state.startup;showToast(state.startup?'Auto-start enabled':'Auto-start disabled');render();")}
             <div class="h-px" style="background:var(--w-section-border);"></div>
-            ${renderFluentSwitch('Global Hotkeys', 'Ctrl+Alt+S show · Ctrl+Alt+M mute mic', state.hotkeys, "state.hotkeys=!state.hotkeys;render();")}
+            ${renderFluentSwitch('Global Hotkey', 'Ctrl+Alt+M show/hide', state.hotkeys, "state.hotkeys=!state.hotkeys;render();")}
           </div>
 
           <div class="rounded-[9px] p-2.5 space-y-2" style="background:var(--w-control);border:1px solid var(--w-section-border);">

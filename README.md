@@ -56,7 +56,7 @@ Built with **C# + WPF on .NET 8** using direct **Windows Core Audio COM & WinRT 
 | **MTA Thread Isolation** | Isolates all Core Audio COM/WinRT calls on a dedicated Multi-Threaded Apartment (MTA) worker thread to prevent UI-thread STA deadlocks and marshaling stalls. |
 | **Native ARM64 & x64 Single-File Builds** | Cross-compiles self-contained standalone executables for both `win-arm64` (`PE 0xAA64`, zero Prism emulation) and `win-x64` (`PE 0x8664`) via a single script and GitHub Actions CI/CD. |
 | **Touch-First WPF Ergonomics** | Custom pointer-capture engine disables Windows press-and-hold/flick interception and `ScrollViewer` pan hijacking so vertical touch drag-reordering (`TranslateTransform` without detaching visual nodes) and full-track volume scrubbing hold smoothly. |
-| **Windows 11 System Integration** | `PerMonitorV2` DPI awareness, live `AppsUseLightTheme` syncing, cached GDI-leak-free dual-state tray icon (live mic-muted indicator), Win32 global hotkeys (`Ctrl+Alt+S` / `Ctrl+Alt+M`), single-instance mutex, and portable `settings.json`. |
+| **Windows 11 System Integration** | `PerMonitorV2` DPI awareness, live `AppsUseLightTheme` syncing, cached GDI-leak-free dual-state tray icon (live mic-muted indicator), Win32 global hotkey (`Ctrl+Alt+M` show/hide), single-instance mutex, and portable `settings.json`. |
 
 ---
 
@@ -117,7 +117,7 @@ audio-route/
 │   ├── AudioPolicyConfig.cs                # WinRT IAudioPolicyConfigFactory per-app routing
 │   ├── CoreAudioInterop.cs                 # Direct Core Audio COM interface definitions
 │   ├── AppDiscoveryService.cs              # Running/installed app discovery & native .exe icons
-│   ├── HotkeyManager.cs                    # Win32 global hotkeys (Ctrl+Alt+S / Ctrl+Alt+M)
+│   ├── HotkeyManager.cs                    # Win32 global hotkey (Ctrl+Alt+M show/hide)
 │   ├── MainWindow.cs                       # Floating card UI, touch gestures & drag-reordering
 │   ├── Models.cs                           # Settings & audio endpoint models
 │   ├── SettingsManager.cs                  # Portable settings.json & Windows Startup toggle

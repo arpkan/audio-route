@@ -419,7 +419,7 @@ namespace AudioRoute
             _settingsBtn.Click += (_, _) => ToggleSettingsView();
 
             var minIcon = CreateIcon(GeoMinimize, "BrushTextSecondary", 14);
-            var minBtn = CreateHeaderButton(minIcon, "Hide to System Tray (Ctrl+Alt+S to restore)");
+            var minBtn = CreateHeaderButton(minIcon, "Hide to System Tray (Ctrl+Alt+M to restore)");
             minBtn.Click += (_, _) => HideToTray();
 
             headerActions.Children.Add(_pinBtn);
@@ -874,9 +874,9 @@ namespace AudioRoute
             stack.Children.Add(divider);
 
             var hkStack = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-            var hkTitle = new TextBlock { Text = "Global Hotkeys", FontSize = 12 };
+            var hkTitle = new TextBlock { Text = "Global Hotkey", FontSize = 12 };
             BindRes(hkTitle, TextBlock.ForegroundProperty, "BrushTextPrimary");
-            var hkSub = new TextBlock { Text = "Ctrl+Alt+S show/hide · Ctrl+Alt+M mic mute", FontSize = 10.5, TextWrapping = TextWrapping.Wrap };
+            var hkSub = new TextBlock { Text = "Ctrl+Alt+M show/hide", FontSize = 10.5, TextWrapping = TextWrapping.Wrap };
             BindRes(hkSub, TextBlock.ForegroundProperty, "BrushTextSecondary");
             hkStack.Children.Add(hkTitle);
             hkStack.Children.Add(hkSub);
@@ -1550,10 +1550,6 @@ namespace AudioRoute
             if (id == HotkeyManager.HotkeyToggleShow)
             {
                 ToggleVisibility();
-            }
-            else if (id == HotkeyManager.HotkeyToggleMicMute)
-            {
-                ToggleSystemMuteAndSync(EDataFlow.Capture, showToast: true);
             }
         }
 
