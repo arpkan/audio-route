@@ -4027,13 +4027,13 @@ namespace AudioRoute
                 "<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' " +
                 "xmlns:x='http://schemas.microsoft.com/winfx/2006/xaml' TargetType='Slider'>" +
                 "<Grid Background='Transparent' Height='" + hStr + "' VerticalAlignment='Center'>" +
-                "  <Border Height='5' CornerRadius='2.5' Background='{DynamicResource BrushSliderTrack}' VerticalAlignment='Center' IsHitTestVisible='False'/>" +
+                "  <Border Height='5' Margin='1,0' CornerRadius='2.5' Background='{DynamicResource BrushSliderTrack}' VerticalAlignment='Center' IsHitTestVisible='False'/>" +
                 "  <Track x:Name='PART_Track' IsHitTestVisible='False'>" +
                 "    <Track.DecreaseRepeatButton>" +
                 "      <RepeatButton Command='Slider.DecreaseLarge' Focusable='False' IsHitTestVisible='False'>" +
                 "        <RepeatButton.Template>" +
                 "          <ControlTemplate TargetType='RepeatButton'>" +
-                "            <Border Height='5' CornerRadius='2.5' Background='{DynamicResource " + accentResKey + "}' VerticalAlignment='Center'/>" +
+                "            <Border Height='5' Margin='1,0,0,0' CornerRadius='2.5,0,0,2.5' Background='{DynamicResource " + accentResKey + "}' VerticalAlignment='Center'/>" +
                 "          </ControlTemplate>" +
                 "        </RepeatButton.Template>" +
                 "      </RepeatButton>" +
@@ -4051,7 +4051,7 @@ namespace AudioRoute
                 "      <Thumb Focusable='False' IsHitTestVisible='False'>" +
                 "        <Thumb.Template>" +
                 "          <ControlTemplate TargetType='Thumb'>" +
-                "            <Grid Width='28' Height='28' Background='Transparent'>" +
+                "            <Grid Width='" + tv + "' Height='" + hStr + "' Background='Transparent'>" +
                 "              <Border Width='" + tv + "' Height='" + tv + "' CornerRadius='" + hr + "' Background='{DynamicResource BrushSliderThumbBg}' BorderBrush='{DynamicResource BrushSliderThumbBorder}' BorderThickness='1.2'>" +
                 "                <Ellipse x:Name='dot' Width='" + ds + "' Height='" + ds + "' Fill='{DynamicResource " + accentResKey + "}'/>" +
                 "              </Border>" +

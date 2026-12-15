@@ -310,7 +310,7 @@
     <div class="kpi-grid">
       <div class="kpi">
         <div class="kpi-label">Total Logged</div>
-        <div class="kpi-value">66 <span class="kpi-sub">33 Changes · 33 Bugs</span></div>
+        <div class="kpi-value">67 <span class="kpi-sub">33 Changes · 34 Bugs</span></div>
       </div>
       <div class="kpi">
         <div class="kpi-label" style="color:var(--ui)">UI Designer · Spec v2</div>
@@ -322,7 +322,7 @@
       </div>
       <div class="kpi">
         <div class="kpi-label" style="color:var(--user)">From User Testing</div>
-        <div class="kpi-value">8 <span class="kpi-sub">Bugs · +17 Design/UX</span></div>
+        <div class="kpi-value">9 <span class="kpi-sub">Bugs · +17 Design/UX</span></div>
       </div>
       <div class="kpi">
         <div class="kpi-label" style="color:var(--dev)">Caught in Dev / Build</div>
@@ -335,7 +335,7 @@
       <div class="filter-row">
         <span class="filter-label">Type:</span>
         <button class="fbtn active" data-group="kind" data-val="all" onclick="setFilter('kind','all',this)">All</button>
-        <button class="fbtn" data-group="kind" data-val="bug" onclick="setFilter('kind','bug',this)">Bug Fixes (33)</button>
+        <button class="fbtn" data-group="kind" data-val="bug" onclick="setFilter('kind','bug',this)">Bug Fixes (34)</button>
         <button class="fbtn" data-group="kind" data-val="change" onclick="setFilter('kind','change',this)">Changes &amp; Features (33)</button>
       </div>
       <div class="filter-row">
@@ -356,7 +356,7 @@
       </div>
       <div class="search-row">
         <input id="search-box" class="search-input" type="text" placeholder="Search by ID (e.g. QA #1, C26, B25), keyword, or file..." oninput="applyFilters()" />
-        <span id="visible-count" class="count-badge">Showing 66 of 66 entries</span>
+        <span id="visible-count" class="count-badge">Showing 67 of 67 entries</span>
       </div>
     </div>
 
@@ -370,6 +370,25 @@
         <h2 class="milestone-title">v2.3 — Side-by-Side System Card, Icon-Labeled Focus Rows &amp; Monitor Default</h2>
         <span class="milestone-date">2026-12-15 · Spec v2.3 side-by-side Out | In split &amp; icon-first Focus cards</span>
       </div>
+
+      <article class="entry" data-kind="bug" data-source="user" data-sev="low">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">B34</span>
+            <h3 class="entry-title">Volume Slider Thumb Stopped 6 px Short of 0% / 100% Ends &amp; Left Fill Gap</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-user">User Feedback</span>
+            <span class="pill kind-bug">Bug Fix</span>
+            <span class="pill sev-low">Low</span>
+            <span class="pill status-fixed">Fixed</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Symptom:</span> At <code>100%</code> volume, the circular slider thumb stopped short of the right end of the bar with a gray track tail visible past it, and a small gap appeared between the colored active fill and the left side of the thumb.</div>
+        <div class="row"><span class="label">Root Cause:</span> <code>CreateSlimSlider</code> wrapped the <code>16 px</code> visual thumb inside a <code>28 px</code>-wide <code>Grid</code> inside <code>Track.Thumb</code>, forcing WPF <code>Track</code> to inset thumb travel by <code>6 px</code> on each end even though full-track touch/mouse scrubbing is handled directly on the <code>28 px</code>-tall <code>Slider</code>.</div>
+        <div class="row"><span class="label">Fix:</span> Matched the <code>Thumb</code> template width to <code>thumbVisualSize</code> (<code>16 px</code>) while keeping full <code>28 px</code> height, inset the track bar by <code>1 px</code>, and aligned the active fill directly against the thumb so <code>0%</code> and <code>100%</code> reach flush to the ends and match pointer drag coordinates 1:1.</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code></div>
+      </article>
 
       <article class="entry" data-kind="change" data-source="ui" data-sev="none">
         <div class="entry-head">
