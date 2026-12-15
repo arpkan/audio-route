@@ -71,6 +71,8 @@ namespace AudioRoute
         public int TopPx { get; set; }
         public bool HasPixelPosition { get; set; }
         public bool HasPosition { get; set; }
+        public double WidthDip { get; set; } = 380.0;
+        public double? CustomHeightDip { get; set; }
         public bool AlwaysOnTop { get; set; } = true;
         public bool CompactMode { get; set; } = false;
         public bool HotkeysEnabled { get; set; } = true;

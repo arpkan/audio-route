@@ -87,6 +87,16 @@ namespace AudioRoute
                 var settings = JsonSerializer.Deserialize<WidgetSettings>(json, JsonOptions);
                 if (settings == null) return new WidgetSettings();
                 settings.ThemePreference = NormalizeThemePreference(settings.ThemePreference);
+                settings.WidthDip = (double.IsNaN(settings.WidthDip) || double.IsInfinity(settings.WidthDip) || settings.WidthDip <= 0)
+                    ? 380.0
+                    : Math.Clamp(settings.WidthDip, 340.0, 760.0);
+                if (settings.CustomHeightDip.HasValue)
+                {
+                    double ch = settings.CustomHeightDip.Value;
+                    settings.CustomHeightDip = (double.IsNaN(ch) || double.IsInfinity(ch) || ch <= 0)
+                        ? null
+                        : Math.Max(220.0, ch);
+                }
                 settings.HiddenOutputIds ??= new System.Collections.Generic.List<string>();
                 settings.HiddenInputIds ??= new System.Collections.Generic.List<string>();
                 settings.OutputOrder ??= new System.Collections.Generic.List<string>();

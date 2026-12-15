@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AudioRoute — UI Design v2.3</title>
+  <title>AudioRoute — UI Design v2.4</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     :root {
@@ -196,23 +196,57 @@
     .toast-anim {
       animation: toastIn 0.16s ease-out;
     }
+
+    /* Responsive System Default chip grid: 2-up at 380px, 3-4+ single-row when widened */
+    .sys-chip-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(58px, 1fr));
+      gap: 4px;
+    }
+
+    /* Borderless Card Interactive Edge & Corner Resize Handles */
+    .resize-handle {
+      position: absolute;
+      z-index: 25;
+      touch-action: none;
+    }
+    .resize-handle-e { top: 12px; bottom: 14px; right: -4px; width: 9px; cursor: ew-resize; }
+    .resize-handle-w { top: 12px; bottom: 14px; left: -4px; width: 9px; cursor: ew-resize; }
+    .resize-handle-s { left: 14px; right: 14px; bottom: -4px; height: 9px; cursor: ns-resize; }
+    .resize-handle-se {
+      right: 0; bottom: 0; width: 16px; height: 16px;
+      cursor: nwse-resize;
+      display: flex; align-items: flex-end; justify-content: flex-end;
+      padding: 3px;
+      color: var(--w-muted);
+      opacity: 0.5;
+      transition: opacity 0.14s ease, color 0.14s ease;
+    }
+    .resize-handle-se:hover,
+    .win-widget.is-resizing .resize-handle-se {
+      opacity: 1;
+      color: var(--w-accent);
+    }
+    .win-widget.is-resizing {
+      border-color: var(--w-accent);
+    }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-4 sm:p-6">
-  <div class="max-w-6xl mx-auto space-y-5">
+  <div class="max-w-7xl mx-auto space-y-5">
 
     <!-- Header & Theme Switch -->
     <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[var(--border)]">
       <div class="space-y-1.5">
         <div class="flex flex-wrap items-center gap-2">
-          <h1 class="text-lg font-semibold text-[var(--foreground)]">AudioRoute — Interactive UI Design (v2.3)</h1>
-          <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--primary)]">Side-by-Side · 1-Tap Icons</span>
+          <h1 class="text-lg font-semibold text-[var(--foreground)]">AudioRoute — Interactive UI Design (v2.4)</h1>
+          <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--primary)]">Resizable · Side-by-Side · 1-Tap Icons</span>
         </div>
         <p class="text-xs text-[var(--muted-foreground)]">
-          Ultra-compact floating audio widget with a <strong class="text-[var(--foreground)]">side-by-side Out | In System Default card</strong>, <strong class="text-[var(--foreground)]">1-tap short alias buttons</strong>, <strong class="text-[var(--foreground)]">Speaker/Mic &amp; Monitor icons</strong>, inline Focus App volume, and 3-action header.
+          Ultra-compact, <strong class="text-[var(--foreground)]">freely resizable</strong> floating audio widget with a <strong class="text-[var(--foreground)]">side-by-side Out | In System Default card</strong>, <strong class="text-[var(--foreground)]">1-tap short alias buttons</strong>, <strong class="text-[var(--foreground)]">Speaker/Mic &amp; Monitor icons</strong>, inline Focus App volume, and 3-action header.
         </p>
         <div class="flex flex-wrap items-center gap-2 pt-0.5">
-          <a href="./audio-route-spec-v2.html" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">Specification v2.3 →</a>
+          <a href="./audio-route-spec-v2.html" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">Specification v2.4 →</a>
           <a href="./bug-fix-log.html" class="text-xs text-[var(--primary)] hover:underline">Changes &amp; Fixes Log</a>
           <span class="text-xs text-[var(--muted-foreground)]">·</span>
           <a href="./qa-test-report-v2.2.html" class="text-xs text-[var(--primary)] hover:underline">QA Report v2.2</a>
@@ -248,20 +282,35 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
       <!-- Left: Simulated Windows 11 Desktop Stage + Floating Widget + Tray Preview -->
-      <div class="lg:col-span-7 space-y-4">
-        <div class="desktop-stage rounded-2xl border border-[var(--border)] bg-[var(--content)] p-4 sm:p-7 flex flex-col items-center gap-4">
+      <div class="lg:col-span-8 space-y-4">
+        <div id="desktop-stage" class="desktop-stage rounded-2xl border border-[var(--border)] bg-[var(--content)] p-4 sm:p-6 flex flex-col items-center gap-4">
           <div class="w-full flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
             <div class="flex items-center gap-2">
               <span class="inline-block w-2 h-2 rounded-full bg-[var(--primary)]"></span>
-              <span>Floating Desktop Card (380 px wide · 1-tap alias buttons · hover any button for full Windows name)</span>
+              <span>Drag card edges or bottom-right corner grip to resize (double-click corner for Auto-fit height)</span>
             </div>
-            <span id="height-readout" class="font-mono text-xs px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]"></span>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button onclick="setCardPreset(380, null)" class="size-preset-btn px-2 py-0.5 rounded text-xs border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] transition cursor-pointer" data-preset="default">380 × Auto</button>
+              <button onclick="setCardPreset(560, null)" class="size-preset-btn px-2 py-0.5 rounded text-xs border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] transition cursor-pointer" data-preset="wide">560 Wide (1-Row)</button>
+              <button onclick="setCardPreset(380, 290)" class="size-preset-btn px-2 py-0.5 rounded text-xs border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] transition cursor-pointer" data-preset="short">Short Scroll</button>
+              <span id="height-readout" class="font-mono text-xs px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]"></span>
+            </div>
           </div>
 
-          <!-- THE FLOATING WIDGET CARD (380px) -->
-          <div id="win-widget" class="win-widget w-full max-w-[380px] rounded-[14px] p-3 relative select-none" data-widget-theme="dark">
+          <!-- THE FLOATING WIDGET CARD (Freely Resizable 340–680 px wide × Auto or 220+ px tall) -->
+          <div id="win-widget" class="win-widget flex flex-col max-w-full rounded-[14px] p-3 relative select-none" style="width:380px;" data-widget-theme="dark">
+            <!-- Interactive Edge & Corner Resize Handles -->
+            <div class="resize-handle resize-handle-w" onpointerdown="startResize(event, 'w')" title="Drag left edge to resize width"></div>
+            <div class="resize-handle resize-handle-e" onpointerdown="startResize(event, 'e')" title="Drag right edge to resize width"></div>
+            <div class="resize-handle resize-handle-s" onpointerdown="startResize(event, 's')" ondblclick="resetCardHeight()" title="Drag bottom edge to constrain height · Double-click for Auto-fit"></div>
+            <div class="resize-handle resize-handle-se" onpointerdown="startResize(event, 'se')" ondblclick="resetCardHeight()" title="Drag corner to resize width &amp; height · Double-click for Auto-fit height">
+              <svg class="w-2.5 h-2.5" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+                <path d="M9 4.5 L4.5 9 M9 7.8 L7.8 9" />
+              </svg>
+            </div>
+
             <!-- Header (3 crisp actions: Pin, Settings, Hide) -->
-            <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="flex items-center justify-between gap-2 mb-2 shrink-0">
               <div class="flex items-center gap-2 min-w-0 cursor-move" title="Drag here to move widget">
                 <span id="hdr-dot" class="w-2.5 h-2.5 rounded-full shrink-0 transition-colors"></span>
                 <span class="text-xs font-semibold truncate" style="color:var(--w-text);">AudioRoute</span>
@@ -275,7 +324,7 @@
             </div>
 
             <!-- Scrollable Card Body -->
-            <div id="widget-body" class="widget-scroll max-h-[540px] overflow-y-auto space-y-2 pr-0.5"></div>
+            <div id="widget-body" class="widget-scroll flex-1 min-h-0 max-h-[540px] overflow-y-auto space-y-2 pr-0.5"></div>
 
             <!-- Floating Toast Overlay (with Undo on Focus App removal) -->
             <div id="toast-overlay" class="hidden absolute left-2.5 right-2.5 bottom-2.5 z-30 toast-anim">
@@ -319,7 +368,7 @@
       </div>
 
       <!-- Right: UI Interaction Guide + External State Simulator -->
-      <div class="lg:col-span-5 space-y-4">
+      <div class="lg:col-span-4 space-y-4">
         <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <h2 class="text-sm font-semibold text-[var(--foreground)]">Interactive Walkthrough</h2>
@@ -353,11 +402,15 @@
     <footer class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-2.5">
       <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
         <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Document Change Log</h2>
-        <span class="text-xs text-[var(--muted-foreground)]">Current: v2.3</span>
+        <span class="text-xs text-[var(--muted-foreground)]">Current: v2.4</span>
       </div>
       <div class="space-y-2 text-xs">
         <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
-          <span class="font-mono font-semibold text-[var(--primary)] shrink-0">v2.3 · 2026-12-15</span>
+          <span class="font-mono font-semibold text-[var(--primary)] shrink-0">v2.4 · 2026-12-15</span>
+          <span class="text-[var(--muted-foreground)]">Made the floating widget <strong class="text-[var(--foreground)]">freely resizable horizontally &amp; vertically</strong> via interactive edge/corner resize handles and a subtle bottom-right grip cue: widening flows System Default &amp; Focus App device alias chips onto a <strong class="text-[var(--foreground)]">single row</strong> without wrapping, shortening switches smoothly to a scrollable fixed height, double-clicking the bottom/corner restores <strong class="text-[var(--foreground)]">Auto-fit</strong> height, and Settings/Tray now offer <strong class="text-[var(--foreground)]">Reset Position &amp; Size</strong>.</span>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
+          <span class="font-mono font-semibold text-[var(--muted-foreground)] shrink-0">v2.3 · 2026-12-15</span>
           <span class="text-[var(--muted-foreground)]">Compacted the <strong class="text-[var(--foreground)]">System Default</strong> card into a <strong class="text-[var(--foreground)]">side-by-side 2-column Out | In split</strong> (~86 px tall with both sliders always visible), replaced <code>Out</code>/<code>In</code> text labels on Focus App cards with cyan <strong class="text-[var(--foreground)]">Speaker</strong> &amp; green <strong class="text-[var(--foreground)]">Mic</strong> icons (including collapsed route badges), and replaced the <code>Sys</code> button with a compact <strong class="text-[var(--foreground)]">Monitor icon</strong> paired with a live dashed outline on the active System Default device.</span>
         </div>
         <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
@@ -406,10 +459,21 @@
 
     const CALLOUTS = [
       {
+        id: 'free-resize',
+        tag: 'Spec §2.1',
+        title: 'Free Horizontal & Vertical Resizing',
+        desc: 'Drag any edge or bottom-right corner grip to widen for single-row device chips (up to 760 px) or shorten to scroll comfortably. Double-click bottom/corner to restore Auto-fit height.',
+        action: () => {
+          state.view = 'main'; state.compact = false;
+          setCardPreset(560, 290);
+          showToast('Resized to 560 × 290 px — 1-row chips + scroll');
+        }
+      },
+      {
         id: 'quick-buttons',
         tag: 'Spec §3.1',
         title: 'Side-by-Side System Default Card (~86 px)',
-        desc: '2-column Out | In split keeps both Speaker & Mic sliders always visible above compact 2-up 1-tap alias grids.',
+        desc: '2-column Out | In split keeps both Speaker & Mic sliders always visible above responsive 1-tap alias grids that expand to 3–4+ chips per row when widened.',
         action: () => { applyScenario('standard'); }
       },
       {
@@ -494,6 +558,8 @@
         lastRemoved: null,
         showRoutingTip: false,
         dragIndex: null,
+        cardWidth: 380,
+        cardHeight: null,
         outputs: [
           { id: 'mm1', alias: 'MM-1', full: 'Speakers (Bowers & Wilkins MM-1 USB Audio)', hidden: false },
           { id: 'bt700', alias: 'BT700', full: 'Headset Earphone (Poly BT700 Hands-Free AG Audio)', hidden: false },
@@ -555,6 +621,125 @@
       initState();
       hideToast();
       render();
+    }
+
+    function setCardPreset(w, h) {
+      const stage = document.getElementById('desktop-stage');
+      const maxW = stage ? Math.max(380, Math.min(680, stage.clientWidth - 48)) : 680;
+      state.cardWidth = Math.max(340, Math.min(maxW, w));
+      state.cardHeight = h === null ? null : Math.max(220, Math.min(580, h));
+      render();
+    }
+
+    function resetCardHeight() {
+      if (state.cardHeight === null) return;
+      state.cardHeight = null;
+      render();
+      showToast('Height reset to Auto-fit');
+    }
+
+    function resetPositionAndSize() {
+      state.cardWidth = 380;
+      state.cardHeight = null;
+      state.trayMenuOpen = false;
+      render();
+      showToast('Position & Size reset (380 px × Auto)');
+    }
+
+    let resizeSession = null;
+
+    function startResize(e, mode) {
+      e.preventDefault();
+      e.stopPropagation();
+      const widget = document.getElementById('win-widget');
+      const stage = document.getElementById('desktop-stage');
+      if (!widget) return;
+      const rect = widget.getBoundingClientRect();
+      const maxW = stage ? Math.max(380, Math.min(680, stage.clientWidth - 48)) : 680;
+      resizeSession = {
+        mode,
+        startX: e.clientX,
+        startY: e.clientY,
+        startW: Math.round(rect.width),
+        startH: Math.round(rect.height),
+        maxW,
+        pointerId: e.pointerId,
+        target: e.currentTarget
+      };
+      widget.classList.add('is-resizing');
+      try { e.currentTarget.setPointerCapture(e.pointerId); } catch (_) {}
+      window.addEventListener('pointermove', onResizeMove);
+      window.addEventListener('pointerup', onResizeEnd);
+      window.addEventListener('pointercancel', onResizeEnd);
+    }
+
+    function onResizeMove(e) {
+      if (!resizeSession) return;
+      const { mode, startX, startY, startW, startH, maxW } = resizeSession;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+
+      if (mode === 'e' || mode === 'se') {
+        // Card is horizontally centered in stage, so doubling dx keeps the dragged edge under the cursor 1:1
+        state.cardWidth = Math.round(Math.max(340, Math.min(maxW, startW + dx * 2)));
+      } else if (mode === 'w') {
+        state.cardWidth = Math.round(Math.max(340, Math.min(maxW, startW - dx * 2)));
+      }
+
+      if (mode === 's' || mode === 'se') {
+        state.cardHeight = Math.round(Math.max(220, Math.min(580, startH + dy)));
+      }
+      applyCardDimensions();
+    }
+
+    function onResizeEnd() {
+      if (!resizeSession) return;
+      const widget = document.getElementById('win-widget');
+      if (widget) widget.classList.remove('is-resizing');
+      try { resizeSession.target.releasePointerCapture(resizeSession.pointerId); } catch (_) {}
+      resizeSession = null;
+      window.removeEventListener('pointermove', onResizeMove);
+      window.removeEventListener('pointerup', onResizeEnd);
+      window.removeEventListener('pointercancel', onResizeEnd);
+      renderSizePresetHighlights();
+    }
+
+    function applyCardDimensions() {
+      const widget = document.getElementById('win-widget');
+      const body = document.getElementById('widget-body');
+      if (!widget || !body) return;
+      widget.style.width = `${state.cardWidth}px`;
+      if (state.cardHeight !== null) {
+        widget.style.height = `${state.cardHeight}px`;
+        body.style.maxHeight = 'none';
+      } else {
+        widget.style.height = '';
+        body.style.maxHeight = '540px';
+      }
+      updateSizeReadout();
+    }
+
+    function updateSizeReadout() {
+      const widget = document.getElementById('win-widget');
+      const hEl = document.getElementById('height-readout');
+      if (!hEl || !widget) return;
+      const rect = widget.getBoundingClientRect();
+      const w = Math.round(rect.width);
+      const h = Math.round(rect.height);
+      hEl.textContent = state.cardHeight === null
+        ? `${w} × Auto (${h} px)`
+        : `${w} × ${h} px`;
+    }
+
+    function renderSizePresetHighlights() {
+      document.querySelectorAll('.size-preset-btn').forEach(btn => {
+        const p = btn.dataset.preset;
+        const active = (p === 'default' && state.cardWidth === 380 && state.cardHeight === null)
+          || (p === 'wide' && state.cardWidth >= 520 && state.cardHeight === null)
+          || (p === 'short' && state.cardHeight !== null && state.cardHeight <= 310);
+        btn.style.borderColor = active ? 'var(--primary)' : '';
+        btn.style.color = active ? 'var(--primary)' : '';
+      });
     }
 
     function cycleAppState(id) {
@@ -879,7 +1064,7 @@
       return `
         <div class="space-y-1.5 ${isOut ? 'pr-1.5' : ''}" ${isOut ? 'style="border-right:1px solid var(--w-section-border);"' : ''}>
           ${topBar}
-          <div class="grid grid-cols-2 gap-1">${gridChips}</div>
+          <div class="sys-chip-grid">${gridChips}</div>
         </div>
       `;
     }
@@ -1250,9 +1435,9 @@
           </div>
 
           <div class="grid grid-cols-2 gap-2 pt-0.5">
-            <button onclick="showToast('Position reset')"
+            <button onclick="resetPositionAndSize()"
               class="btn-semantic py-1.5 rounded-[7px] text-xs cursor-pointer"
-              style="background:var(--w-control);border:1px solid var(--w-section-border);color:var(--w-text);">Reset Position</button>
+              style="background:var(--w-control);border:1px solid var(--w-section-border);color:var(--w-text);">Reset Position &amp; Size</button>
             <button onclick="showToast('Quit App triggered')"
               class="btn-semantic py-1.5 rounded-[7px] text-xs font-medium cursor-pointer"
               style="background:var(--w-control);border:1px solid var(--w-section-border);color:var(--w-error);">Quit App</button>
@@ -1290,6 +1475,9 @@
         <button onclick="state.compact=!state.compact;state.trayMenuOpen=false;render();" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-[var(--content)] flex items-center justify-between cursor-pointer">
           <span>Compact Mode</span>
           <span>${state.compact ? '✓' : ''}</span>
+        </button>
+        <button onclick="resetPositionAndSize()" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-[var(--content)] cursor-pointer">
+          Reset Position &amp; Size
         </button>
       `;
     }
@@ -1354,10 +1542,11 @@
 
       renderTray();
       renderCallouts();
+      applyCardDimensions();
+      renderSizePresetHighlights();
 
       requestAnimationFrame(() => {
-        const hEl = document.getElementById('height-readout');
-        if (hEl && widget) hEl.textContent = `Height: ${Math.round(widget.getBoundingClientRect().height)} px`;
+        updateSizeReadout();
       });
     }
 

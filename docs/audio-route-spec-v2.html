@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AudioRoute — Specification v2.3</title>
+  <title>AudioRoute — Specification v2.4</title>
   <style>
     :root {
       color-scheme: dark light;
@@ -220,13 +220,13 @@
 <body>
   <div class="container">
     <header>
-      <h1>AudioRoute — Specification v2.3</h1>
+      <h1>AudioRoute — Specification v2.4</h1>
       <div class="badges">
-        <span class="badge success"><strong>Status:</strong> Complete Standalone Specification (v2.3)</span>
+        <span class="badge success"><strong>Status:</strong> Complete Standalone Specification (v2.4)</span>
         <span class="badge accent"><strong>Target:</strong> Windows 11 Native ARM64 &amp; x64</span>
         <span class="badge"><strong>Stack:</strong> C# + WPF (.NET 8)</span>
         <span class="badge"><strong>Updated:</strong> 2026-12-15</span>
-        <a class="nav-link primary" href="./audio-route-ui-v2.html">Interactive UI Design v2.3 →</a>
+        <a class="nav-link primary" href="./audio-route-ui-v2.html">Interactive UI Design v2.4 →</a>
         <a class="nav-link" href="./bug-fix-log.html">Changes &amp; Fixes Log</a>
         <a class="nav-link" href="./qa-test-report-v2.2.html">QA Report v2.2 (PASS)</a>
         <a class="nav-link" href="./qa-test-report-v2.html">QA Report v2.0</a>
@@ -293,20 +293,38 @@
     <section id="sec-2">
       <h2>2. Floating Window, Multi-Monitor &amp; Touch Ergonomics</h2>
 
-      <h3>§2.1 Floating Card Geometry &amp; Window Behavior</h3>
+      <h3>§2.1 Floating Card Geometry, Free 2-Axis Resizing &amp; Window Behavior</h3>
       <ul>
-        <li><strong>Borderless Translucent Card:</strong> <code>WindowStyle.None</code>, <code>AllowsTransparency = true</code>, <code>ResizeMode.NoResize</code>, <code>ShowInTaskbar = false</code>, <code>SizeToContent = WidthAndHeight</code>, logical card width <code>380 px</code> (<code>CornerRadius = 14</code>, outer drop-shadow margin <code>10 px</code>), tuned so 4–5 short alias quick buttons fit on a single row while cutting overall widget height by ~40%.</li>
-        <li><strong>Title-Bar-Only Dragging:</strong> Both <code>DragMove()</code> and <code>WM_NCHITTEST</code> → <code>HTCAPTION</code> are scoped <strong>strictly</strong> to <code>_titleDragArea</code> (the top-left title bar). Finger swipes, dropdown taps, and sliders inside the card body are never hijacked as window drags.</li>
-        <li><strong>Touch Panning &amp; Hit Targets:</strong> All scrollable views share a single outer <code>ScrollViewer</code> with <code>PanningMode.VerticalOnly</code> and slim overlay-style scrollbars (temporarily switching to <code>PanningMode.None</code> during vertical <code>⋮⋮</code> drag reordering). Header and primary actions maintain <code>30–32 DIP</code> touch targets, while v2.2's ultra-compact body controls use touch-friendly hit zones (<code>26 px</code> alias pills, <code>28 px</code> full-band scrubbable sliders, <code>28×30 DIP</code> drag handles, and <code>24×24</code> inline Focus App mute buttons — scaling proportionally to ~33–38 px at 125%–145% Touch scale).</li>
+        <li><strong>Borderless Translucent Card:</strong> <code>WindowStyle.None</code>, <code>AllowsTransparency = true</code>, <code>ResizeMode.NoResize</code> (avoiding DWM chrome border artifacts on transparent windows in favor of custom WPF edge/corner grips below), <code>ShowInTaskbar = false</code>, <code>SizeToContent = WidthAndHeight</code> on the outer <code>Window</code> while explicit logical dimensions are applied to the root <code>_cardBorder</code> (<code>CornerRadius = 14</code>, outer drop-shadow margin <code>10 px</code>) so WPF vector <code>LayoutTransform</code> scales both content and resized bounds uniformly.</li>
+        <li><strong>Free Horizontal &amp; Vertical Resizing:</strong> Users can resize the floating card along both axes via mouse or touch:
+          <ul>
+            <li><strong>Default &amp; Clamped Logical Bounds (before per-monitor <code>LayoutTransform</code>):</strong>
+              <ul>
+                <li><strong>Width (<code>WidthDip</code>):</strong> Default <code>380 px</code>; resizable between <code>MinWidth = 340 px</code> and <code>MaxWidth = Math.Min(760, (workWidthDips - 24) / scaleFactor)</code>. Widening lets more 1-tap device alias buttons sit on a single horizontal row without wrapping to a second row.</li>
+                <li><strong>Height (<code>CustomHeightDip</code>):</strong> Default <strong>Auto-Fit</strong> (<code>null</code> / <code>_cardBorder.Height = double.NaN</code>, growing to fit content up to dynamic <code>MaxHeight</code>). Dragging the top or bottom edge switches to a <strong>User-Constrained Fixed Height</strong> clamped between <code>MinHeight = 220 px</code> and <code>MaxHeight = (workHeightDips - 24) / scaleFactor</code>, keeping the card short while letting the user scroll cleanly inside <code>_mainScroll</code>.</li>
+              </ul>
+            </li>
+            <li><strong>Edge &amp; Corner WPF <code>Thumb</code> Resize Grips:</strong> Layer invisible, touch-friendly WPF <code>Thumb</code> controls around the perimeter of <code>_cardBorder</code> (never overlapping header action buttons or <code>⋮⋮</code> drag handles):
+              <ul>
+                <li><strong>4 Edges:</strong> Left/Right (<code>7 DIP</code> wide, <code>SizeWE</code>) and Top/Bottom (<code>7 DIP</code> tall, <code>SizeNS</code>), inset <code>12 DIP</code> from corners. Dragging Left or Top adjusts window <code>Left</code>/<code>Top</code> by the scaled delta so the opposite edge stays anchored.</li>
+                <li><strong>4 Corners:</strong> <code>12×12 DIP</code> corner <code>Thumb</code>s (<code>SizeNWSE</code> / <code>SizeNESW</code>) for simultaneous width + height resizing.</li>
+                <li><strong>Subtle Visual Affordance:</strong> Render a subtle <code>10×10 px</code> two-stroke diagonal grip mark in the bottom-right corner of <code>_cardBorder</code> (low-opacity <code>BrushTextSecondary</code>, tinting to <code>BrushAccent</code> on hover/drag).</li>
+              </ul>
+            </li>
+            <li><strong>Instant Size Reset:</strong> Double-clicking the bottom edge or bottom-right corner grip resets height back to <strong>Auto-Fit</strong> (<code>CustomHeightDip = null</code>, toast <em>"Height reset to Auto-fit"</em>). Clicking <em>Reset Position &amp; Size</em> in Settings (§4.2) or the System Tray menu (§5.1) resets dock position, width to <code>380 px</code>, and height to <strong>Auto-Fit</strong>.</li>
+          </ul>
+        </li>
+        <li><strong>Title-Bar-Only Dragging:</strong> Both <code>DragMove()</code> and <code>WM_NCHITTEST</code> → <code>HTCAPTION</code> are scoped <strong>strictly</strong> to <code>_titleDragArea</code> (the top-left title bar). Finger swipes, alias taps, resize drags, and sliders inside the card body are never hijacked as window drags.</li>
+        <li><strong>Touch Panning &amp; Hit Targets:</strong> All scrollable views share a single outer <code>ScrollViewer</code> filling the card's remaining height (<code>RowDefinition Height="*"</code>) with <code>VerticalScrollBarVisibility = Auto</code>, <code>PanningMode.VerticalOnly</code>, and slim overlay-style scrollbars (temporarily switching to <code>PanningMode.None</code> during vertical <code>⋮⋮</code> drag reordering). Header and primary actions maintain <code>30–32 DIP</code> touch targets, while compact body controls use touch-friendly hit zones (<code>24–26 px</code> alias pills, <code>28 px</code> full-band scrubbable sliders, <code>28×30 DIP</code> drag handles, and <code>24×24</code> inline Focus App mute buttons — scaling proportionally to ~33–38 px at 125%–145% Touch scale).</li>
         <li><strong>Keyboard Accessibility:</strong> Subtle keyboard-only focus rings (<code>FocusVisualStyle</code>) appear during keyboard navigation; <code>Esc</code> closes <code>+ Add App</code> or <code>Settings</code>; window <code>Closing</code> hides to tray unless explicitly quitting.</li>
       </ul>
 
-      <h3>§2.2 Multi-Monitor Positioning &amp; Per-Monitor Scaling</h3>
+      <h3>§2.2 Multi-Monitor Positioning, Size Persistence &amp; Per-Monitor Scaling</h3>
       <ul>
-        <li><strong>Physical Pixel Persistence:</strong> Window coordinates are stored in physical screen pixels (<code>LeftPx</code>, <code>TopPx</code> via Win32 <code>GetWindowRect</code> / <code>SetWindowPos</code>) rather than primary-display-only DIPs, supporting negative and secondary-monitor coordinates.</li>
-        <li><strong>Active-Monitor Work-Area Clamping:</strong> On move completion (<code>WM_EXITSIZEMOVE</code>), size change, restore, or <code>SystemEvents.DisplaySettingsChanged</code>, clamp strictly against the active display's <code>MONITORINFOEX.rcWork</code> obtained via <code>MonitorFromWindow(..., MONITOR_DEFAULTTONEAREST)</code>.</li>
+        <li><strong>Physical Pixel Position &amp; Logical Size Persistence:</strong> Window coordinates are stored in physical screen pixels (<code>LeftPx</code>, <code>TopPx</code> via Win32 <code>GetWindowRect</code> / <code>SetWindowPos</code>) to support negative and secondary-monitor coordinates. Resized dimensions are stored in logical DIPs (<code>WidthDip</code>, nullable <code>CustomHeightDip</code>) and committed to <code>settings.json</code> on <code>DragCompleted</code>.</li>
+        <li><strong>Active-Monitor Work-Area Clamping:</strong> On move/resize completion (<code>WM_EXITSIZEMOVE</code> or resize <code>Thumb.DragCompleted</code>), restore, scale change, or <code>SystemEvents.DisplaySettingsChanged</code>, clamp both window coordinates and effective logical dimensions strictly inside the active display's <code>MONITORINFOEX.rcWork</code> obtained via <code>MonitorFromWindow(..., MONITOR_DEFAULTTONEAREST)</code> so moving to a smaller display or raising UI scale never clips the card off-screen.</li>
         <li><strong>Per-Monitor Remembered UI Scale (<code>85%–160%</code>):</strong> Applied via WPF vector <code>LayoutTransform</code> (<code>ScaleTransform</code>) on the root card border. Saved per display key (<code>MONITORINFOEX.szDevice</code>, case-insensitive) in <code>settings.json</code> and switched automatically when dragged across monitors. Controlled via Settings stepper/presets (<code>100% Normal</code>, <code>125% Touch</code>, <code>145% Large</code>) or <code>Ctrl +</code> / <code>Ctrl -</code> / <code>Ctrl 0</code>.</li>
-        <li><strong>Dynamic Scroll Max-Height:</strong> Recompute <code>_mainScroll.MaxHeight = Clamp((workHeightDips - 115) / scaleFactor, 260, 680)</code> whenever monitor or scale changes.</li>
+        <li><strong>Dynamic Scroll Max-Height:</strong> In <strong>Auto-Fit Height</strong> mode (<code>CustomHeightDip == null</code>), recompute <code>_mainScroll.MaxHeight = Clamp((workHeightDips - 115) / scaleFactor, 220, 680)</code> whenever monitor or scale changes. In <strong>Custom Fixed Height</strong> mode, <code>_cardBorder.Height = Clamp(CustomHeightDip, 220, (workHeightDips - 24) / scaleFactor)</code> and <code>_mainScroll.MaxHeight = double.PositiveInfinity</code> so the scrollable body fills the exact user-chosen height.</li>
       </ul>
 
       <h3>§2.3 Header Bar &amp; Floating Toast Overlay</h3>
@@ -338,10 +356,10 @@
       <ul>
         <li><strong>2-Column Side-by-Side Out | In Layout (Zero Dropdowns):</strong>
           <ul>
-            <li><strong>Left Column — Output (Cyan Accent):</strong> Row 1 holds a <code>24×24</code> speaker mute button + full-width touch Fluent slider + tabular <code>%</code> readout (in Compact Mode: mute button + <code>Output</code> label). Directly below sits a 2-column grid of 1-tap short alias buttons (e.g., <code>MM-1</code>, <code>BT700</code>, <code>Sync</code>, <code>Laptop</code>). Clicking any button switches Windows default output across all roles (<code>Console</code>, <code>Multimedia</code>, <code>Communications</code>) in <strong>1 tap</strong>, filling solid <code>BrushAccent</code> with <code>BrushAccentFg</code> text.</li>
-            <li><strong>Right Column — Input / Mic (Green Accent):</strong> Row 1 holds a <code>24×24</code> mic mute button + full-width touch Fluent slider + tabular <code>%</code> readout (in Compact Mode: mute button + <code>Mic</code> label). Directly below sits a 2-column grid of 1-tap input alias buttons (e.g., <code>RØDE</code>, <code>BT700</code>, <code>Sync</code>), filling solid <code>BrushSuccess</code> with <code>BrushSuccessFg</code> text when active.</li>
+            <li><strong>Left Column — Output (Cyan Accent):</strong> Row 1 holds a <code>24×24</code> speaker mute button + full-width touch Fluent slider + tabular <code>%</code> readout (in Compact Mode: mute button + <code>Output</code> label). Directly below sits a responsive grid of 1-tap short alias buttons (e.g., <code>MM-1</code>, <code>BT700</code>, <code>Sync</code>, <code>Laptop</code>). Clicking any button switches Windows default output across all roles (<code>Console</code>, <code>Multimedia</code>, <code>Communications</code>) in <strong>1 tap</strong>, filling solid <code>BrushAccent</code> with <code>BrushAccentFg</code> text.</li>
+            <li><strong>Right Column — Input / Mic (Green Accent):</strong> Row 1 holds a <code>24×24</code> mic mute button + full-width touch Fluent slider + tabular <code>%</code> readout (in Compact Mode: mute button + <code>Mic</code> label). Directly below sits a responsive grid of 1-tap input alias buttons (e.g., <code>RØDE</code>, <code>BT700</code>, <code>Sync</code>), filling solid <code>BrushSuccess</code> with <code>BrushSuccessFg</code> text when active.</li>
             <li><strong>Full-Name Tooltips &amp; Hidden Preservation:</strong> Hovering any alias button displays the full Windows <code>FriendlyName</code> in its <code>ToolTip</code>. If the currently active Windows default (or a Focus App's routed device) is hidden in Settings, it remains appended as a dashed chip (<code>Alias*</code>, tooltip noting <em>"(hidden in Settings)"</em>) so UI and OS state never diverge.</li>
-            <li><strong>Graceful Grid Overflow:</strong> Each half-column displays 2 alias chips per row (<code>UniformGrid</code> / 2-column <code>Grid</code>); additional visible devices flow cleanly onto subsequent rows without clipping.</li>
+            <li><strong>Responsive Single-Row Reflow on Resize:</strong> Both half-columns stretch proportionally (<code>*</code> | <code>*</code>). Each half-column computes its chip column count dynamically from available column width (e.g., <code>Columns = Math.Max(2, (int)(colWidth / 62))</code> on a <code>UniformGrid</code>, or a wrapping chip layout with equal flex widths): at default <code>380 px</code> width, chips arrange cleanly 2-up; widening the window to <code>460–600+ px</code> expands the sliders and flows 3, 4, or more devices onto a <strong>single row</strong> without wrapping.</li>
           </ul>
         </li>
         <li><strong>Auto-Generated Default Aliases &amp; User Overrides:</strong> Each device resolves its short button label from <code>WidgetSettings.DeviceAliases[deviceId]</code> (user-editable in Settings, max 12 chars), falling back to a deterministic auto-shortener:
@@ -408,7 +426,7 @@
         </li>
         <li><strong>Rows 2 &amp; 3 — Stacked Icon-Labeled Output &amp; Input Rows (24–26 px each):</strong>
           <ul>
-            <li>Focus App cards keep the clean <strong>stacked 2-row routing layout</strong> (full horizontal width for 4–5 devices without wrapping).</li>
+            <li>Focus App cards keep the clean <strong>stacked 2-row routing layout</strong> inside a responsive <code>WrapPanel</code>—at default <code>380 px</code> width, 4–5 devices fit comfortably, and widening the window expands the row horizontally so even 6–8+ visible devices stay on a <strong>single horizontal row</strong> without wrapping.</li>
             <li>Each row leads with a crisp <code>14×14</code> vector icon instead of text words: a cyan <strong>Speaker</strong> icon (<code>BrushAccent</code>, tooltip <em>"App Output device"</em>) on Row 2 and a green <strong>Microphone</strong> icon (<code>BrushSuccess</code>, tooltip <em>"App Input (Mic) device"</em>) on Row 3.</li>
             <li>The first button on each row is a compact <code>26×24</code> <strong>Monitor / PC icon</strong> (<code>M3,4 H21 V16 H3 Z M8,20 H16 M12,16 V20</code>, tooltip <em>"Follow System Default ({ActiveSystemAlias})"</em>) representing Follow System Default—followed by every visible device's short alias button.</li>
             <li>When the Monitor icon is active (following System Default), the Monitor button highlights with <code>BrushAccentBg</code>/<code>BrushAccent</code> (or <code>BrushSuccessBg</code>/<code>BrushSuccess</code> for Input) <strong>and</strong> the device button matching the current System Default renders a subtle dashed outline that automatically tracks System Default switches.</li>
@@ -464,9 +482,10 @@
       <h2>4. Dedicated Full-Card Subviews</h2>
       <p>
         Opening <code>+ Add App</code> or <code>Settings</code> hides the Main Audio View in place inside <code>_mainScroll</code>
-        and locks <code>_mainScroll.Height</code> to the main view's current height (clamped <code>[240, MaxHeight]</code>)
-        so the outer widget window never jumps taller when switching views. Returning via <code>← Back</code>, <code>Esc</code>,
-        or hiding to tray releases the height lock.
+        at the current widget width. When the widget is in <strong>Custom Fixed Height</strong> mode (<code>CustomHeightDip != null</code>),
+        subviews fill that exact height inside <code>_mainScroll</code> with zero window jump. When in <strong>Auto-Fit Height</strong>
+        mode, <code>_mainScroll.Height</code> locks to the main view's current height (clamped <code>[220, MaxHeight]</code>) and releases
+        the lock upon returning via <code>← Back</code>, <code>Esc</code>, or hiding to tray.
       </p>
 
       <h3 id="sec-4-1">§4.1 "+ Add App" Searchable Picker</h3>
@@ -496,7 +515,7 @@
         </li>
         <li><strong>UI Size (This Monitor):</strong> Displays active monitor label (e.g., <code>Display 2</code>), <code>[ − ]  125%  [ + ]</code> stepper (tap percentage to reset to 100%), and three quick presets (<code>100% Normal</code>, <code>125% Touch</code>, <code>145% Large</code>) with active pill highlighting.</li>
         <li><strong>Appearance (Theme Sync):</strong> 3-button segmented selector: <code>Auto</code> (follows Windows 11 Light/Dark app mode live), <code>Dark</code>, and <code>Light</code>.</li>
-        <li><strong>Utility Row:</strong> <em>Reset Position</em> (docks to bottom-right of current monitor work area) and <em>Quit App</em> (accented in <code>BrushError</code>).</li>
+        <li><strong>Utility Row:</strong> <em>Reset Position &amp; Size</em> (docks to bottom-right of current monitor work area, resets width to <code>380 px</code>, and resets height to <code>Auto-fit</code>) and <em>Quit App</em> (accented in <code>BrushError</code>).</li>
       </ul>
     </section>
 
@@ -516,7 +535,7 @@
             <li><em>Separator</em></li>
             <li><strong>System Output ▸</strong> &amp; <strong>System Input ▸</strong> (visible endpoints, checked for default, exception-guarded)</li>
             <li><em>Separator</em></li>
-            <li><strong>Always on Top</strong>, <strong>Compact Mode</strong>, <strong>Start with Windows</strong>, <strong>Reset Widget Position</strong></li>
+            <li><strong>Always on Top</strong>, <strong>Compact Mode</strong>, <strong>Start with Windows</strong>, <strong>Reset Position &amp; Size</strong></li>
             <li><em>Separator</em></li>
             <li><strong>Exit</strong></li>
           </ol>
@@ -673,9 +692,9 @@
       <h3>§6.2 WPF ControlTemplate Standards</h3>
       <ul>
         <li><strong>Semantic Button Hover Overlay:</strong> Every styled button (including 1-tap alias pills, mute buttons, header icons, and scale presets) layers a non-hit-testable <code>Border x:Name="HoverOverlay"</code> over its bound <code>Background</code> and sets <code>HoverOverlay.Background</code> to <code>BrushHoverOverlay</code> / <code>BrushPressOverlay</code> on hover/press.</li>
-        <li><strong>Quick-Switch Alias Chips &amp; Monitor Default Button:</strong> System Default uses a 2-column chip grid per side; Focus Apps use a <code>WrapPanel</code> of <code>24–26 px</code>-tall rounded (<code>CornerRadius = 6–7</code>) chips led by a <code>14×14</code> Speaker/Mic vector icon and a <code>26×24</code> Monitor icon button for Follow System Default. Dashed borders indicate either the device currently followed via System Default or a hidden active fallback device. Scales proportionally with per-monitor <code>LayoutTransform</code> (reaching ~31–38 px touch height at 125%–145%).</li>
+        <li><strong>Quick-Switch Alias Chips &amp; Monitor Default Button:</strong> System Default uses a responsive chip grid per side (2-up at default <code>380 px</code> width, expanding to 3–4+ single-row columns as the user widens the card); Focus Apps use a <code>WrapPanel</code> of <code>24–26 px</code>-tall rounded (<code>CornerRadius = 6–7</code>) chips led by a <code>14×14</code> Speaker/Mic vector icon and a <code>26×24</code> Monitor icon button for Follow System Default. Dashed borders indicate either the device currently followed via System Default or a hidden active fallback device. Scales proportionally with per-monitor <code>LayoutTransform</code> (reaching ~31–38 px touch height at 125%–145%).</li>
         <li><strong>ScrollBar:</strong> Window-wide <code>8 px</code> slim Fluent scrollbar with transparent track and rounded pill thumb (brightening to accent tint on hover/drag).</li>
-        <li><strong>Slim Slider:</strong> <code>3.5 px</code> rounded track, accent active fill, generous invisible touch hit-target wrapping a <code>13–16 px</code> circular thumb with hover scale feedback.</li>
+        <li><strong>Slim Slider:</strong> <code>5 px</code> rounded track, accent active fill, full <code>28 px</code> touch scrub band wrapping a <code>16 px</code> circular thumb aligned flush to <code>0%</code> and <code>100%</code> track ends.</li>
         <li><strong>ToggleSwitch vs CheckBox:</strong> Global Settings options use a <code>38×20</code> Fluent pill toggle switch template; Device Visibility lists use <code>18×18</code> rounded-5 accent checkboxes paired with compact rounded alias <code>TextBox</code> inputs.</li>
       </ul>
     </section>
@@ -743,7 +762,7 @@
           <tr><td><code>src/AppDiscoveryService.cs</code></td><td>Running audio/window process discovery, Start Menu + Registry installed-app scan (60 s TTL cache), and native <code>.exe</code> icon extraction cache.</td></tr>
           <tr><td><code>src/HotkeyManager.cs</code></td><td>Win32 <code>RegisterHotKey</code> lifecycle with conflict reporting for <code>Ctrl+Alt+S</code> and <code>Ctrl+Alt+M</code>.</td></tr>
           <tr><td><code>src/TrayIconManager.cs</code></td><td>Dual-icon cached <code>NotifyIcon</code> (normal + mic-muted badge) and dynamically rebuilt context menu with quick-mute &amp; device switchers.</td></tr>
-          <tr><td><code>src/MainWindow.cs</code></td><td>Floating WPF card UI, header/toast/subviews, multi-monitor Win32 clamping &amp; scaling, touch/mouse drag reorder, live polling, and Undo state machine.</td></tr>
+          <tr><td><code>src/MainWindow.cs</code></td><td>Floating WPF card UI, header/toast/subviews, 2-axis edge/corner <code>Thumb</code> resizing, multi-monitor Win32 clamping &amp; scaling, touch/mouse drag reorder, live polling, and Undo state machine.</td></tr>
         </tbody>
       </table>
 
@@ -755,6 +774,8 @@
   "TopPx": 720,
   "HasPixelPosition": true,
   "HasPosition": true,
+  "WidthDip": 380.0,
+  "CustomHeightDip": null,
   "AlwaysOnTop": true,
   "CompactMode": false,
   "HotkeysEnabled": true,
@@ -794,13 +815,14 @@
         <li><span class="qa-id">QA-03</span><strong>Multi-Monitor, Scaling &amp; Touch:</strong> Widget persists physical coordinates across secondary/negative displays, switches saved UI scale (<code>85%–160%</code>) per display, clamps inside <code>rcWork</code>, drags strictly from title bar, pans vertically via touch, and keeps touch targets ≥ 30×30 DIPs.</li>
         <li><span class="qa-id">QA-04</span><strong>3-State Indicators &amp; Drag Guard:</strong> Focus Apps accurately distinguish <code>Playing</code> (green dot + inline slider/mute), <code>Running</code> (<code>Idle</code> chip), and <code>Offline</code> (<code>Offline</code> chip); live 1.5 s polling updates state in-place without rebuilding cards or fighting an active slider drag.</li>
         <li><span class="qa-id">QA-05</span><strong>Offline Contrast, Custom-Route Cue &amp; 1-Line Collapsed Card:</strong> Offline cards retain 100% control opacity (dimming only icon) with no dead slider; custom-routed cards display the 3 px left accent stripe; collapsed cards shrink to a single 34 px row showing icon-labeled Output/Input chips (or dashed Monitor <code>Default</code> chip) + clickable 1-tap mute when <code>Playing</code>.</li>
-        <li><span class="qa-id">QA-06</span><strong>Side-by-Side System Card, Icon Labels &amp; Monitor Default Button:</strong> System Default renders as a 2-column Out | In split (~86 px) with working inline sliders and 2-up alias grids; Focus App rows lead with cyan Speaker &amp; green Mic icons + Monitor icon button (with live dashed outline following System Default); editing aliases or order in Settings updates all buttons immediately.</li>
+        <li><span class="qa-id">QA-06</span><strong>Side-by-Side System Card, Icon Labels &amp; Monitor Default Button:</strong> System Default renders as a 2-column Out | In split (~86 px) with working inline sliders and responsive alias grids; Focus App rows lead with cyan Speaker &amp; green Mic icons + Monitor icon button (with live dashed outline following System Default); editing aliases or order in Settings updates all buttons immediately.</li>
         <li><span class="qa-id">QA-07</span><strong>Semantic Hover &amp; Rounded SearchBox:</strong> Hovering alias chips, muted red buttons, active cyan header buttons, active scale presets, and <code>+ Add App</code> preserves semantic hues via <code>HoverOverlay</code>; <code>+ Add App</code> SearchBox has 8 px rounded corners, search icon, placeholder, and working <code>✕</code> clear button.</li>
         <li><span class="qa-id">QA-08</span><strong>3-Button Header &amp; Ultra-Compact Density:</strong> Top header shows only Pin, Settings, and Hide (no conflicting collapse/compact toggle); enabling Compact Mode from Settings or Tray hides sliders while keeping 1-tap alias chips and mute icons permanently accessible.</li>
         <li><span class="qa-id">QA-09</span><strong>Mic-Muted Header &amp; Tray Alerts:</strong> Muting system mic (via widget, <code>Ctrl+Alt+M</code>, tray menu, or Windows Settings) turns the header dot red, displays the clickable <code>Mic Muted</code> pill (without clipping header actions at 145% scale), and switches the tray icon to the cached red-badge icon with zero GDI handle growth.</li>
         <li><span class="qa-id">QA-10</span><strong>Undo Toast &amp; Slider Ergonomics:</strong> Removing a Focus App shows a non-resizing (<code>DeltaH = 0 px</code>) 4.5 s Undo toast restoring exact index &amp; route; normal toasts are click-through; mouse-wheel over sliders steps ±5% without scrolling the card; volume percentages use tabular numerals.</li>
         <li><span class="qa-id">QA-11</span><strong>Fixed-Height Subviews &amp; Settings Switches:</strong> Opening Settings or <code>+ Add App</code> keeps outer window height steady; global settings render as Fluent pill switches while Output/Input visibility cards render as accent checklists enforcing ≥ 1 active visible device.</li>
         <li><span class="qa-id">QA-12</span><strong>Dark/Light Theme &amp; Clean Shutdown:</strong> Switching <code>Auto / Dark / Light</code> (or toggling Windows System Light/Dark while on <code>Auto</code>) re-themes the entire widget and popups live without restart; Quit and Windows logoff/shutdown dispose all COM, hotkey, and tray resources cleanly.</li>
+        <li><span class="qa-id">QA-13</span><strong>Free 2-Axis Resizing &amp; Responsive Reflow:</strong> Dragging any edge or corner grip smoothly resizes width (<code>340–760 px</code>) and height (<code>220+ px</code>) via mouse or touch without moving the opposite anchor; widening flows System Default &amp; Focus App alias buttons onto a single row without wrapping; shortening engages the slim vertical scrollbar cleanly; <code>WidthDip</code> &amp; <code>CustomHeightDip</code> persist across relaunch and clamp inside <code>rcWork</code> across monitor/scale changes; double-clicking the bottom/corner grip restores Auto-fit height and <em>Reset Position &amp; Size</em> restores default <code>380 px × Auto-fit</code>.</li>
       </ul>
     </section>
     <!-- SECTION 9: DOCUMENT CHANGE LOG -->
@@ -815,6 +837,20 @@
           </tr>
         </thead>
         <tbody>
+          <tr>
+            <td><code>v2.4</code></td>
+            <td>2026-12-15</td>
+            <td>
+              Added <strong>free horizontal &amp; vertical window resizing</strong> via touch-friendly WPF edge/corner
+              <code>Thumb</code> grips and a subtle bottom-right resize grip cue (§2.1, §2.2): logical width resizes
+              <code>340–760 px</code> (default <code>380 px</code>) so System Default's 2-column chip grids and Focus App
+              <code>WrapPanel</code> rows flow many devices onto a single row without wrapping (§3.1, §3.2); logical height
+              switches smoothly from <strong>Auto-fit</strong> to a <strong>user-constrained scrollable height</strong>
+              (<code>MinHeight = 220 px</code>, clamped to <code>rcWork</code>) with double-click Auto-fit reset and
+              <em>Reset Position &amp; Size</em> in Settings/Tray (§4, §5.1); added <code>WidthDip</code> &amp;
+              <code>CustomHeightDip</code> to <code>settings.json</code> (§7.3) and <strong>QA-13</strong> (§8).
+            </td>
+          </tr>
           <tr>
             <td><code>v2.3</code></td>
             <td>2026-12-15</td>

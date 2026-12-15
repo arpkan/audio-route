@@ -140,7 +140,7 @@ namespace AudioRoute
             startItem.Click += (_, _) => ToggleStartupRequested?.Invoke();
             _menu.Items.Add(startItem);
 
-            var resetItem = new ToolStripMenuItem("Reset Widget Position");
+            var resetItem = new ToolStripMenuItem("Reset Position & Size");
             resetItem.Click += (_, _) => ResetPositionRequested?.Invoke();
             _menu.Items.Add(resetItem);
 

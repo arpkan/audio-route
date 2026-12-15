@@ -44,7 +44,7 @@ Built with **C# + WPF on .NET 8** using direct **Windows Core Audio COM & WinRT 
 
 - **Side-by-Side 1-Tap Switching:** Compact 2-column **Output | Mic** System Default card keeps both touch volume sliders always visible above 2-up customizable alias grids (`Speakers`, `Headset`, `Monitor`, `Desk Mic`), replacing nested Windows Sound Settings and slow dropdowns.
 - **True Per-App Audio Isolation:** Pin apps like **Microsoft Teams**, **Firefox**, or **Spotify** and assign independent speaker and microphone endpoints per executable—clean Speaker/Mic row icons and a Monitor default button with a live dashed ring make custom vs. system-default routes unmistakable at a glance.
-- **Built for Multi-Monitor & Touchscreens:** Remembers physical window placement across displays, auto-scales per monitor (`85%–160%`), and supports finger-friendly volume scrubbing and drag-and-drop reordering.
+- **Built for Multi-Monitor, Resizing & Touchscreens:** Freely resize width (`340–760 px`) and height (`Auto-fit` or custom scrollable height) with responsive single-row device reflow, persistent physical placement & size across displays, per-monitor UI scaling (`85%–160%`), and finger-friendly volume scrubbing and drag-and-drop reordering.
 
 ---
 

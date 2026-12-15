@@ -310,11 +310,11 @@
     <div class="kpi-grid">
       <div class="kpi">
         <div class="kpi-label">Total Logged</div>
-        <div class="kpi-value">67 <span class="kpi-sub">33 Changes · 34 Bugs</span></div>
+        <div class="kpi-value">68 <span class="kpi-sub">34 Changes · 34 Bugs</span></div>
       </div>
       <div class="kpi">
         <div class="kpi-label" style="color:var(--ui)">UI Designer · Spec v2</div>
-        <div class="kpi-value">15 <span class="kpi-sub">9 v2.0 · 2 v2.1 · 3 v2.2 · 1 v2.3</span></div>
+        <div class="kpi-value">16 <span class="kpi-sub">9 v2.0 · 2 v2.1 · 3 v2.2 · 1 v2.3 · 1 v2.4</span></div>
       </div>
       <div class="kpi">
         <div class="kpi-label" style="color:var(--qa)">From QA Reports</div>
@@ -336,7 +336,7 @@
         <span class="filter-label">Type:</span>
         <button class="fbtn active" data-group="kind" data-val="all" onclick="setFilter('kind','all',this)">All</button>
         <button class="fbtn" data-group="kind" data-val="bug" onclick="setFilter('kind','bug',this)">Bug Fixes (34)</button>
-        <button class="fbtn" data-group="kind" data-val="change" onclick="setFilter('kind','change',this)">Changes &amp; Features (33)</button>
+        <button class="fbtn" data-group="kind" data-val="change" onclick="setFilter('kind','change',this)">Changes &amp; Features (34)</button>
       </div>
       <div class="filter-row">
         <span class="filter-label">Source:</span>
@@ -356,11 +356,38 @@
       </div>
       <div class="search-row">
         <input id="search-box" class="search-input" type="text" placeholder="Search by ID (e.g. QA #1, C26, B25), keyword, or file..." oninput="applyFilters()" />
-        <span id="visible-count" class="count-badge">Showing 67 of 67 entries</span>
+        <span id="visible-count" class="count-badge">Showing 68 of 68 entries</span>
       </div>
     </div>
 
     <div id="empty-state" class="empty-state">No entries match the current filters.</div>
+
+    <!-- ================================================================ -->
+    <!-- MILESTONE 9: SPEC v2.4 FREE 2-AXIS RESIZING & RESPONSIVE REFLOW  -->
+    <!-- ================================================================ -->
+    <section class="milestone">
+      <div class="milestone-header">
+        <h2 class="milestone-title">v2.4 — Free 2-Axis Resizing &amp; Responsive Single-Row Reflow</h2>
+        <span class="milestone-date">2026-12-15 · Spec v2.4 edge/corner resize grips, responsive chip grids &amp; size persistence</span>
+      </div>
+
+      <article class="entry" data-kind="change" data-source="ui" data-sev="none">
+        <div class="entry-head">
+          <div class="entry-title-wrap">
+            <span class="pill id">C34</span>
+            <h3 class="entry-title">Spec v2.4 — Free Horizontal &amp; Vertical Resizing, Responsive Chip Reflow &amp; Auto-Fit Reset</h3>
+          </div>
+          <div class="badges">
+            <span class="pill src-ui">UI Designer · Spec v2.4</span>
+            <span class="pill kind-change">UX / Layout</span>
+            <span class="pill">§2.1 / §2.2 / §3.1 · QA-13</span>
+            <span class="pill status-fixed">Implemented</span>
+          </div>
+        </div>
+        <div class="row"><span class="label">Change:</span> Added free 2-axis resizing via 8 invisible touch-friendly WPF <code>Thumb</code> edge/corner grips (using screen-space cursor anchoring for jitter-free Left/Top drags and excluding grip zones from <code>WM_NCHITTEST</code> <code>HTCAPTION</code>) plus a subtle bottom-right diagonal grip cue. Widening (<code>340–760 px</code>) dynamically expands System Default chip columns (<code>Math.Min(chipCount, Math.Max(2, colWidth / 62))</code>) and Focus App <code>WrapPanel</code> rows onto a single row without empty trailing slots; shortening (<code>220+ px</code>) switches from Auto-Fit to a scrollable custom height with double-click Auto-Fit reset on the bottom/corner grips, persisted <code>WidthDip</code> &amp; <code>CustomHeightDip</code> in <code>settings.json</code>, and <em>Reset Position &amp; Size</em> in Settings and System Tray.</div>
+        <div class="files">Files: <code>src/MainWindow.cs</code>, <code>src/Models.cs</code>, <code>src/SettingsManager.cs</code>, <code>src/TrayIconManager.cs</code>, <code>AudioRoute.csproj</code>, <code>docs/audio-route-spec-v2.html</code>, <code>docs/audio-route-ui-v2.html</code></div>
+      </article>
+    </section>
 
     <!-- ================================================================ -->
     <!-- MILESTONE 8: SPEC v2.3 SIDE-BY-SIDE SYSTEM CARD & ICON LABELS    -->

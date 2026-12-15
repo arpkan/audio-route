@@ -54,8 +54,42 @@ namespace AudioRoute
         private List<DiscoverableApp> _discoverableCache = new List<DiscoverableApp>();
         private readonly Dictionary<string, bool> _lastRunningState = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
 
+        private const double DefaultWidthDip = 380.0;
+        private const double MinWidthDip = 340.0;
+        private const double MaxWidthDip = 760.0;
+        private const double MinHeightDip = 220.0;
+
+        [Flags]
+        private enum ResizeEdge
+        {
+            None = 0,
+            Left = 1,
+            Right = 2,
+            Top = 4,
+            Bottom = 8
+        }
+
+        private sealed class ResizeDragSession
+        {
+            public ResizeEdge Edges { get; init; }
+            public WinPoint StartCursorPx { get; init; }
+            public WinRect StartRectPx { get; init; }
+            public WinRect WorkAreaPx { get; init; }
+            public double StartWidthDip { get; init; }
+            public double StartHeightDip { get; init; }
+            public double DpiScaleX { get; init; }
+            public double DpiScaleY { get; init; }
+            public double UiScale { get; init; }
+        }
+
         private DragReorderSession? _activeDrag;
+        private ResizeDragSession? _activeResize;
         private bool _isMovingWindow;
+        private bool _isResizing;
+        private double _widthDip = DefaultWidthDip;
+        private double? _customHeightDip;
+        private Path _resizeGripVisual = null!;
+        private readonly List<Thumb> _resizeThumbs = new List<Thumb>();
 
         private sealed class DragReorderSession
         {
@@ -176,6 +210,8 @@ namespace AudioRoute
         public MainWindow()
         {
             _settings = SettingsManager.Load();
+            _widthDip = Math.Clamp(_settings.WidthDip, MinWidthDip, MaxWidthDip);
+            _customHeightDip = _settings.CustomHeightDip;
             _audio = new AudioEngine();
             _discovery = new AppDiscoveryService();
             _hotkeys = new HotkeyManager();
@@ -275,11 +311,16 @@ namespace AudioRoute
                 Opacity = _isLightTheme ? ThemePalette.Light.ShadowOpacity : ThemePalette.Dark.ShadowOpacity
             };
 
-            // §2.1: 380 px logical width so 4–5 short alias quick buttons fit on a single crisp row
+            // §2.1: Explicit logical dimensions on _cardBorder inside a LayoutTransform host so vector scaling and 2-axis resizing compose cleanly
+            var scaleHost = new Grid
+            {
+                LayoutTransform = _uiScale
+            };
+
             var cardBorder = new Border
             {
-                Width = 380,
-                LayoutTransform = _uiScale,
+                Width = _widthDip,
+                Height = _customHeightDip ?? double.NaN,
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(14),
                 Padding = new Thickness(12, 10, 12, 11),
@@ -289,7 +330,9 @@ namespace AudioRoute
             BindRes(cardBorder, Border.BorderBrushProperty, "BrushCardBorder");
             _cardBorder = cardBorder;
 
-            var rootStack = new StackPanel();
+            var rootGrid = new Grid();
+            rootGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            rootGrid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
 
             // 1. Header Bar (ONLY _titleDragArea acts as drag handle; _micMutedPill is excluded from HTCAPTION)
             var header = new Grid { Margin = new Thickness(0, 0, 0, 8) };
@@ -383,7 +426,8 @@ namespace AudioRoute
             headerActions.Children.Add(_settingsBtn);
             headerActions.Children.Add(minBtn);
             header.Children.Add(headerActions);
-            rootStack.Children.Add(header);
+            Grid.SetRow(header, 0);
+            rootGrid.Children.Add(header);
 
             // 2. Scrollable content region (touch panning enabled; cancelled automatically while dragging a card or device)
             _mainScroll = new ScrollViewer
@@ -428,7 +472,8 @@ namespace AudioRoute
 
             bodyHost.Children.Add(_mainAudioView);
             _mainScroll.Content = bodyHost;
-            rootStack.Children.Add(_mainScroll);
+            Grid.SetRow(_mainScroll, 1);
+            rootGrid.Children.Add(_mainScroll);
 
             // 3. Floating Toast Overlay (non-resizing; click-through for normal toasts, interactive for Undo)
             var toastGrid = new Grid();
@@ -484,11 +529,33 @@ namespace AudioRoute
             BindRes(_toastBorder, Border.BorderBrushProperty, "BrushAccent");
 
             var cardGrid = new Grid();
-            cardGrid.Children.Add(rootStack);
+            cardGrid.Children.Add(rootGrid);
             cardGrid.Children.Add(_toastBorder);
 
             cardBorder.Child = cardGrid;
-            outer.Children.Add(cardBorder);
+            scaleHost.Children.Add(cardBorder);
+
+            // Subtle bottom-right diagonal resize grip mark (§2.1)
+            _resizeGripVisual = new Path
+            {
+                Data = Geometry.Parse("M3,9 L9,3 M6.5,9 L9,6.5"),
+                Width = 10,
+                Height = 10,
+                StrokeThickness = 1.4,
+                StrokeStartLineCap = PenLineCap.Round,
+                StrokeEndLineCap = PenLineCap.Round,
+                HorizontalAlignment = HorizontalAlignment.Right,
+                VerticalAlignment = VerticalAlignment.Bottom,
+                Margin = new Thickness(0, 0, 5, 5),
+                Opacity = 0.5,
+                IsHitTestVisible = false
+            };
+            BindRes(_resizeGripVisual, Shape.StrokeProperty, "BrushTextSecondary");
+            scaleHost.Children.Add(_resizeGripVisual);
+
+            AttachResizeGrips(scaleHost);
+
+            outer.Children.Add(scaleHost);
             Content = outer;
 
             UpdateHeaderButtonVisuals();
@@ -556,10 +623,10 @@ namespace AudioRoute
             btnRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(8) });
             btnRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
-            var resetLbl = new TextBlock { Text = "Reset Position", FontSize = 11.5 };
+            var resetLbl = new TextBlock { Text = "Reset Position & Size", FontSize = 11.5 };
             BindRes(resetLbl, TextBlock.ForegroundProperty, "BrushTextPrimary");
             var resetBtn = CreateStyledButton(resetLbl, new Thickness(8, 6, 8, 6), 7);
-            resetBtn.Click += (_, _) => { ResetPosition(); ShowToast("Position reset"); };
+            resetBtn.Click += (_, _) => ResetPositionAndSize(showToast: true);
             btnRow.Children.Add(resetBtn);
 
             var quitLbl = new TextBlock { Text = "Quit App", FontSize = 11.5, FontWeight = FontWeights.Medium };
@@ -1354,7 +1421,7 @@ namespace AudioRoute
                 }
                 _chkStartup.IsChecked = SettingsManager.IsStartWithWindowsEnabled();
             });
-            _tray.ResetPositionRequested += () => Dispatcher.BeginInvoke(ResetPosition);
+            _tray.ResetPositionRequested += () => Dispatcher.BeginInvoke(() => ResetPositionAndSize(showToast: true));
             _tray.SelectOutputRequested += id => Dispatcher.BeginInvoke(() =>
             {
                 try
@@ -1383,11 +1450,11 @@ namespace AudioRoute
 
             LocationChanged += (_, _) =>
             {
-                if (!_isMovingWindow) SchedulePositionSave();
+                if (!_isMovingWindow && !_isResizing) SchedulePositionSave();
             };
             SizeChanged += (_, _) =>
             {
-                if (!_isMovingWindow) ClampToCurrentMonitorWorkArea();
+                if (!_isMovingWindow && !_isResizing) ClampToCurrentMonitorWorkArea();
             };
             SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
             SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
@@ -1554,11 +1621,20 @@ namespace AudioRoute
 
         private void LockHeightToMainView()
         {
+            if (_customHeightDip.HasValue)
+            {
+                // Custom Fixed Height mode: _mainScroll fills Row 1 (*) at exact user-chosen height
+                _lockedSubViewHeight = double.NaN;
+                _mainScroll.Height = double.NaN;
+                _mainScroll.ScrollToTop();
+                return;
+            }
+
             if (double.IsNaN(_lockedSubViewHeight))
             {
                 double currentMain = _mainAudioView.ActualHeight > 0 ? _mainAudioView.ActualHeight : _mainScroll.ActualHeight;
-                double maxAllowed = double.IsNaN(_mainScroll.MaxHeight) ? 560 : _mainScroll.MaxHeight;
-                _lockedSubViewHeight = Math.Clamp(currentMain, 240, Math.Max(240, maxAllowed));
+                double maxAllowed = (double.IsNaN(_mainScroll.MaxHeight) || double.IsInfinity(_mainScroll.MaxHeight)) ? 560 : _mainScroll.MaxHeight;
+                _lockedSubViewHeight = Math.Clamp(currentMain, MinHeightDip, Math.Max(MinHeightDip, maxAllowed));
             }
             _mainScroll.Height = _lockedSubViewHeight;
             _mainScroll.ScrollToTop();
@@ -1849,6 +1925,300 @@ namespace AudioRoute
                 hiddenChip.Click += (_, _) => onSelectDevice(savedId);
                 grid.Children.Add(hiddenChip);
             }
+
+            UpdateResponsiveSystemChipColumns();
+        }
+
+        private void UpdateResponsiveSystemChipColumns()
+        {
+            if (_sysOutChipsPanel == null || _sysInChipsPanel == null) return;
+
+            double effectiveWidth = (_cardBorder != null && !double.IsNaN(_cardBorder.Width))
+                ? _cardBorder.Width
+                : _widthDip;
+            // Each half-column width after card padding (24), card border (2), sys card padding (16), divider (1), col margins (14)
+            double estimatedColWidth = Math.Max(120.0, (effectiveWidth - 60.0) / 2.0);
+            int maxCols = Math.Max(2, (int)(estimatedColWidth / 62.0));
+
+            int outCount = _sysOutChipsPanel.Children.Count;
+            _sysOutChipsPanel.Columns = outCount > 0 ? Math.Min(outCount, maxCols) : 2;
+
+            int inCount = _sysInChipsPanel.Children.Count;
+            _sysInChipsPanel.Columns = inCount > 0 ? Math.Min(inCount, maxCols) : 2;
+        }
+
+        private void AttachResizeGrips(Grid host)
+        {
+            _resizeThumbs.Clear();
+
+            // 4 Edges (7 DIP thick, inset 12 DIP from corners)
+            AddResizeThumb(host, ResizeEdge.Left, Cursors.SizeWE, width: 7, height: double.NaN,
+                HorizontalAlignment.Left, VerticalAlignment.Stretch, new Thickness(0, 12, 0, 12));
+            AddResizeThumb(host, ResizeEdge.Right, Cursors.SizeWE, width: 7, height: double.NaN,
+                HorizontalAlignment.Right, VerticalAlignment.Stretch, new Thickness(0, 12, 0, 12));
+            AddResizeThumb(host, ResizeEdge.Top, Cursors.SizeNS, width: double.NaN, height: 7,
+                HorizontalAlignment.Stretch, VerticalAlignment.Top, new Thickness(12, 0, 12, 0));
+            AddResizeThumb(host, ResizeEdge.Bottom, Cursors.SizeNS, width: double.NaN, height: 7,
+                HorizontalAlignment.Stretch, VerticalAlignment.Bottom, new Thickness(12, 0, 12, 0),
+                allowDoubleClickAutoFit: true);
+
+            // 4 Corners (12x12 DIP)
+            AddResizeThumb(host, ResizeEdge.Left | ResizeEdge.Top, Cursors.SizeNWSE, width: 12, height: 12,
+                HorizontalAlignment.Left, VerticalAlignment.Top, new Thickness(0));
+            AddResizeThumb(host, ResizeEdge.Right | ResizeEdge.Top, Cursors.SizeNESW, width: 12, height: 12,
+                HorizontalAlignment.Right, VerticalAlignment.Top, new Thickness(0));
+            AddResizeThumb(host, ResizeEdge.Left | ResizeEdge.Bottom, Cursors.SizeNESW, width: 12, height: 12,
+                HorizontalAlignment.Left, VerticalAlignment.Bottom, new Thickness(0));
+            AddResizeThumb(host, ResizeEdge.Right | ResizeEdge.Bottom, Cursors.SizeNWSE, width: 12, height: 12,
+                HorizontalAlignment.Right, VerticalAlignment.Bottom, new Thickness(0),
+                allowDoubleClickAutoFit: true, highlightCornerVisual: true);
+        }
+
+        private void AddResizeThumb(
+            Grid host,
+            ResizeEdge edges,
+            Cursor cursor,
+            double width,
+            double height,
+            HorizontalAlignment hAlign,
+            VerticalAlignment vAlign,
+            Thickness margin,
+            bool allowDoubleClickAutoFit = false,
+            bool highlightCornerVisual = false)
+        {
+            const string thumbXaml =
+                "<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' TargetType='Thumb'>" +
+                "  <Border Background='Transparent'/>" +
+                "</ControlTemplate>";
+
+            var thumb = new Thumb
+            {
+                Cursor = cursor,
+                HorizontalAlignment = hAlign,
+                VerticalAlignment = vAlign,
+                Margin = margin,
+                Focusable = false,
+                Template = (ControlTemplate)XamlReader.Parse(thumbXaml)
+            };
+            if (!double.IsNaN(width)) thumb.Width = width;
+            if (!double.IsNaN(height)) thumb.Height = height;
+
+            if (allowDoubleClickAutoFit)
+            {
+                thumb.ToolTip = "Drag to resize · Double-click to reset height to Auto-fit";
+            }
+
+            DisableTouchGestures(thumb);
+
+            if (highlightCornerVisual)
+            {
+                thumb.MouseEnter += (_, _) =>
+                {
+                    if (!_isResizing && _resizeGripVisual != null)
+                    {
+                        _resizeGripVisual.Opacity = 1.0;
+                        BindRes(_resizeGripVisual, Shape.StrokeProperty, "BrushAccent");
+                    }
+                };
+                thumb.MouseLeave += (_, _) =>
+                {
+                    if (!_isResizing && _resizeGripVisual != null)
+                    {
+                        _resizeGripVisual.Opacity = 0.5;
+                        BindRes(_resizeGripVisual, Shape.StrokeProperty, "BrushTextSecondary");
+                    }
+                };
+            }
+
+            if (allowDoubleClickAutoFit)
+            {
+                thumb.PreviewMouseLeftButtonDown += (_, e) =>
+                {
+                    if (e.ClickCount == 2)
+                    {
+                        ResetHeightToAutoFit(showToast: true);
+                        e.Handled = true;
+                    }
+                };
+            }
+
+            thumb.DragStarted += (_, _) => OnResizeDragStarted(edges);
+            thumb.DragDelta += (_, _) => OnResizeDragDelta();
+            thumb.DragCompleted += (_, _) => OnResizeDragCompleted();
+
+            Panel.SetZIndex(thumb, 30);
+            host.Children.Add(thumb);
+            _resizeThumbs.Add(thumb);
+        }
+
+        private void OnResizeDragStarted(ResizeEdge edges)
+        {
+            if (_hwnd == IntPtr.Zero) return;
+            if (!GetCursorPos(out WinPoint cursorPx)) return;
+            if (!GetWindowRect(_hwnd, out WinRect startRect)) return;
+
+            WinRect workRect;
+            if (TryGetCurrentMonitorInfo(out MonitorInfoEx mi))
+            {
+                workRect = mi.rcWork;
+            }
+            else
+            {
+                var dpiFallback = VisualTreeHelper.GetDpi(this);
+                Rect wa = SystemParameters.WorkArea;
+                workRect = new WinRect
+                {
+                    Left = (int)Math.Round(wa.Left * dpiFallback.DpiScaleX),
+                    Top = (int)Math.Round(wa.Top * dpiFallback.DpiScaleY),
+                    Right = (int)Math.Round(wa.Right * dpiFallback.DpiScaleX),
+                    Bottom = (int)Math.Round(wa.Bottom * dpiFallback.DpiScaleY)
+                };
+            }
+
+            var dpi = VisualTreeHelper.GetDpi(this);
+            double dpiX = dpi.DpiScaleX > 0 ? dpi.DpiScaleX : 1.0;
+            double dpiY = dpi.DpiScaleY > 0 ? dpi.DpiScaleY : 1.0;
+            double uiScale = Math.Max(0.85, _currentScalePercent / 100.0);
+
+            double startW = _cardBorder.ActualWidth > 0 ? _cardBorder.ActualWidth : _widthDip;
+            double startH = _cardBorder.ActualHeight > 0 ? _cardBorder.ActualHeight : (_customHeightDip ?? 400.0);
+
+            _activeResize = new ResizeDragSession
+            {
+                Edges = edges,
+                StartCursorPx = cursorPx,
+                StartRectPx = startRect,
+                WorkAreaPx = workRect,
+                StartWidthDip = startW,
+                StartHeightDip = startH,
+                DpiScaleX = dpiX,
+                DpiScaleY = dpiY,
+                UiScale = uiScale
+            };
+
+            _isResizing = true;
+            BindRes(_cardBorder, Border.BorderBrushProperty, "BrushAccent");
+            if (_resizeGripVisual != null)
+            {
+                _resizeGripVisual.Opacity = 1.0;
+                BindRes(_resizeGripVisual, Shape.StrokeProperty, "BrushAccent");
+            }
+        }
+
+        private void OnResizeDragDelta()
+        {
+            var s = _activeResize;
+            if (s == null || _hwnd == IntPtr.Zero) return;
+            if (!GetCursorPos(out WinPoint curPx)) return;
+
+            double dxLogical = (curPx.X - s.StartCursorPx.X) / (s.DpiScaleX * s.UiScale);
+            double dyLogical = (curPx.Y - s.StartCursorPx.Y) / (s.DpiScaleY * s.UiScale);
+
+            double workWidthDips = (s.WorkAreaPx.Right - s.WorkAreaPx.Left) / s.DpiScaleX;
+            double workHeightDips = (s.WorkAreaPx.Bottom - s.WorkAreaPx.Top) / s.DpiScaleY;
+            double maxWorkW = Math.Clamp((workWidthDips - 24.0) / s.UiScale, MinWidthDip, MaxWidthDip);
+            double maxWorkH = Math.Max(MinHeightDip, (workHeightDips - 24.0) / s.UiScale);
+
+            bool adjustW = (s.Edges & (ResizeEdge.Left | ResizeEdge.Right)) != 0;
+            bool adjustH = (s.Edges & (ResizeEdge.Top | ResizeEdge.Bottom)) != 0;
+
+            if (adjustW)
+            {
+                bool isLeft = (s.Edges & ResizeEdge.Left) != 0;
+                double availPx = isLeft
+                    ? (s.StartRectPx.Right - s.WorkAreaPx.Left)
+                    : (s.WorkAreaPx.Right - s.StartRectPx.Left);
+                double maxFromAnchor = Math.Max(MinWidthDip, ((availPx / s.DpiScaleX) - 20.0) / s.UiScale);
+                double maxW = Math.Min(maxWorkW, maxFromAnchor);
+
+                double rawW = isLeft ? (s.StartWidthDip - dxLogical) : (s.StartWidthDip + dxLogical);
+                double nextW = Math.Round(Math.Clamp(rawW, MinWidthDip, maxW));
+
+                _widthDip = nextW;
+                _cardBorder.Width = nextW;
+                UpdateResponsiveSystemChipColumns();
+            }
+
+            if (adjustH)
+            {
+                bool isTop = (s.Edges & ResizeEdge.Top) != 0;
+                double availPx = isTop
+                    ? (s.StartRectPx.Bottom - s.WorkAreaPx.Top)
+                    : (s.WorkAreaPx.Bottom - s.StartRectPx.Top);
+                double maxFromAnchor = Math.Max(MinHeightDip, ((availPx / s.DpiScaleY) - 20.0) / s.UiScale);
+                double maxH = Math.Min(maxWorkH, maxFromAnchor);
+
+                double rawH = isTop ? (s.StartHeightDip - dyLogical) : (s.StartHeightDip + dyLogical);
+                double nextH = Math.Round(Math.Clamp(rawH, MinHeightDip, maxH));
+
+                _customHeightDip = nextH;
+                _lockedSubViewHeight = double.NaN;
+                _mainScroll.Height = double.NaN;
+                _mainScroll.MaxHeight = double.PositiveInfinity;
+                _cardBorder.Height = nextH;
+            }
+
+            // Anchor opposite edges in exact physical pixels when resizing from Left or Top
+            if ((s.Edges & (ResizeEdge.Left | ResizeEdge.Top)) != 0)
+            {
+                UpdateLayout();
+                if (GetWindowRect(_hwnd, out WinRect curRect))
+                {
+                    int curW = curRect.Right - curRect.Left;
+                    int curH = curRect.Bottom - curRect.Top;
+                    int targetLeft = (s.Edges & ResizeEdge.Left) != 0
+                        ? Math.Max(s.WorkAreaPx.Left, s.StartRectPx.Right - curW)
+                        : curRect.Left;
+                    int targetTop = (s.Edges & ResizeEdge.Top) != 0
+                        ? Math.Max(s.WorkAreaPx.Top, s.StartRectPx.Bottom - curH)
+                        : curRect.Top;
+
+                    if (targetLeft != curRect.Left || targetTop != curRect.Top)
+                    {
+                        SetWindowPos(_hwnd, IntPtr.Zero, targetLeft, targetTop, 0, 0,
+                            SwpNoSize | SwpNoZOrder | SwpNoActivate);
+                    }
+                }
+            }
+        }
+
+        private void OnResizeDragCompleted()
+        {
+            if (!_isResizing && _activeResize == null) return;
+            _activeResize = null;
+            _isResizing = false;
+
+            BindRes(_cardBorder, Border.BorderBrushProperty, "BrushCardBorder");
+            if (_resizeGripVisual != null)
+            {
+                _resizeGripVisual.Opacity = 0.5;
+                BindRes(_resizeGripVisual, Shape.StrokeProperty, "BrushTextSecondary");
+            }
+
+            _settings.WidthDip = Math.Round(_widthDip, 1);
+            _settings.CustomHeightDip = _customHeightDip.HasValue ? Math.Round(_customHeightDip.Value, 1) : null;
+            ClampToCurrentMonitorWorkArea();
+            SavePositionNow();
+        }
+
+        private void ResetHeightToAutoFit(bool showToast)
+        {
+            _customHeightDip = null;
+            _settings.CustomHeightDip = null;
+            ApplyMonitorConstraintsAndDimensions(_currentScalePercent / 100.0);
+            if (_settingsOpen || _addPickerOpen)
+            {
+                _lockedSubViewHeight = double.NaN;
+                LockHeightToMainView();
+            }
+            else
+            {
+                ReleaseSubViewHeightLock();
+            }
+            UpdateLayout();
+            ClampToCurrentMonitorWorkArea();
+            SavePositionNow();
+            if (showToast) ShowToast("Height reset to Auto-fit");
         }
 
         private void PopulateQuickChipPanel(
@@ -3443,12 +3813,29 @@ namespace AudioRoute
             else
             {
                 SyncScaleForCurrentMonitor(force: true);
-                ResetPosition();
+                ResetPositionAndSize(showToast: false);
             }
         }
 
-        private void ResetPosition()
+        private void ResetPositionAndSize(bool showToast)
         {
+            _widthDip = DefaultWidthDip;
+            _customHeightDip = null;
+            _settings.WidthDip = DefaultWidthDip;
+            _settings.CustomHeightDip = null;
+
+            ApplyMonitorConstraintsAndDimensions(_currentScalePercent / 100.0);
+            if (_settingsOpen || _addPickerOpen)
+            {
+                _lockedSubViewHeight = double.NaN;
+                LockHeightToMainView();
+            }
+            else
+            {
+                ReleaseSubViewHeightLock();
+            }
+            UpdateLayout();
+
             if (_hwnd != IntPtr.Zero)
             {
                 if (TryGetCurrentMonitorInfo(out MonitorInfoEx mi) && GetWindowRect(_hwnd, out WinRect wr))
@@ -3459,6 +3846,7 @@ namespace AudioRoute
                     int y = Math.Max(mi.rcWork.Top + 16, mi.rcWork.Bottom - h - 16);
                     SetWindowPos(_hwnd, IntPtr.Zero, x, y, 0, 0, SwpNoSize | SwpNoZOrder | SwpNoActivate);
                     SavePositionNow();
+                    if (showToast) ShowToast("Position & size reset");
                     return;
                 }
             }
@@ -3467,6 +3855,7 @@ namespace AudioRoute
             Left = work.Right - ActualWidth - 16;
             Top = Math.Max(work.Top + 16, work.Bottom - 440);
             SavePositionNow();
+            if (showToast) ShowToast("Position & size reset");
         }
 
         private void ClampToCurrentMonitorWorkArea()
@@ -3505,7 +3894,7 @@ namespace AudioRoute
             _uiScale.ScaleX = factor;
             _uiScale.ScaleY = factor;
 
-            UpdateScrollMaxHeightForMonitor(factor);
+            ApplyMonitorConstraintsAndDimensions(factor);
 
             if (_scalePercentText != null) _scalePercentText.Text = clamped + "%";
             if (_scaleMonitorTag != null) _scaleMonitorTag.Text = FormatMonitorLabel(_currentMonitorKey);
@@ -3533,7 +3922,7 @@ namespace AudioRoute
             string monKey = GetCurrentMonitorKey();
             if (!force && string.Equals(monKey, _currentMonitorKey, StringComparison.OrdinalIgnoreCase))
             {
-                UpdateScrollMaxHeightForMonitor(_currentScalePercent / 100.0);
+                ApplyMonitorConstraintsAndDimensions(_currentScalePercent / 100.0);
                 return;
             }
 
@@ -3542,18 +3931,43 @@ namespace AudioRoute
             SetCurrentMonitorScale(savedPct, save: false, toast: false);
         }
 
-        private void UpdateScrollMaxHeightForMonitor(double scaleFactor)
+        private void ApplyMonitorConstraintsAndDimensions(double scaleFactor)
         {
-            if (_mainScroll == null) return;
+            if (_mainScroll == null || _cardBorder == null) return;
+            double safeScale = Math.Max(0.85, scaleFactor);
+            double workWidthDips = SystemParameters.WorkArea.Width;
             double workHeightDips = SystemParameters.WorkArea.Height;
             if (TryGetCurrentMonitorInfo(out MonitorInfoEx mi))
             {
                 var dpi = VisualTreeHelper.GetDpi(this);
+                double dpiScaleX = dpi.DpiScaleX > 0 ? dpi.DpiScaleX : 1.0;
                 double dpiScaleY = dpi.DpiScaleY > 0 ? dpi.DpiScaleY : 1.0;
+                workWidthDips = (mi.rcWork.Right - mi.rcWork.Left) / dpiScaleX;
                 workHeightDips = (mi.rcWork.Bottom - mi.rcWork.Top) / dpiScaleY;
             }
-            double availableLogical = (workHeightDips - 115.0) / Math.Max(0.85, scaleFactor);
-            _mainScroll.MaxHeight = Math.Clamp(availableLogical, 260, 680);
+
+            double maxLogicalW = Math.Clamp((workWidthDips - 24.0) / safeScale, MinWidthDip, MaxWidthDip);
+            double maxLogicalH = Math.Max(MinHeightDip, (workHeightDips - 24.0) / safeScale);
+
+            double clampedW = Math.Clamp(_widthDip, MinWidthDip, maxLogicalW);
+            _cardBorder.Width = clampedW;
+
+            if (_customHeightDip.HasValue)
+            {
+                double clampedH = Math.Clamp(_customHeightDip.Value, MinHeightDip, maxLogicalH);
+                _cardBorder.Height = clampedH;
+                _mainScroll.MaxHeight = double.PositiveInfinity;
+                _lockedSubViewHeight = double.NaN;
+                _mainScroll.Height = double.NaN;
+            }
+            else
+            {
+                _cardBorder.Height = double.NaN;
+                double availableLogical = (workHeightDips - 115.0) / safeScale;
+                _mainScroll.MaxHeight = Math.Clamp(availableLogical, MinHeightDip, 680.0);
+            }
+
+            UpdateResponsiveSystemChipColumns();
         }
 
         private string GetCurrentMonitorKey()
@@ -3632,6 +4046,8 @@ namespace AudioRoute
             _settings.Left = Left;
             _settings.Top = Top;
             _settings.HasPosition = true;
+            _settings.WidthDip = Math.Round(_widthDip, 1);
+            _settings.CustomHeightDip = _customHeightDip.HasValue ? Math.Round(_customHeightDip.Value, 1) : null;
             SettingsManager.Save(_settings);
         }
 
@@ -3655,12 +4071,22 @@ namespace AudioRoute
             }
             else if (msg == WmNcHitTest && _titleDragArea != null)
             {
-                // Return HTCAPTION ONLY on the top title drag area, EXCLUDING the clickable Mic Muted pill
+                // Return HTCAPTION ONLY on the top title drag area, EXCLUDING resize grips and the clickable Mic Muted pill
                 int screenX = unchecked((short)(lParam.ToInt64() & 0xFFFF));
                 int screenY = unchecked((short)((lParam.ToInt64() >> 16) & 0xFFFF));
                 var screenPt = new Point(screenX, screenY);
                 try
                 {
+                    foreach (var thumb in _resizeThumbs)
+                    {
+                        if (thumb.ActualWidth <= 0 || thumb.ActualHeight <= 0) continue;
+                        Point gripPt = thumb.PointFromScreen(screenPt);
+                        if (gripPt.X >= 0 && gripPt.Y >= 0 && gripPt.X <= thumb.ActualWidth && gripPt.Y <= thumb.ActualHeight)
+                        {
+                            return IntPtr.Zero;
+                        }
+                    }
+
                     if (_micMutedPill != null && _micMutedPill.Visibility == Visibility.Visible)
                     {
                         Point pillPt = _micMutedPill.PointFromScreen(screenPt);
@@ -3706,6 +4132,12 @@ namespace AudioRoute
         private const uint SwpNoActivate = 0x0010;
 
         [StructLayout(LayoutKind.Sequential)]
+        private struct WinPoint
+        {
+            public int X, Y;
+        }
+
+        [StructLayout(LayoutKind.Sequential)]
         private struct WinRect
         {
             public int Left, Top, Right, Bottom;
@@ -3721,6 +4153,9 @@ namespace AudioRoute
             [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)]
             public string szDevice;
         }
+
+        [DllImport("user32.dll")]
+        private static extern bool GetCursorPos(out WinPoint lpPoint);
 
         [DllImport("user32.dll", SetLastError = true)]
         private static extern bool GetWindowRect(IntPtr hWnd, out WinRect lpRect);
