@@ -131,6 +131,10 @@ audio-route/
     └── bug-fix-log.html                    # Filterable changelog & bug-fix history
 ```
 
+### Companion Apps
+- [**CamTune**](https://github.com/arpkan/cam-tune) — Sibling Windows 11 floating widget for live webcam control (focus, exposure, white balance, presets, auto-restore, and zero-shift live preview).
+- [**CalQuick**](https://github.com/arpkan/cal-quick) — Sibling Windows 11 floating Month calendar widget with natural-text quick-add, zero-shift Day Agenda, 2-way Outlook.com + Google Calendar sync, and zero-OAuth Public Holidays & `.ics` feeds.
+
 ---
 
 ## License

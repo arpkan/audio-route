@@ -196,9 +196,9 @@ namespace AudioRoute
         private static readonly Style KeyboardFocusStyle = CreateKeyboardFocusStyle();
         private static readonly FontFamily UiFont = new FontFamily("Segoe UI Variable Text, Segoe UI");
 
-        // Vector icon paths (24x24 viewbox)
+        // Vector icon paths (24x24 viewbox; v2.5.1 smooth 8-tooth Fluent gear matching CamTune & CalQuick)
         private const string GeoPin = "M12,17 L12,22 M9,10.8 C9,11.6 8.5,12.2 7.9,12.5 L6.1,13.4 C5.4,13.8 5,14.5 5,15.2 L5,16 L19,16 L19,15.2 C19,14.5 18.6,13.8 17.9,13.4 L16.1,12.5 C15.5,12.2 15,11.6 15,10.8 L15,6 L16,5 L16,4 L8,4 L8,5 L9,6 Z";
-        private const string GeoGear = "M12,8.5 A3.5,3.5 0 1,0 12,15.5 A3.5,3.5 0 1,0 12,8.5 Z M12,3 L13.4,5.2 L16,4.8 L16.3,7.4 L18.8,8.5 L17.6,10.9 L19.2,13 L17,14.5 L17.3,17.1 L14.7,17.2 L13.4,19.5 L11.2,18.2 L9,19.5 L7.7,17.2 L5.1,17.1 L5.4,14.5 L3.2,13 L4.8,10.9 L3.6,8.5 L6.1,7.4 L6.4,4.8 L9,5.2 Z";
+        private const string GeoGear = "M12,8.8 A3.2,3.2 0 1,0 12,15.2 A3.2,3.2 0 1,0 12,8.8 Z M19.4,15 a1.65,1.65 0 0,0 .33,1.82 l.06,.06 a2,2 0 1,1 -2.83,2.83 l-.06,-.06 a1.65,1.65 0 0,0 -1.82,-.33 a1.65,1.65 0 0,0 -1,1.51 V21 a2,2 0 1,1 -4,0 v-.09 A1.65,1.65 0 0,0 9,19.4 a1.65,1.65 0 0,0 -1.82,.33 l-.06,.06 a2,2 0 1,1 -2.83,-2.83 l.06,-.06 a1.65,1.65 0 0,0 .33,-1.82 a1.65,1.65 0 0,0 -1.51,-1 H3 a2,2 0 1,1 0,-4 h.09 A1.65,1.65 0 0,0 4.6,9 a1.65,1.65 0 0,0 -.33,-1.82 l-.06,-.06 a2,2 0 1,1 2.83,-2.83 l.06,.06 a1.65,1.65 0 0,0 1.82,.33 h.01 a1.65,1.65 0 0,0 1,-1.51 V3 a2,2 0 1,1 4,0 v.09 a1.65,1.65 0 0,0 1,1.51 h.01 a1.65,1.65 0 0,0 1.82,-.33 l.06,-.06 a2,2 0 1,1 2.83,2.83 l-.06,.06 a1.65,1.65 0 0,0 -.33,1.82 v.01 a1.65,1.65 0 0,0 1.51,1 H21 a2,2 0 1,1 0,4 h-.09 a1.65,1.65 0 0,0 -1.51,1 Z";
         private const string GeoMinimize = "M6,12 L18,12";
         private const string GeoSpeaker = "M3,9 L7,9 L12,4 L12,20 L7,15 L3,15 Z M15.5,8.5 C16.9,9.9 16.9,14.1 15.5,15.5 M18.2,5.8 C21.1,8.7 21.1,15.3 18.2,18.2";
         private const string GeoSpeakerMuted = "M3,9 L7,9 L12,4 L12,20 L7,15 L3,15 Z M15,9 L21,15 M21,9 L15,15";
@@ -478,16 +478,17 @@ namespace AudioRoute
             var headerActions = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
             Grid.SetColumn(headerActions, 1);
 
-            _pinIcon = CreateIcon(GeoPin, _settings.AlwaysOnTop ? "BrushAccent" : "BrushTextSecondary", 14);
-            _pinBtn = CreateHeaderButton(_pinIcon, "Always on Top");
+            var (pinBtn, pinIcon) = CreateHeaderIconButton(GeoPin, "Always on Top", _settings.AlwaysOnTop ? "BrushAccent" : "BrushTextSecondary");
+            _pinBtn = pinBtn;
+            _pinIcon = pinIcon;
             _pinBtn.Click += (_, _) => ToggleTopmost();
 
-            _settingsIcon = CreateIcon(GeoGear, "BrushTextSecondary", 14);
-            _settingsBtn = CreateHeaderButton(_settingsIcon, "Settings, Aliases & Compact Mode");
+            var (settingsBtn, settingsIcon) = CreateHeaderIconButton(GeoGear, "Settings, Aliases & Compact Mode");
+            _settingsBtn = settingsBtn;
+            _settingsIcon = settingsIcon;
             _settingsBtn.Click += (_, _) => ToggleSettingsView();
 
-            var minIcon = CreateIcon(GeoMinimize, "BrushTextSecondary", 14);
-            var minBtn = CreateHeaderButton(minIcon, "Hide to System Tray (Ctrl+Alt+M to restore)");
+            var (minBtn, _) = CreateHeaderIconButton(GeoMinimize, "Hide to System Tray (Ctrl+Alt+M to restore)");
             minBtn.Click += (_, _) => HideToTray();
 
             headerActions.Children.Add(_pinBtn);
@@ -4367,6 +4368,33 @@ namespace AudioRoute
             };
             BindRes(path, Shape.StrokeProperty, strokeResKey);
             return path;
+        }
+
+        private static (Button Btn, Path Icon) CreateHeaderIconButton(string geo, string tooltip, string strokeResKey = "BrushTextSecondary")
+        {
+            var icon = new Path
+            {
+                Data = Geometry.Parse(geo),
+                StrokeThickness = 2.0,
+                StrokeStartLineCap = PenLineCap.Round,
+                StrokeEndLineCap = PenLineCap.Round,
+                StrokeLineJoin = PenLineJoin.Round
+            };
+            BindRes(icon, Shape.StrokeProperty, strokeResKey);
+
+            var canvas = new Canvas { Width = 24, Height = 24 };
+            canvas.Children.Add(icon);
+            var viewbox = new Viewbox
+            {
+                Width = 14.5,
+                Height = 14.5,
+                Stretch = Stretch.Uniform,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+                Child = canvas
+            };
+
+            return (CreateHeaderButton(viewbox, tooltip), icon);
         }
 
         private static Button CreateHeaderButton(UIElement icon, string tooltip)
