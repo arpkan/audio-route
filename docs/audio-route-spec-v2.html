@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AudioRoute — Specification v2.5</title>
+  <title>AudioRoute — Specification v2.6</title>
   <style>
     :root {
       color-scheme: dark light;
@@ -220,13 +220,13 @@
 <body>
   <div class="container">
     <header>
-      <h1>AudioRoute — Specification v2.5</h1>
+      <h1>AudioRoute — Specification v2.6</h1>
       <div class="badges">
-        <span class="badge success"><strong>Status:</strong> Complete Standalone Specification (v2.5)</span>
+        <span class="badge success"><strong>Status:</strong> Complete Standalone Specification (v2.6)</span>
         <span class="badge accent"><strong>Target:</strong> Windows 11 Native ARM64 &amp; x64</span>
         <span class="badge"><strong>Stack:</strong> C# + WPF (.NET 8)</span>
-        <span class="badge"><strong>Updated:</strong> 2026-12-15</span>
-        <a class="nav-link primary" href="./audio-route-ui-v2.html">Interactive UI Design v2.5 →</a>
+        <span class="badge"><strong>Updated:</strong> 2026-12-27</span>
+        <a class="nav-link primary" href="./audio-route-ui-v2.html">Interactive UI Design v2.6 →</a>
         <a class="nav-link" href="./bug-fix-log.html">Changes &amp; Fixes Log</a>
         <a class="nav-link" href="./qa-test-report-v2.2.html">QA Report v2.2 (PASS)</a>
         <a class="nav-link" href="./qa-test-report-v2.html">QA Report v2.0</a>
@@ -329,10 +329,12 @@
 
       <h3>§2.3 Header Bar &amp; Floating Toast Overlay</h3>
       <ul>
-        <li><strong>Header Layout:</strong> Left drag region contains a <code>Grid</code> (<code>Auto</code> <code>20×20</code> Fluent Layered Glass app icon with overlaid <code>8×8</code> top-right live status dot badge outlined in <code>BrushCardBg</code>, <code>*</code> title <code>"AudioRoute"</code> with <code>CharacterEllipsis</code>, <code>Auto</code> clickable <code>Mic Muted</code> pill). Right action bar contains 3 unmistakable icon buttons (<code>32×32</code>)—keeping the header uncluttered and avoiding any collapse/expand conflict with Focus App cards:
+        <li><strong>Header Layout:</strong> Left drag region contains a <code>Grid</code> (<code>Auto</code> <code>20×20</code> Fluent Layered Glass app icon with overlaid <code>8×8</code> top-right live status dot badge outlined in <code>BrushCardBg</code>, <code>*</code> title <code>"AudioRoute"</code> with <code>CharacterEllipsis</code>, <code>Auto</code> clickable <code>Mic Muted</code> pill). Right action bar contains 3 unmistakable icon buttons (<code>32×32 DIP</code>, <code>CornerRadius = 8</code>, <code>14 px</code> centered icon inside a <code>24×24 Viewbox</code> or <code>StrokeThickness = 1.45</code> for crisp uniform suite strokes)—keeping the header uncluttered and avoiding any collapse/expand conflict with Focus App cards:
           <ol>
             <li><strong>Always on Top Toggle:</strong> Pin icon (controls <code>Window.Topmost</code>).</li>
-            <li><strong>Settings Toggle:</strong> Gear icon (opens/closes dedicated full-card Settings view, including <em>Compact Mode</em>).</li>
+            <li><strong>Settings Toggle:</strong> Smooth <strong>8-tooth rounded Fluent/Lucide gear</strong> icon (replaces the older jagged polygonal cog; opens/closes dedicated full-card Settings view, including <em>Compact Mode</em>). Exact WPF <code>Geometry.Parse</code> path (<code>24×24</code>):
+              <code>M12,8.8 A3.2,3.2 0 1,0 12,15.2 A3.2,3.2 0 1,0 12,8.8 Z M19.4,15 a1.65,1.65 0 0,0 .33,1.82 l.06,.06 a2,2 0 1,1 -2.83,2.83 l-.06,-.06 a1.65,1.65 0 0,0 -1.82,-.33 a1.65,1.65 0 0,0 -1,1.51 V21 a2,2 0 1,1 -4,0 v-.09 A1.65,1.65 0 0,0 9,19.4 a1.65,1.65 0 0,0 -1.82,.33 l-.06,.06 a2,2 0 1,1 -2.83,-2.83 l.06,-.06 a1.65,1.65 0 0,0 .33,-1.82 a1.65,1.65 0 0,0 -1.51,-1 H3 a2,2 0 1,1 0,-4 h.09 A1.65,1.65 0 0,0 4.6,9 a1.65,1.65 0 0,0 -.33,-1.82 l-.06,-.06 a2,2 0 1,1 2.83,-2.83 l.06,.06 a1.65,1.65 0 0,0 1.82,.33 h.01 a1.65,1.65 0 0,0 1,-1.51 V3 a2,2 0 1,1 4,0 v.09 a1.65,1.65 0 0,0 1,1.51 h.01 a1.65,1.65 0 0,0 1.82,-.33 l.06,-.06 a2,2 0 1,1 2.83,2.83 l-.06,.06 a1.65,1.65 0 0,0 -.33,1.82 v.01 a1.65,1.65 0 0,0 1.51,1 H21 a2,2 0 1,1 0,4 h-.09 a1.65,1.65 0 0,0 -1.51,1 Z</code>
+            </li>
             <li><strong>Hide to Tray:</strong> Minimize bar icon (hides window to system tray; <code>Ctrl+Alt+M</code> restores).</li>
           </ol>
         </li>
@@ -838,6 +840,16 @@
           </tr>
         </thead>
         <tbody>
+          <tr>
+            <td><code>v2.6</code></td>
+            <td>2026-12-27</td>
+            <td>
+              Standardized header action icons across the 3-app suite (<strong>AudioRoute</strong>, <strong>CamTune</strong>,
+              <strong>CalQuick</strong>) in §2.3: kept <code>32×32 DIP</code> button size, upgraded the Settings button to the
+              <strong>smooth 8-tooth rounded Fluent gear</strong> SVG path, and specified crisp <code>24×24 Viewbox</code> /
+              <code>1.45 px</code> stroke weight for Pin, Gear, and Minimize parity.
+            </td>
+          </tr>
           <tr>
             <td><code>v2.5</code></td>
             <td>2026-12-15</td>
