@@ -155,6 +155,7 @@ namespace AudioRoute
         private Border _settingsView = null!;
         private CheckBox _chkCompact = null!;
         private CheckBox _chkStartup = null!;
+        private CheckBox _chkStartMin = null!;
         private CheckBox _chkHotkeys = null!;
         private TextBlock _outputsCountText = null!;
         private TextBlock _inputsCountText = null!;
@@ -236,6 +237,7 @@ namespace AudioRoute
         private void ConfigureWindow()
         {
             Title = "AudioRoute";
+            WindowStartupLocation = WindowStartupLocation.Manual;
             SizeToContent = SizeToContent.WidthAndHeight;
             WindowStyle = WindowStyle.None;
             AllowsTransparency = true;
@@ -938,6 +940,28 @@ namespace AudioRoute
             };
             stack.Children.Add(_chkStartup);
 
+            var startMinDivider = new Border { Height = 1, Margin = new Thickness(0, 7, 0, 7) };
+            BindRes(startMinDivider, Border.BackgroundProperty, "BrushSectionBorder");
+            stack.Children.Add(startMinDivider);
+
+            var startMinStack = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            var startMinTitle = new TextBlock { Text = "Start Minimized to Tray", FontSize = 12 };
+            BindRes(startMinTitle, TextBlock.ForegroundProperty, "BrushTextPrimary");
+            var startMinSub = new TextBlock { Text = "Start hidden in tray; otherwise remember last state", FontSize = 10.5, TextWrapping = TextWrapping.Wrap };
+            BindRes(startMinSub, TextBlock.ForegroundProperty, "BrushTextSecondary");
+            startMinStack.Children.Add(startMinTitle);
+            startMinStack.Children.Add(startMinSub);
+
+            _chkStartMin = CreateFluentToggleSwitch(startMinStack, _settings.StartMinimized, "BrushAccent");
+            _chkStartMin.Click += (_, _) =>
+            {
+                if (_updatingUi) return;
+                _settings.StartMinimized = _chkStartMin.IsChecked == true;
+                SettingsManager.Save(_settings);
+                ShowToast(_settings.StartMinimized ? "Start minimized enabled" : "Start minimized disabled (remembers last state)");
+            };
+            stack.Children.Add(_chkStartMin);
+
             var divider = new Border { Height = 1, Margin = new Thickness(0, 7, 0, 7) };
             BindRes(divider, Border.BackgroundProperty, "BrushSectionBorder");
             stack.Children.Add(divider);
@@ -1433,6 +1457,15 @@ namespace AudioRoute
             return grid;
         }
 
+        public bool ShouldStartMinimized => _settings.StartMinimized || !_settings.LastWindowVisible;
+
+        public void StartHiddenInTray()
+        {
+            // Ensure Win32 HWND is created so SourceInitialized attaches WndProc and registers global hotkey
+            // immediately with zero visual flash.
+            new WindowInteropHelper(this).EnsureHandle();
+        }
+
         private void WireEvents()
         {
             SourceInitialized += (_, _) =>
@@ -1447,6 +1480,14 @@ namespace AudioRoute
                     ShowToast("Hotkey already in use: " + string.Join(", ", failedHotkeys));
                 }
                 RestorePosition();
+            };
+
+            ContentRendered += (_, _) =>
+            {
+                if (_settings.HasPixelPosition && _hwnd != IntPtr.Zero)
+                {
+                    RestorePosition();
+                }
             };
 
             if (Application.Current != null)
@@ -1475,6 +1516,7 @@ namespace AudioRoute
             _tray.GetTopmostState = () => _settings.AlwaysOnTop;
             _tray.GetCompactState = () => _settings.CompactMode;
             _tray.GetStartupState = SettingsManager.IsStartWithWindowsEnabled;
+            _tray.GetStartMinimizedState = () => _settings.StartMinimized;
 
             _tray.ToggleShowRequested += () => Dispatcher.BeginInvoke(ToggleVisibility);
             _tray.ToggleOutputMuteRequested += () => Dispatcher.BeginInvoke(() => ToggleSystemMuteAndSync(EDataFlow.Render, showToast: true));
@@ -1489,6 +1531,17 @@ namespace AudioRoute
                     ShowToast("Failed to update Windows startup setting");
                 }
                 _chkStartup.IsChecked = SettingsManager.IsStartWithWindowsEnabled();
+            });
+            _tray.ToggleStartMinimizedRequested += () => Dispatcher.BeginInvoke(() =>
+            {
+                _settings.StartMinimized = !_settings.StartMinimized;
+                SettingsManager.Save(_settings);
+                if (_chkStartMin != null)
+                {
+                    _updatingUi = true;
+                    try { _chkStartMin.IsChecked = _settings.StartMinimized; }
+                    finally { _updatingUi = false; }
+                }
             });
             _tray.ResetPositionRequested += () => Dispatcher.BeginInvoke(() => ResetPositionAndSize(showToast: true));
             _tray.SelectOutputRequested += id => Dispatcher.BeginInvoke(() =>
@@ -1519,11 +1572,13 @@ namespace AudioRoute
 
             LocationChanged += (_, _) =>
             {
-                if (!_isMovingWindow && !_isResizing) SchedulePositionSave();
+                if (!IsVisible || _isMovingWindow || _isResizing) return;
+                SchedulePositionSave();
             };
             SizeChanged += (_, _) =>
             {
-                if (!_isMovingWindow && !_isResizing) ClampToCurrentMonitorWorkArea();
+                if (!IsVisible || _isMovingWindow || _isResizing) return;
+                ClampToCurrentMonitorWorkArea();
             };
             SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
             SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
@@ -1624,6 +1679,11 @@ namespace AudioRoute
 
         public void BringToFront()
         {
+            if (!_settings.LastWindowVisible)
+            {
+                _settings.LastWindowVisible = true;
+                SettingsManager.Save(_settings);
+            }
             if (!IsVisible) Show();
             if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
             ClampToCurrentMonitorWorkArea();
@@ -1638,6 +1698,12 @@ namespace AudioRoute
 
         private void HideToTray()
         {
+            SavePositionNow();
+            if (_settings.LastWindowVisible)
+            {
+                _settings.LastWindowVisible = false;
+                SettingsManager.Save(_settings);
+            }
             FlushPendingAliasSave(renderMainChips: false);
             _isEditingAlias = false;
             _pendingSettingsDeviceRebuild = false;
@@ -4102,15 +4168,20 @@ namespace AudioRoute
 
         private void SavePositionNow()
         {
-            if (_hwnd != IntPtr.Zero && GetWindowRect(_hwnd, out WinRect wr))
+            if (!IsVisible || WindowState == WindowState.Minimized) return;
+            if (_hwnd != IntPtr.Zero && GetWindowRect(_hwnd, out WinRect wr) &&
+                wr.Left > -30000 && wr.Top > -30000 && (wr.Right - wr.Left) > 50 && (wr.Bottom - wr.Top) > 50)
             {
                 _settings.LeftPx = wr.Left;
                 _settings.TopPx = wr.Top;
                 _settings.HasPixelPosition = true;
             }
-            _settings.Left = Left;
-            _settings.Top = Top;
-            _settings.HasPosition = true;
+            if (!double.IsNaN(Left) && !double.IsNaN(Top))
+            {
+                _settings.Left = Left;
+                _settings.Top = Top;
+                _settings.HasPosition = true;
+            }
             _settings.WidthDip = Math.Round(_widthDip, 1);
             _settings.CustomHeightDip = _customHeightDip.HasValue ? Math.Round(_customHeightDip.Value, 1) : null;
             SettingsManager.Save(_settings);

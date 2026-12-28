@@ -24,6 +24,7 @@ namespace AudioRoute
         public event Action? ToggleTopmostRequested;
         public event Action? ToggleCompactRequested;
         public event Action? ToggleStartupRequested;
+        public event Action? ToggleStartMinimizedRequested;
         public event Action? ResetPositionRequested;
         public event Action? ExitRequested;
         public event Action<string>? SelectOutputRequested;
@@ -36,6 +37,7 @@ namespace AudioRoute
         public Func<bool>? GetTopmostState;
         public Func<bool>? GetCompactState;
         public Func<bool>? GetStartupState;
+        public Func<bool>? GetStartMinimizedState;
 
         [DllImport("user32.dll", CharSet = CharSet.Auto)]
         private static extern bool DestroyIcon(IntPtr handle);
@@ -143,6 +145,10 @@ namespace AudioRoute
             var startItem = new ToolStripMenuItem("Start with Windows") { Checked = GetStartupState?.Invoke() == true };
             startItem.Click += (_, _) => ToggleStartupRequested?.Invoke();
             _menu.Items.Add(startItem);
+
+            var startMinItem = new ToolStripMenuItem("Start Minimized") { Checked = GetStartMinimizedState?.Invoke() == true };
+            startMinItem.Click += (_, _) => ToggleStartMinimizedRequested?.Invoke();
+            _menu.Items.Add(startMinItem);
 
             var resetItem = new ToolStripMenuItem("Reset Position & Size");
             resetItem.Click += (_, _) => ResetPositionRequested?.Invoke();

@@ -74,6 +74,8 @@ namespace AudioRoute
         public double WidthDip { get; set; } = 380.0;
         public double? CustomHeightDip { get; set; }
         public bool AlwaysOnTop { get; set; } = true;
+        public bool StartMinimized { get; set; } = false;
+        public bool LastWindowVisible { get; set; } = true;
         public bool CompactMode { get; set; } = false;
         public bool HotkeysEnabled { get; set; } = true;
         public string ThemePreference { get; set; } = "Auto";
