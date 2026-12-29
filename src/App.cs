@@ -8,6 +8,7 @@ namespace AudioRoute
     {
         private const string MutexName = @"Local\AudioRoute_Net8_SingleInstance_Mutex";
         private const string ShowEventName = @"Local\AudioRoute_Net8_ShowWindow_Event";
+        private const string ExitEventName = @"Local\AudioRoute_Net8_Exit_Event";
 
         [STAThread]
         public static void Main()
@@ -25,6 +26,7 @@ namespace AudioRoute
             }
 
             using var showEvent = new EventWaitHandle(false, EventResetMode.AutoReset, ShowEventName);
+            using var exitEvent = new EventWaitHandle(false, EventResetMode.AutoReset, ExitEventName);
 
             var app = new Application
             {
@@ -35,11 +37,18 @@ namespace AudioRoute
 
             var watcher = new Thread(() =>
             {
+                var handles = new WaitHandle[] { showEvent, exitEvent };
                 while (true)
                 {
-                    showEvent.WaitOne();
+                    int idx = WaitHandle.WaitAny(handles);
                     if (app.Dispatcher.HasShutdownStarted) break;
-                    app.Dispatcher.BeginInvoke(() => window.BringToFront());
+                    if (idx == 0)
+                        app.Dispatcher.BeginInvoke(() => window.BringToFront());
+                    else if (idx == 1)
+                    {
+                        app.Dispatcher.BeginInvoke(() => window.RequestGracefulExit());
+                        break;
+                    }
                 }
             })
             {

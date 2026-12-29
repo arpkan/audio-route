@@ -28,7 +28,12 @@ namespace AudioRoute
         private readonly AppDiscoveryService _discovery;
         private readonly WidgetSettings _settings;
         private readonly HotkeyManager _hotkeys;
-        private readonly TrayIconManager _tray;
+        private readonly TrayIconManager? _tray;
+        private readonly bool _isEmbeddedHost;
+        private Grid? _embeddedMainHost;
+        private Border? _embeddedSettingsHost;
+
+        public event Action<int, string?, string?, bool>? EmbeddedBadgeChanged;
 
         private readonly DispatcherTimer _pollTimer;
         private DispatcherTimer? _toastTimer;
@@ -210,15 +215,18 @@ namespace AudioRoute
         private const string GeoChevronRight = "M9,6 L15,12 L9,18";
         private const string GeoMonitor = "M3,4 H21 V16 H3 Z M8,20 H16 M12,16 V20";
 
-        public MainWindow()
+        public MainWindow() : this(isEmbeddedHost: false) { }
+
+        internal MainWindow(bool isEmbeddedHost)
         {
+            _isEmbeddedHost = isEmbeddedHost;
             _settings = SettingsManager.Load();
             _widthDip = Math.Clamp(_settings.WidthDip, MinWidthDip, MaxWidthDip);
             _customHeightDip = _settings.CustomHeightDip;
             _audio = new AudioEngine();
             _discovery = new AppDiscoveryService();
             _hotkeys = new HotkeyManager();
-            _tray = new TrayIconManager();
+            _tray = isEmbeddedHost ? null : new TrayIconManager();
 
             _pollTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1500) };
             _pollTimer.Tick += (_, _) => PollAppsAndSessions();
@@ -1499,7 +1507,7 @@ namespace AudioRoute
                     SavePositionNow();
                     SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
                     SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
-                    _tray.Dispose();
+                    _tray?.Dispose();
                     _hotkeys.Dispose();
                     _audio.Dispose();
                 };
@@ -1509,66 +1517,69 @@ namespace AudioRoute
             _audio.DevicesChanged += () => Dispatcher.BeginInvoke(() => RefreshDevicesAndUi(reapplyPinnedRoutes: false));
             _audio.SystemVolumeChanged += (flow, pct, muted) => Dispatcher.BeginInvoke(() => UpdateSystemVolumeUi(flow, pct, muted));
 
-            _tray.GetVisibleOutputs = GetVisibleOutputs;
-            _tray.GetVisibleInputs = GetVisibleInputs;
-            _tray.GetOutputMutedState = () => _sysOutMuted;
-            _tray.GetInputMutedState = () => _sysInMuted;
-            _tray.GetTopmostState = () => _settings.AlwaysOnTop;
-            _tray.GetCompactState = () => _settings.CompactMode;
-            _tray.GetStartupState = SettingsManager.IsStartWithWindowsEnabled;
-            _tray.GetStartMinimizedState = () => _settings.StartMinimized;
+            if (_tray != null)
+            {
+                _tray.GetVisibleOutputs = GetVisibleOutputs;
+                _tray.GetVisibleInputs = GetVisibleInputs;
+                _tray.GetOutputMutedState = () => _sysOutMuted;
+                _tray.GetInputMutedState = () => _sysInMuted;
+                _tray.GetTopmostState = () => _settings.AlwaysOnTop;
+                _tray.GetCompactState = () => _settings.CompactMode;
+                _tray.GetStartupState = SettingsManager.IsStartWithWindowsEnabled;
+                _tray.GetStartMinimizedState = () => _settings.StartMinimized;
 
-            _tray.ToggleShowRequested += () => Dispatcher.BeginInvoke(ToggleVisibility);
-            _tray.ToggleOutputMuteRequested += () => Dispatcher.BeginInvoke(() => ToggleSystemMuteAndSync(EDataFlow.Render, showToast: true));
-            _tray.ToggleInputMuteRequested += () => Dispatcher.BeginInvoke(() => ToggleSystemMuteAndSync(EDataFlow.Capture, showToast: true));
-            _tray.ToggleTopmostRequested += () => Dispatcher.BeginInvoke(ToggleTopmost);
-            _tray.ToggleCompactRequested += () => Dispatcher.BeginInvoke(ToggleCompactMode);
-            _tray.ToggleStartupRequested += () => Dispatcher.BeginInvoke(() =>
-            {
-                bool next = !SettingsManager.IsStartWithWindowsEnabled();
-                if (!SettingsManager.SetStartWithWindows(next))
+                _tray.ToggleShowRequested += () => Dispatcher.BeginInvoke(ToggleVisibility);
+                _tray.ToggleOutputMuteRequested += () => Dispatcher.BeginInvoke(() => ToggleSystemMuteAndSync(EDataFlow.Render, showToast: true));
+                _tray.ToggleInputMuteRequested += () => Dispatcher.BeginInvoke(() => ToggleSystemMuteAndSync(EDataFlow.Capture, showToast: true));
+                _tray.ToggleTopmostRequested += () => Dispatcher.BeginInvoke(ToggleTopmost);
+                _tray.ToggleCompactRequested += () => Dispatcher.BeginInvoke(ToggleCompactMode);
+                _tray.ToggleStartupRequested += () => Dispatcher.BeginInvoke(() =>
                 {
-                    ShowToast("Failed to update Windows startup setting");
-                }
-                _chkStartup.IsChecked = SettingsManager.IsStartWithWindowsEnabled();
-            });
-            _tray.ToggleStartMinimizedRequested += () => Dispatcher.BeginInvoke(() =>
-            {
-                _settings.StartMinimized = !_settings.StartMinimized;
-                SettingsManager.Save(_settings);
-                if (_chkStartMin != null)
+                    bool next = !SettingsManager.IsStartWithWindowsEnabled();
+                    if (!SettingsManager.SetStartWithWindows(next))
+                    {
+                        ShowToast("Failed to update Windows startup setting");
+                    }
+                    _chkStartup.IsChecked = SettingsManager.IsStartWithWindowsEnabled();
+                });
+                _tray.ToggleStartMinimizedRequested += () => Dispatcher.BeginInvoke(() =>
                 {
-                    _updatingUi = true;
-                    try { _chkStartMin.IsChecked = _settings.StartMinimized; }
-                    finally { _updatingUi = false; }
-                }
-            });
-            _tray.ResetPositionRequested += () => Dispatcher.BeginInvoke(() => ResetPositionAndSize(showToast: true));
-            _tray.SelectOutputRequested += id => Dispatcher.BeginInvoke(() =>
-            {
-                try
+                    _settings.StartMinimized = !_settings.StartMinimized;
+                    SettingsManager.Save(_settings);
+                    if (_chkStartMin != null)
+                    {
+                        _updatingUi = true;
+                        try { _chkStartMin.IsChecked = _settings.StartMinimized; }
+                        finally { _updatingUi = false; }
+                    }
+                });
+                _tray.ResetPositionRequested += () => Dispatcher.BeginInvoke(() => ResetPositionAndSize(showToast: true));
+                _tray.SelectOutputRequested += id => Dispatcher.BeginInvoke(() =>
                 {
-                    _audio.SetSystemDefault(id);
-                    RefreshDevicesAndUi(reapplyPinnedRoutes: false);
-                }
-                catch (Exception ex)
+                    try
+                    {
+                        _audio.SetSystemDefault(id);
+                        RefreshDevicesAndUi(reapplyPinnedRoutes: false);
+                    }
+                    catch (Exception ex)
+                    {
+                        ShowToast("Output switch failed: " + ex.Message);
+                    }
+                });
+                _tray.SelectInputRequested += id => Dispatcher.BeginInvoke(() =>
                 {
-                    ShowToast("Output switch failed: " + ex.Message);
-                }
-            });
-            _tray.SelectInputRequested += id => Dispatcher.BeginInvoke(() =>
-            {
-                try
-                {
-                    _audio.SetSystemDefault(id);
-                    RefreshDevicesAndUi(reapplyPinnedRoutes: false);
-                }
-                catch (Exception ex)
-                {
-                    ShowToast("Input switch failed: " + ex.Message);
-                }
-            });
-            _tray.ExitRequested += () => Dispatcher.BeginInvoke(QuitApp);
+                    try
+                    {
+                        _audio.SetSystemDefault(id);
+                        RefreshDevicesAndUi(reapplyPinnedRoutes: false);
+                    }
+                    catch (Exception ex)
+                    {
+                        ShowToast("Input switch failed: " + ex.Message);
+                    }
+                });
+                _tray.ExitRequested += () => Dispatcher.BeginInvoke(QuitApp);
+            }
 
             LocationChanged += (_, _) =>
             {
@@ -2546,7 +2557,15 @@ namespace AudioRoute
                     // Live Header Status Dot + Mic Muted Pill + Tray Badge sync
                     BindRes(_headerStatusDot, Shape.FillProperty, muted ? "BrushError" : "BrushSuccess");
                     _micMutedPill.Visibility = muted ? Visibility.Visible : Visibility.Collapsed;
-                    _tray.SetMicMuted(muted);
+                    _tray?.SetMicMuted(muted);
+                    if (_isEmbeddedHost)
+                    {
+                        EmbeddedBadgeChanged?.Invoke(
+                            muted ? 3 : 1,
+                            muted ? "Mic Muted" : null,
+                            muted ? "Microphone is muted (click pill to unmute)" : "Audio active",
+                            muted);
+                    }
                 }
             }
             finally
@@ -4245,6 +4264,75 @@ namespace AudioRoute
             return IntPtr.Zero;
         }
 
+        public void RequestGracefulExit() => QuitApp();
+
+        internal FrameworkElement DetachEmbeddedMainView()
+        {
+            if (_embeddedMainHost != null) return _embeddedMainHost;
+
+            if (_mainAudioView.Parent is Panel p1) p1.Children.Remove(_mainAudioView);
+            if (_addAppPicker.Parent is Panel p2) p2.Children.Remove(_addAppPicker);
+            if (_toastBorder.Parent is Panel p3) p3.Children.Remove(_toastBorder);
+
+            var bodyStack = new StackPanel();
+            bodyStack.Children.Add(_addAppPicker);
+            bodyStack.Children.Add(_mainAudioView);
+
+            var scroll = new ScrollViewer
+            {
+                VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+                HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+                PanningMode = PanningMode.VerticalOnly,
+                Content = bodyStack
+            };
+
+            _embeddedMainHost = new Grid();
+            System.Windows.Documents.TextElement.SetFontFamily(_embeddedMainHost, UiFont);
+            _embeddedMainHost.Children.Add(scroll);
+            _embeddedMainHost.Children.Add(_toastBorder);
+            ThemePalette.ApplyToResources(_embeddedMainHost.Resources, _isLightTheme);
+            RefreshDevicesAndUi(reapplyPinnedRoutes: false);
+            return _embeddedMainHost;
+        }
+
+        internal FrameworkElement DetachEmbeddedSettingsView()
+        {
+            if (_embeddedSettingsHost != null) return _embeddedSettingsHost;
+
+            if (_settingsView.Parent is Panel p) p.Children.Remove(_settingsView);
+            _settingsView.Visibility = Visibility.Visible;
+
+            _embeddedSettingsHost = new Border { Child = _settingsView };
+            ThemePalette.ApplyToResources(_embeddedSettingsHost.Resources, _isLightTheme);
+            return _embeddedSettingsHost;
+        }
+
+        internal void ApplyEmbeddedTheme(bool isLight)
+        {
+            _isLightTheme = isLight;
+            ThemePalette.ApplyToResources(Resources, isLight);
+            if (_embeddedMainHost != null) ThemePalette.ApplyToResources(_embeddedMainHost.Resources, isLight);
+            if (_embeddedSettingsHost != null) ThemePalette.ApplyToResources(_embeddedSettingsHost.Resources, isLight);
+            ApplyThemeVisuals();
+        }
+
+        internal void InvokeEmbeddedHeaderPillClick() =>
+            ToggleSystemMuteAndSync(EDataFlow.Capture, showToast: true);
+
+        internal void DisposeEmbeddedHost()
+        {
+            _allowClose = true;
+            _pollTimer.Stop();
+            FlushPendingAliasSave(renderMainChips: false);
+            SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
+            SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
+            _wndSource?.RemoveHook(WindowWndProc);
+            _hotkeys.Dispose();
+            _tray?.Dispose();
+            _audio.Dispose();
+            try { Close(); } catch { }
+        }
+
         private void QuitApp()
         {
             _allowClose = true;
@@ -4255,7 +4343,7 @@ namespace AudioRoute
             SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
             _wndSource?.RemoveHook(WindowWndProc);
             _hotkeys.Dispose();
-            _tray.Dispose();
+            _tray?.Dispose();
             _audio.Dispose();
             Application.Current.Shutdown();
         }

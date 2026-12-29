@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyName>AudioRoute.Module</AssemblyName>
+    <RootNamespace>AudioRoute</RootNamespace>
+    <Version>2.9.0</Version>
+    <Description>SnapDeck native widget module for AudioRoute (system audio routing and per-app volume).</Description>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="SnapDeck.Contracts\SnapDeck.Contracts.csproj" Private="false" ExcludeAssets="runtime" />
+    <Compile Include="src\**\*.cs" Exclude="src\App.cs" />
+    <Compile Include="module\**\*.cs" />
+    <EmbeddedResource Include="assets\audioroute.ico" LogicalName="AudioRoute.assets.audioroute.ico" />
+    <EmbeddedResource Include="assets\audioroute-muted.ico" LogicalName="AudioRoute.assets.audioroute-muted.ico" />
+    <EmbeddedResource Include="assets\audioroute.png" LogicalName="AudioRoute.assets.audioroute.png" />
+  </ItemGroup>
+</Project>
