@@ -15,7 +15,7 @@ namespace AudioRoute
         public int ContractApiVersion => SnapContractVersion.Current;
         public string Id => "audioroute";
         public string DisplayName => "AudioRoute";
-        public string Version => "2.9.0";
+        public string Version => "2.9.1";
         public string DefaultHotkey => "Ctrl+Alt+M";
         public string AccentColorHex => "#60CDFF";
         public bool SupportsSideDrawer => false;
@@ -63,6 +63,7 @@ namespace AudioRoute
                     HasAlert = hasAlert
                 });
             };
+            _hostWindow.EmbeddedCloseSettingsRequested += () => host.RequestSettingsToggle();
             _hostWindow.ApplyEmbeddedTheme(host.IsLightTheme);
         }
 

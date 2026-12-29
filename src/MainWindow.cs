@@ -34,6 +34,7 @@ namespace AudioRoute
         private Border? _embeddedSettingsHost;
 
         public event Action<int, string?, string?, bool>? EmbeddedBadgeChanged;
+        public event Action? EmbeddedCloseSettingsRequested;
 
         private readonly DispatcherTimer _pollTimer;
         private DispatcherTimer? _toastTimer;
@@ -1790,6 +1791,14 @@ namespace AudioRoute
 
         private void ToggleSettingsView()
         {
+            if (_isEmbeddedHost)
+            {
+                FlushPendingAliasSave(renderMainChips: false);
+                _isEditingAlias = false;
+                _pendingSettingsDeviceRebuild = false;
+                EmbeddedCloseSettingsRequested?.Invoke();
+                return;
+            }
             _settingsOpen = !_settingsOpen;
             if (_settingsOpen)
             {
@@ -4286,7 +4295,7 @@ namespace AudioRoute
                 Content = bodyStack
             };
 
-            _embeddedMainHost = new Grid();
+            _embeddedMainHost = new Grid { LayoutTransform = _uiScale };
             System.Windows.Documents.TextElement.SetFontFamily(_embeddedMainHost, UiFont);
             _embeddedMainHost.Children.Add(scroll);
             _embeddedMainHost.Children.Add(_toastBorder);
@@ -4301,8 +4310,9 @@ namespace AudioRoute
 
             if (_settingsView.Parent is Panel p) p.Children.Remove(_settingsView);
             _settingsView.Visibility = Visibility.Visible;
+            RenderSettingsDeviceLists();
 
-            _embeddedSettingsHost = new Border { Child = _settingsView };
+            _embeddedSettingsHost = new Border { Child = _settingsView, LayoutTransform = _uiScale };
             ThemePalette.ApplyToResources(_embeddedSettingsHost.Resources, _isLightTheme);
             return _embeddedSettingsHost;
         }
