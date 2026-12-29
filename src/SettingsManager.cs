@@ -9,7 +9,6 @@ namespace AudioRoute
     {
         private const string RunKeyPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
         private const string AppRunName = "AudioRoute";
-        private static readonly string[] LegacyAppRunNames = { "SoundSwitcher", "SoundWidget" };
 
         private static readonly JsonSerializerOptions JsonOptions = new JsonSerializerOptions
         {
@@ -20,113 +19,7 @@ namespace AudioRoute
         private static string PortableDir =>
             Path.GetDirectoryName(Environment.ProcessPath) ?? AppContext.BaseDirectory;
 
-        private static string PortableSettingsPath => Path.Combine(PortableDir, "audioroute-settings.json");
-
-        private static string LegacyPortableSettingsPath => Path.Combine(PortableDir, "settings.json");
-
-        private static string FallbackAppDataDir =>
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AudioRoute");
-
-        private static string FallbackSettingsPath => Path.Combine(FallbackAppDataDir, "audioroute-settings.json");
-
-        private static string LegacyFallbackSettingsPath => Path.Combine(FallbackAppDataDir, "settings.json");
-
-        private static string LegacySwitcherSettingsPath =>
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SoundSwitcher", "settings.json");
-
-        private static string LegacyWidgetSettingsPath =>
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SoundWidget", "settings.json");
-
-        private static string? _resolvedSettingsPath;
-
-        public static string ActiveSettingsPath => _resolvedSettingsPath ??= ResolveSettingsPath();
-
-        private static string ResolveSettingsPath()
-        {
-            if (IsDirectoryWritable(PortableDir))
-            {
-                // One-time safe migration from legacy portable settings.json (verified AudioRoute schema) or %APPDATA%
-                try
-                {
-                    if (!File.Exists(PortableSettingsPath))
-                    {
-                        if (File.Exists(LegacyPortableSettingsPath) && LooksLikeAudioRouteSettings(LegacyPortableSettingsPath))
-                            File.Copy(LegacyPortableSettingsPath, PortableSettingsPath, overwrite: false);
-                        else if (File.Exists(FallbackSettingsPath))
-                            File.Copy(FallbackSettingsPath, PortableSettingsPath, overwrite: false);
-                        else if (File.Exists(LegacyFallbackSettingsPath))
-                            File.Copy(LegacyFallbackSettingsPath, PortableSettingsPath, overwrite: false);
-                        else if (File.Exists(LegacySwitcherSettingsPath))
-                            File.Copy(LegacySwitcherSettingsPath, PortableSettingsPath, overwrite: false);
-                        else if (File.Exists(LegacyWidgetSettingsPath))
-                            File.Copy(LegacyWidgetSettingsPath, PortableSettingsPath, overwrite: false);
-                    }
-                }
-                catch { }
-                return PortableSettingsPath;
-            }
-
-            try
-            {
-                Directory.CreateDirectory(FallbackAppDataDir);
-                if (!File.Exists(FallbackSettingsPath))
-                {
-                    if (File.Exists(LegacyFallbackSettingsPath))
-                        File.Copy(LegacyFallbackSettingsPath, FallbackSettingsPath, overwrite: false);
-                    else if (File.Exists(LegacySwitcherSettingsPath))
-                        File.Copy(LegacySwitcherSettingsPath, FallbackSettingsPath, overwrite: false);
-                    else if (File.Exists(LegacyWidgetSettingsPath))
-                        File.Copy(LegacyWidgetSettingsPath, FallbackSettingsPath, overwrite: false);
-                }
-            }
-            catch { }
-
-            return FallbackSettingsPath;
-        }
-
-        internal static bool LooksLikeAudioRouteSettings(string filePath)
-        {
-            try
-            {
-                string raw = File.ReadAllText(filePath);
-                using var doc = JsonDocument.Parse(raw);
-                if (doc.RootElement.ValueKind != JsonValueKind.Object) return false;
-                foreach (var prop in doc.RootElement.EnumerateObject())
-                {
-                    if (prop.Name.Equals("PinnedApps", StringComparison.OrdinalIgnoreCase) ||
-                        prop.Name.Equals("HiddenOutputIds", StringComparison.OrdinalIgnoreCase) ||
-                        prop.Name.Equals("HiddenInputIds", StringComparison.OrdinalIgnoreCase) ||
-                        prop.Name.Equals("OutputOrder", StringComparison.OrdinalIgnoreCase) ||
-                        prop.Name.Equals("InputOrder", StringComparison.OrdinalIgnoreCase) ||
-                        prop.Name.Equals("DeviceAliases", StringComparison.OrdinalIgnoreCase) ||
-                        prop.Name.Equals("AutoCollapseApps", StringComparison.OrdinalIgnoreCase))
-                    {
-                        return true;
-                    }
-                }
-                return false;
-            }
-            catch
-            {
-                return false;
-            }
-        }
-
-        private static bool IsDirectoryWritable(string dir)
-        {
-            try
-            {
-                if (string.IsNullOrWhiteSpace(dir)) return false;
-                Directory.CreateDirectory(dir);
-                string probe = Path.Combine(dir, ".sw_write_probe_" + Environment.ProcessId + ".tmp");
-                using (File.Create(probe, 1, FileOptions.DeleteOnClose)) { }
-                return true;
-            }
-            catch
-            {
-                return false;
-            }
-        }
+        public static string ActiveSettingsPath => Path.Combine(PortableDir, "audioroute-settings.json");
 
         public static WidgetSettings Load()
         {
@@ -222,7 +115,6 @@ namespace AudioRoute
             {
                 using var key = Registry.CurrentUser.OpenSubKey(RunKeyPath, true);
                 if (key == null) return false;
-                foreach (string legacy in LegacyAppRunNames) key.DeleteValue(legacy, false);
                 if (enable)
                 {
                     string? exePath = Environment.ProcessPath;

@@ -757,7 +757,7 @@
         <tbody>
           <tr><td><code>src/App.cs</code></td><td>STA entry point, single-instance mutex &amp; wakeup watcher, explicit-shutdown WPF lifecycle.</td></tr>
           <tr><td><code>src/Models.cs</code></td><td>Core enums &amp; DTOs: <code>AudioDeviceInfo</code>, <code>EndpointState</code>, <code>AppPlaybackState</code>, <code>FocusAppConfig</code>, <code>DiscoverableApp</code>, <code>WidgetSettings</code>.</td></tr>
-          <tr><td><code>src/SettingsManager.cs</code></td><td>Portable JSON persistence in collision-free <code>audioroute-settings.json</code> next to <code>AudioRoute.exe</code> (with one-time safe migration from legacy portable <code>settings.json</code>—only if it belongs to AudioRoute—and legacy <code>%APPDATA%\AudioRoute</code> / <code>SoundWidget</code>, plus read-only <code>%APPDATA%\AudioRoute</code> fallback, case-insensitive dictionaries, defaults normalization) + Windows <code>Run</code> registry toggle.</td></tr>
+          <tr><td><code>src/SettingsManager.cs</code></td><td>Pure portable atomic JSON persistence in collision-free <code>audioroute-settings.json</code> directly beside <code>AudioRoute.exe</code> (case-insensitive dictionaries, defaults normalization) + Windows <code>Run</code> registry toggle.</td></tr>
           <tr><td><code>src/ThemePalette.cs</code></td><td>Dark/Light frozen brush palettes, Windows 11 <code>AppsUseLightTheme</code> registry reader, dynamic resource updates.</td></tr>
           <tr><td><code>src/AudioEngine.cs</code></td><td>Dedicated MTA Core Audio manager: endpoint enumeration, hot-plug notifications, system default switching, per-app routing, and active-session volume/mute sync.</td></tr>
           <tr><td><code>src/AudioPolicyConfig.cs</code></td><td>WinRT/COM interop wrapper for Windows 11 <code>IAudioPolicyConfigFactory</code> per-process persisted endpoints.</td></tr>
@@ -846,9 +846,8 @@
             <td>
               Standardized portable config filename across the 5-app SnapDeck suite (§2, §7.2, §7.3): renamed
               <code>settings.json</code> to collision-free <strong><code>audioroute-settings.json</code></strong>
-              (matching <code>timepulse-settings.json</code> and <code>snapdeck-settings.json</code>) with automatic
-              one-time safe migration from legacy portable <code>settings.json</code> (verified to belong to AudioRoute
-              before migrating so sibling apps in a shared folder never collide).
+              (matching <code>timepulse-settings.json</code> and <code>snapdeck-settings.json</code>) in pure portable
+              mode directly beside <code>AudioRoute.exe</code> (no <code>%APPDATA%</code> fallback or legacy migration).
             </td>
           </tr>
           <tr>

@@ -87,7 +87,7 @@ Grab the latest standalone binary from [**GitHub Releases**](https://github.com/
 - **`AudioRoute-win-arm64.exe`** — Native Windows 11 ARM64 (Snapdragon / Copilot+ PCs)
 - **`AudioRoute-win-x64.exe`** — Native Windows 11 / 10 x64 (Intel / AMD)
 
-Place `AudioRoute.exe` in any writable folder and run it. Settings are saved automatically beside the executable in `audioroute-settings.json` (with automatic safe migration from legacy `settings.json`).
+Place `AudioRoute.exe` in any writable folder and run it. Settings are saved automatically beside the executable in `audioroute-settings.json`.
 
 ### Option 2: Build from Source
 Requires [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) on Windows:
