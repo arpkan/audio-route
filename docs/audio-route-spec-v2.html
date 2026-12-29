@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AudioRoute — Specification v2.6</title>
+  <title>AudioRoute — Specification v2.7</title>
   <style>
     :root {
       color-scheme: dark light;
@@ -220,9 +220,9 @@
 <body>
   <div class="container">
     <header>
-      <h1>AudioRoute — Specification v2.6</h1>
+      <h1>AudioRoute — Specification v2.7</h1>
       <div class="badges">
-        <span class="badge success"><strong>Status:</strong> Complete Standalone Specification (v2.6)</span>
+        <span class="badge success"><strong>Status:</strong> Complete Standalone Specification (v2.7)</span>
         <span class="badge accent"><strong>Target:</strong> Windows 11 Native ARM64 &amp; x64</span>
         <span class="badge"><strong>Stack:</strong> C# + WPF (.NET 8)</span>
         <span class="badge"><strong>Updated:</strong> 2026-12-27</span>
@@ -321,9 +321,9 @@
 
       <h3>§2.2 Multi-Monitor Positioning, Size Persistence &amp; Per-Monitor Scaling</h3>
       <ul>
-        <li><strong>Physical Pixel Position &amp; Logical Size Persistence:</strong> Window coordinates are stored in physical screen pixels (<code>LeftPx</code>, <code>TopPx</code> via Win32 <code>GetWindowRect</code> / <code>SetWindowPos</code>) to support negative and secondary-monitor coordinates. Resized dimensions are stored in logical DIPs (<code>WidthDip</code>, nullable <code>CustomHeightDip</code>) and committed to <code>settings.json</code> on <code>DragCompleted</code>.</li>
+        <li><strong>Physical Pixel Position &amp; Logical Size Persistence:</strong> Window coordinates are stored in physical screen pixels (<code>LeftPx</code>, <code>TopPx</code> via Win32 <code>GetWindowRect</code> / <code>SetWindowPos</code>) to support negative and secondary-monitor coordinates. Resized dimensions are stored in logical DIPs (<code>WidthDip</code>, nullable <code>CustomHeightDip</code>) and committed to <code>audioroute-settings.json</code> on <code>DragCompleted</code>.</li>
         <li><strong>Active-Monitor Work-Area Clamping:</strong> On move/resize completion (<code>WM_EXITSIZEMOVE</code> or resize <code>Thumb.DragCompleted</code>), restore, scale change, or <code>SystemEvents.DisplaySettingsChanged</code>, clamp both window coordinates and effective logical dimensions strictly inside the active display's <code>MONITORINFOEX.rcWork</code> obtained via <code>MonitorFromWindow(..., MONITOR_DEFAULTTONEAREST)</code> so moving to a smaller display or raising UI scale never clips the card off-screen.</li>
-        <li><strong>Per-Monitor Remembered UI Scale (<code>85%–160%</code>):</strong> Applied via WPF vector <code>LayoutTransform</code> (<code>ScaleTransform</code>) on the root card border. Saved per display key (<code>MONITORINFOEX.szDevice</code>, case-insensitive) in <code>settings.json</code> and switched automatically when dragged across monitors. Controlled via Settings stepper/presets (<code>100% Normal</code>, <code>125% Touch</code>, <code>145% Large</code>) or <code>Ctrl +</code> / <code>Ctrl -</code> / <code>Ctrl 0</code>.</li>
+        <li><strong>Per-Monitor Remembered UI Scale (<code>85%–160%</code>):</strong> Applied via WPF vector <code>LayoutTransform</code> (<code>ScaleTransform</code>) on the root card border. Saved per display key (<code>MONITORINFOEX.szDevice</code>, case-insensitive) in <code>audioroute-settings.json</code> and switched automatically when dragged across monitors. Controlled via Settings stepper/presets (<code>100% Normal</code>, <code>125% Touch</code>, <code>145% Large</code>) or <code>Ctrl +</code> / <code>Ctrl -</code> / <code>Ctrl 0</code>.</li>
         <li><strong>Dynamic Scroll Max-Height:</strong> In <strong>Auto-Fit Height</strong> mode (<code>CustomHeightDip == null</code>), recompute <code>_mainScroll.MaxHeight = Clamp((workHeightDips - 115) / scaleFactor, 220, 680)</code> whenever monitor or scale changes. In <strong>Custom Fixed Height</strong> mode, <code>_cardBorder.Height = Clamp(CustomHeightDip, 220, (workHeightDips - 24) / scaleFactor)</code> and <code>_mainScroll.MaxHeight = double.PositiveInfinity</code> so the scrollable body fills the exact user-chosen height.</li>
       </ul>
 
@@ -444,7 +444,7 @@
       <ul>
         <li><strong>Remove (<code>✕</code>) with 4.5 s Undo:</strong>
           <ol>
-            <li>Clicking <code>✕</code> calls <code>_audio.ClearAppRoute(app.ExeName)</code>, removes the app from <code>PinnedApps</code>, saves <code>settings.json</code>, caches <code>(App, OriginalIndex)</code> in <code>_pendingUndo</code>, and shows a 4.5 s floating toast (<code>"Removed {Name} (route reset)"</code> + clickable <code>Undo</code> button, enabling <code>_toastBorder.IsHitTestVisible = true</code>).</li>
+            <li>Clicking <code>✕</code> calls <code>_audio.ClearAppRoute(app.ExeName)</code>, removes the app from <code>PinnedApps</code>, saves <code>audioroute-settings.json</code>, caches <code>(App, OriginalIndex)</code> in <code>_pendingUndo</code>, and shows a 4.5 s floating toast (<code>"Removed {Name} (route reset)"</code> + clickable <code>Undo</code> button, enabling <code>_toastBorder.IsHitTestVisible = true</code>).</li>
             <li>Clicking <code>Undo</code> re-inserts the app at its original index, re-applies its saved route if running, saves settings, and confirms <code>"Restored {Name}"</code>.</li>
             <li>Timer expiration, a new non-undo toast, or hiding to tray clears <code>_pendingUndo</code> and resets <code>_toastBorder.IsHitTestVisible = false</code>.</li>
           </ol>
@@ -757,7 +757,7 @@
         <tbody>
           <tr><td><code>src/App.cs</code></td><td>STA entry point, single-instance mutex &amp; wakeup watcher, explicit-shutdown WPF lifecycle.</td></tr>
           <tr><td><code>src/Models.cs</code></td><td>Core enums &amp; DTOs: <code>AudioDeviceInfo</code>, <code>EndpointState</code>, <code>AppPlaybackState</code>, <code>FocusAppConfig</code>, <code>DiscoverableApp</code>, <code>WidgetSettings</code>.</td></tr>
-          <tr><td><code>src/SettingsManager.cs</code></td><td>Portable JSON persistence in <code>settings.json</code> next to <code>AudioRoute.exe</code> (with one-time migration from legacy <code>%APPDATA%\AudioRoute</code> / <code>SoundWidget</code> and read-only fallback, case-insensitive dictionaries, defaults normalization) + Windows <code>Run</code> registry toggle.</td></tr>
+          <tr><td><code>src/SettingsManager.cs</code></td><td>Portable JSON persistence in collision-free <code>audioroute-settings.json</code> next to <code>AudioRoute.exe</code> (with one-time safe migration from legacy portable <code>settings.json</code>—only if it belongs to AudioRoute—and legacy <code>%APPDATA%\AudioRoute</code> / <code>SoundWidget</code>, plus read-only <code>%APPDATA%\AudioRoute</code> fallback, case-insensitive dictionaries, defaults normalization) + Windows <code>Run</code> registry toggle.</td></tr>
           <tr><td><code>src/ThemePalette.cs</code></td><td>Dark/Light frozen brush palettes, Windows 11 <code>AppsUseLightTheme</code> registry reader, dynamic resource updates.</td></tr>
           <tr><td><code>src/AudioEngine.cs</code></td><td>Dedicated MTA Core Audio manager: endpoint enumeration, hot-plug notifications, system default switching, per-app routing, and active-session volume/mute sync.</td></tr>
           <tr><td><code>src/AudioPolicyConfig.cs</code></td><td>WinRT/COM interop wrapper for Windows 11 <code>IAudioPolicyConfigFactory</code> per-process persisted endpoints.</td></tr>
@@ -769,7 +769,7 @@
         </tbody>
       </table>
 
-      <h3>§7.3 Settings JSON Schema (<code>settings.json</code> next to <code>AudioRoute.exe</code>)</h3>
+      <h3>§7.3 Settings JSON Schema (<code>audioroute-settings.json</code> next to <code>AudioRoute.exe</code>)</h3>
 <pre>{
   "Left": 1520.0,
   "Top": 480.0,
@@ -840,6 +840,17 @@
           </tr>
         </thead>
         <tbody>
+          <tr>
+            <td><code>v2.7</code></td>
+            <td>2026-12-29</td>
+            <td>
+              Standardized portable config filename across the 5-app SnapDeck suite (§2, §7.2, §7.3): renamed
+              <code>settings.json</code> to collision-free <strong><code>audioroute-settings.json</code></strong>
+              (matching <code>timepulse-settings.json</code> and <code>snapdeck-settings.json</code>) with automatic
+              one-time safe migration from legacy portable <code>settings.json</code> (verified to belong to AudioRoute
+              before migrating so sibling apps in a shared folder never collide).
+            </td>
+          </tr>
           <tr>
             <td><code>v2.6</code></td>
             <td>2026-12-27</td>

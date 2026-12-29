@@ -58,7 +58,7 @@ Built with **C# + WPF on .NET 8** using direct **Windows Core Audio COM & WinRT 
 | **MTA Thread Isolation** | Isolates all Core Audio COM/WinRT calls on a dedicated Multi-Threaded Apartment (MTA) worker thread to prevent UI-thread STA deadlocks and marshaling stalls. |
 | **Native ARM64 & x64 Single-File Builds** | Cross-compiles self-contained standalone executables for both `win-arm64` (`PE 0xAA64`, zero Prism emulation) and `win-x64` (`PE 0x8664`) via a single script and GitHub Actions CI/CD. |
 | **Touch-First WPF Ergonomics** | Custom pointer-capture engine disables Windows press-and-hold/flick interception and `ScrollViewer` pan hijacking so vertical touch drag-reordering (`TranslateTransform` without detaching visual nodes) and full-track volume scrubbing hold smoothly. |
-| **Windows 11 System Integration** | `PerMonitorV2` DPI awareness, live `AppsUseLightTheme` syncing, cached GDI-leak-free dual-state tray icon (live mic-muted indicator), Win32 global hotkey (`Ctrl+Alt+M` show/hide), single-instance mutex, and portable `settings.json`. |
+| **Windows 11 System Integration** | `PerMonitorV2` DPI awareness, live `AppsUseLightTheme` syncing, cached GDI-leak-free dual-state tray icon (live mic-muted indicator), Win32 global hotkey (`Ctrl+Alt+M` show/hide), single-instance mutex, and portable `audioroute-settings.json`. |
 
 ---
 
@@ -70,7 +70,7 @@ flowchart LR
     Engine["AudioEngine (Dedicated MTA Thread)<br/>IMMDeviceEnumerator · IAudioSessionManager2"]
     WinRT["AudioPolicyConfig (WinRT)<br/>IAudioPolicyConfigFactory (Per-App Routes)"]
     Sys["System Integration<br/>TrayIcon · Global Hotkeys · AppDiscovery"]
-    Store["SettingsManager<br/>Portable settings.json · Startup Key"]
+    Store["SettingsManager<br/>Portable audioroute-settings.json · Startup Key"]
 
     UI <-->|Queued Calls / Live State| Engine
     Engine --> WinRT
@@ -87,7 +87,7 @@ Grab the latest standalone binary from [**GitHub Releases**](https://github.com/
 - **`AudioRoute-win-arm64.exe`** — Native Windows 11 ARM64 (Snapdragon / Copilot+ PCs)
 - **`AudioRoute-win-x64.exe`** — Native Windows 11 / 10 x64 (Intel / AMD)
 
-Place `AudioRoute.exe` in any writable folder and run it. Settings are saved automatically beside the executable in `settings.json`.
+Place `AudioRoute.exe` in any writable folder and run it. Settings are saved automatically beside the executable in `audioroute-settings.json` (with automatic safe migration from legacy `settings.json`).
 
 ### Option 2: Build from Source
 Requires [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) on Windows:
@@ -122,7 +122,7 @@ audio-route/
 │   ├── HotkeyManager.cs                    # Win32 global hotkey (Ctrl+Alt+M show/hide)
 │   ├── MainWindow.cs                       # Floating card UI, touch gestures & drag-reordering
 │   ├── Models.cs                           # Settings & audio endpoint models
-│   ├── SettingsManager.cs                  # Portable settings.json & Windows Startup toggle
+│   ├── SettingsManager.cs                  # Portable audioroute-settings.json & Windows Startup toggle
 │   ├── ThemePalette.cs                     # Live Dark/Light palettes & smart alias generator
 │   └── TrayIconManager.cs                  # Dual-state tray icon & quick-switch context menu
 └── docs/

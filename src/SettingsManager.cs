@@ -20,12 +20,16 @@ namespace AudioRoute
         private static string PortableDir =>
             Path.GetDirectoryName(Environment.ProcessPath) ?? AppContext.BaseDirectory;
 
-        private static string PortableSettingsPath => Path.Combine(PortableDir, "settings.json");
+        private static string PortableSettingsPath => Path.Combine(PortableDir, "audioroute-settings.json");
+
+        private static string LegacyPortableSettingsPath => Path.Combine(PortableDir, "settings.json");
 
         private static string FallbackAppDataDir =>
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AudioRoute");
 
-        private static string FallbackSettingsPath => Path.Combine(FallbackAppDataDir, "settings.json");
+        private static string FallbackSettingsPath => Path.Combine(FallbackAppDataDir, "audioroute-settings.json");
+
+        private static string LegacyFallbackSettingsPath => Path.Combine(FallbackAppDataDir, "settings.json");
 
         private static string LegacySwitcherSettingsPath =>
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SoundSwitcher", "settings.json");
@@ -41,13 +45,17 @@ namespace AudioRoute
         {
             if (IsDirectoryWritable(PortableDir))
             {
-                // One-time migration from legacy %APPDATA% settings if portable file does not exist yet
+                // One-time safe migration from legacy portable settings.json (verified AudioRoute schema) or %APPDATA%
                 try
                 {
                     if (!File.Exists(PortableSettingsPath))
                     {
-                        if (File.Exists(FallbackSettingsPath))
+                        if (File.Exists(LegacyPortableSettingsPath) && LooksLikeAudioRouteSettings(LegacyPortableSettingsPath))
+                            File.Copy(LegacyPortableSettingsPath, PortableSettingsPath, overwrite: false);
+                        else if (File.Exists(FallbackSettingsPath))
                             File.Copy(FallbackSettingsPath, PortableSettingsPath, overwrite: false);
+                        else if (File.Exists(LegacyFallbackSettingsPath))
+                            File.Copy(LegacyFallbackSettingsPath, PortableSettingsPath, overwrite: false);
                         else if (File.Exists(LegacySwitcherSettingsPath))
                             File.Copy(LegacySwitcherSettingsPath, PortableSettingsPath, overwrite: false);
                         else if (File.Exists(LegacyWidgetSettingsPath))
@@ -58,7 +66,50 @@ namespace AudioRoute
                 return PortableSettingsPath;
             }
 
+            try
+            {
+                Directory.CreateDirectory(FallbackAppDataDir);
+                if (!File.Exists(FallbackSettingsPath))
+                {
+                    if (File.Exists(LegacyFallbackSettingsPath))
+                        File.Copy(LegacyFallbackSettingsPath, FallbackSettingsPath, overwrite: false);
+                    else if (File.Exists(LegacySwitcherSettingsPath))
+                        File.Copy(LegacySwitcherSettingsPath, FallbackSettingsPath, overwrite: false);
+                    else if (File.Exists(LegacyWidgetSettingsPath))
+                        File.Copy(LegacyWidgetSettingsPath, FallbackSettingsPath, overwrite: false);
+                }
+            }
+            catch { }
+
             return FallbackSettingsPath;
+        }
+
+        internal static bool LooksLikeAudioRouteSettings(string filePath)
+        {
+            try
+            {
+                string raw = File.ReadAllText(filePath);
+                using var doc = JsonDocument.Parse(raw);
+                if (doc.RootElement.ValueKind != JsonValueKind.Object) return false;
+                foreach (var prop in doc.RootElement.EnumerateObject())
+                {
+                    if (prop.Name.Equals("PinnedApps", StringComparison.OrdinalIgnoreCase) ||
+                        prop.Name.Equals("HiddenOutputIds", StringComparison.OrdinalIgnoreCase) ||
+                        prop.Name.Equals("HiddenInputIds", StringComparison.OrdinalIgnoreCase) ||
+                        prop.Name.Equals("OutputOrder", StringComparison.OrdinalIgnoreCase) ||
+                        prop.Name.Equals("InputOrder", StringComparison.OrdinalIgnoreCase) ||
+                        prop.Name.Equals("DeviceAliases", StringComparison.OrdinalIgnoreCase) ||
+                        prop.Name.Equals("AutoCollapseApps", StringComparison.OrdinalIgnoreCase))
+                    {
+                        return true;
+                    }
+                }
+                return false;
+            }
+            catch
+            {
+                return false;
+            }
         }
 
         private static bool IsDirectoryWritable(string dir)
@@ -123,15 +174,30 @@ namespace AudioRoute
             return "Auto";
         }
 
+        private static readonly object SaveLock = new object();
+
         public static void Save(WidgetSettings settings)
         {
             try
             {
-                string path = ActiveSettingsPath;
-                string? dir = Path.GetDirectoryName(path);
-                if (!string.IsNullOrWhiteSpace(dir)) Directory.CreateDirectory(dir);
-                string json = JsonSerializer.Serialize(settings, JsonOptions);
-                File.WriteAllText(path, json);
+                lock (SaveLock)
+                {
+                    string path = ActiveSettingsPath;
+                    string? dir = Path.GetDirectoryName(path);
+                    if (!string.IsNullOrWhiteSpace(dir)) Directory.CreateDirectory(dir);
+                    string json = JsonSerializer.Serialize(settings, JsonOptions);
+                    string tmpPath = path + "." + Environment.ProcessId + "." + Guid.NewGuid().ToString("N").Substring(0, 6) + ".tmp";
+                    try
+                    {
+                        File.WriteAllText(tmpPath, json);
+                        File.Move(tmpPath, path, overwrite: true);
+                    }
+                    catch
+                    {
+                        try { if (File.Exists(tmpPath)) File.Delete(tmpPath); } catch { }
+                        throw;
+                    }
+                }
             }
             catch { }
         }
