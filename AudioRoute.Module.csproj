@@ -10,7 +10,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AssemblyName>AudioRoute.Module</AssemblyName>
     <RootNamespace>AudioRoute</RootNamespace>
-    <Version>2.9.1</Version>
+    <Version>2.9.2</Version>
     <Description>SnapDeck native widget module for AudioRoute (system audio routing and per-app volume).</Description>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>

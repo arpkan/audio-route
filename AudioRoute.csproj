@@ -12,7 +12,7 @@
     <RootNamespace>AudioRoute</RootNamespace>
     <AssemblyTitle>AudioRoute</AssemblyTitle>
     <Product>AudioRoute</Product>
-    <Version>2.9.1</Version>
+    <Version>2.9.2</Version>
     <ApplicationIcon>assets\audioroute.ico</ApplicationIcon>
     <Description>Lightweight native Windows 11 floating widget for 1-tap system audio switching and per-app output/input routing.</Description>
     <RuntimeIdentifiers>win-arm64;win-x64</RuntimeIdentifiers>

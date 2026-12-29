@@ -35,6 +35,7 @@ namespace AudioRoute
 
         public event Action<int, string?, string?, bool>? EmbeddedBadgeChanged;
         public event Action? EmbeddedCloseSettingsRequested;
+        public event Action<string, string?, Action?, int>? EmbeddedToastRequested;
 
         private readonly DispatcherTimer _pollTimer;
         private DispatcherTimer? _toastTimer;
@@ -691,32 +692,48 @@ namespace AudioRoute
             // General toggles card (Fluent pill toggle switches)
             stack.Children.Add(BuildGeneralTogglesCard());
 
-            // UI Size (Per-Monitor Scale) card
-            stack.Children.Add(BuildUiScaleCard());
+            if (!_isEmbeddedHost)
+            {
+                // UI Size (Per-Monitor Scale) card
+                stack.Children.Add(BuildUiScaleCard());
 
-            // Appearance (Theme Sync) card
-            stack.Children.Add(BuildAppearanceCard());
+                // Appearance (Theme Sync) card
+                stack.Children.Add(BuildAppearanceCard());
 
-            // Bottom utility buttons
-            var btnRow = new Grid { Margin = new Thickness(0, 2, 0, 0) };
-            btnRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-            btnRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(8) });
-            btnRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                // Bottom utility buttons
+                var btnRow = new Grid { Margin = new Thickness(0, 2, 0, 0) };
+                btnRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                btnRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(8) });
+                btnRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 
-            var resetLbl = new TextBlock { Text = "Reset Position & Size", FontSize = 11.5 };
-            BindRes(resetLbl, TextBlock.ForegroundProperty, "BrushTextPrimary");
-            var resetBtn = CreateStyledButton(resetLbl, new Thickness(8, 6, 8, 6), 7);
-            resetBtn.Click += (_, _) => ResetPositionAndSize(showToast: true);
-            btnRow.Children.Add(resetBtn);
+                var resetLbl = new TextBlock { Text = "Reset Position & Size", FontSize = 11.5 };
+                BindRes(resetLbl, TextBlock.ForegroundProperty, "BrushTextPrimary");
+                var resetBtn = CreateStyledButton(resetLbl, new Thickness(8, 6, 8, 6), 7);
+                resetBtn.Click += (_, _) => ResetPositionAndSize(showToast: true);
+                btnRow.Children.Add(resetBtn);
 
-            var quitLbl = new TextBlock { Text = "Quit App", FontSize = 11.5, FontWeight = FontWeights.Medium };
-            BindRes(quitLbl, TextBlock.ForegroundProperty, "BrushError");
-            var quitBtn = CreateStyledButton(quitLbl, new Thickness(8, 6, 8, 6), 7);
-            quitBtn.Click += (_, _) => QuitApp();
-            Grid.SetColumn(quitBtn, 2);
-            btnRow.Children.Add(quitBtn);
+                var quitLbl = new TextBlock { Text = "Quit App", FontSize = 11.5, FontWeight = FontWeights.Medium };
+                BindRes(quitLbl, TextBlock.ForegroundProperty, "BrushError");
+                var quitBtn = CreateStyledButton(quitLbl, new Thickness(8, 6, 8, 6), 7);
+                quitBtn.Click += (_, _) => QuitApp();
+                Grid.SetColumn(quitBtn, 2);
+                btnRow.Children.Add(quitBtn);
 
-            stack.Children.Add(btnRow);
+                stack.Children.Add(btnRow);
+            }
+            else
+            {
+                var hostNote = new TextBlock
+                {
+                    Text = "Window behavior, appearance, hotkeys, and UI size are managed in SnapDeck Settings.",
+                    FontSize = 10.5,
+                    TextWrapping = TextWrapping.Wrap,
+                    Margin = new Thickness(2, 2, 2, 0)
+                };
+                BindRes(hostNote, TextBlock.ForegroundProperty, "BrushTextSecondary");
+                stack.Children.Add(hostNote);
+            }
+
             container.Child = stack;
             return container;
         }
@@ -926,6 +943,12 @@ namespace AudioRoute
             _chkCompact.Checked += (_, _) => { if (!_updatingUi) SetCompactMode(true, showToast: true); };
             _chkCompact.Unchecked += (_, _) => { if (!_updatingUi) SetCompactMode(false, showToast: true); };
             stack.Children.Add(_chkCompact);
+
+            if (_isEmbeddedHost)
+            {
+                card.Child = stack;
+                return card;
+            }
 
             var compactDivider = new Border { Height = 1, Margin = new Thickness(0, 7, 0, 7) };
             BindRes(compactDivider, Border.BackgroundProperty, "BrushSectionBorder");
@@ -3729,6 +3752,12 @@ namespace AudioRoute
 
         private void ShowToast(string message)
         {
+            if (_isEmbeddedHost && EmbeddedToastRequested != null)
+            {
+                _pendingUndo = null;
+                EmbeddedToastRequested.Invoke(message, null, null, 2300);
+                return;
+            }
             EnsureToastTimer();
             _pendingUndo = null;
             _toastUndoBtn.Visibility = Visibility.Collapsed;
@@ -4295,7 +4324,7 @@ namespace AudioRoute
                 Content = bodyStack
             };
 
-            _embeddedMainHost = new Grid { LayoutTransform = _uiScale };
+            _embeddedMainHost = new Grid();
             System.Windows.Documents.TextElement.SetFontFamily(_embeddedMainHost, UiFont);
             _embeddedMainHost.Children.Add(scroll);
             _embeddedMainHost.Children.Add(_toastBorder);
@@ -4312,7 +4341,7 @@ namespace AudioRoute
             _settingsView.Visibility = Visibility.Visible;
             RenderSettingsDeviceLists();
 
-            _embeddedSettingsHost = new Border { Child = _settingsView, LayoutTransform = _uiScale };
+            _embeddedSettingsHost = new Border { Child = _settingsView };
             ThemePalette.ApplyToResources(_embeddedSettingsHost.Resources, _isLightTheme);
             return _embeddedSettingsHost;
         }
