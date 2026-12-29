@@ -89,6 +89,8 @@ Grab the latest standalone binary from [**GitHub Releases**](https://github.com/
 
 Place `AudioRoute.exe` in any writable folder and run it. Settings are saved automatically beside the executable in `audioroute-settings.json`.
 
+**Uninstall:** Turn off *Start with Windows* in Settings (if enabled), quit AudioRoute from the tray icon, and delete `AudioRoute.exe` and `audioroute-settings.json`.
+
 ### Option 2: Build from Source
 Requires [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) on Windows:
 
@@ -132,8 +134,14 @@ audio-route/
 ```
 
 ### Companion Apps
-- [**CamTune**](https://github.com/arpkan/cam-tune) — Sibling Windows 11 floating widget for live webcam control (focus, exposure, white balance, presets, auto-restore, and zero-shift live preview).
-- [**CalQuick**](https://github.com/arpkan/cal-quick) — Sibling Windows 11 floating Month calendar widget with natural-text quick-add, zero-shift Day Agenda, 2-way Outlook.com + Google Calendar sync, and zero-OAuth Public Holidays & `.ics` feeds.
+- [**CamTune**](https://github.com/arpkan/cam-tune) — Sibling Windows 11 floating widget for live webcam control (focus, exposure, white balance, presets, auto-restore, and side-docked live preview).
+- [**CalQuick**](https://github.com/arpkan/cal-quick) — Sibling Windows 11 floating Month calendar widget with natural-text quick-add, side-docked Day Agenda, 2-way Outlook.com + Google Calendar sync, and zero-OAuth Public Holidays & `.ics` feeds.
+
+---
+
+## Code Signing
+
+Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/). See [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md) for signing scope, release approval roles, and privacy details.
 
 ---
 
