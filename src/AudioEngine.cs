@@ -39,7 +39,7 @@ namespace AudioRoute
             {
                 try
                 {
-                    _enumerator = (IMMDeviceEnumerator)new DeviceEnumeratorCom();
+                    _enumerator = ComActivator.CreateUnique<IMMDeviceEnumerator>(ComActivator.ClsidMMDeviceEnumerator);
                     _deviceSink = new DeviceNotificationSink(this);
                     Marshal.ThrowExceptionForHR(_enumerator.RegisterEndpointNotificationCallback(_deviceSink));
                     _policyConfig = new AudioPolicyConfig();
@@ -137,7 +137,7 @@ namespace AudioRoute
         public void SetSystemDefault(string deviceId)
         {
             if (string.IsNullOrWhiteSpace(deviceId)) return;
-            var policy = (IPolicyConfig)new PolicyConfigCom();
+            var policy = ComActivator.CreateUnique<IPolicyConfig>(ComActivator.ClsidPolicyConfig);
             try
             {
                 Marshal.ThrowExceptionForHR(policy.SetDefaultEndpoint(deviceId, ERole.Console));
@@ -146,7 +146,7 @@ namespace AudioRoute
             }
             finally
             {
-                Marshal.ReleaseComObject(policy);
+                Marshal.FinalReleaseComObject(policy);
             }
             RebindSystemVolumeSinks();
         }
@@ -550,8 +550,8 @@ namespace AudioRoute
                 if (vol != null && sink != null) vol.UnregisterControlChangeNotify(sink);
             }
             catch { }
-            if (vol != null) { try { Marshal.ReleaseComObject(vol); } catch { } vol = null; }
-            if (device != null) { try { Marshal.ReleaseComObject(device); } catch { } device = null; }
+            if (vol != null) { try { Marshal.FinalReleaseComObject(vol); } catch { } vol = null; }
+            if (device != null) { try { Marshal.FinalReleaseComObject(device); } catch { } device = null; }
             sink = null;
         }
 
@@ -572,7 +572,7 @@ namespace AudioRoute
                 }
                 if (_enumerator != null)
                 {
-                    try { Marshal.ReleaseComObject(_enumerator); } catch { }
+                    try { Marshal.FinalReleaseComObject(_enumerator); } catch { }
                     _enumerator = null;
                 }
             }

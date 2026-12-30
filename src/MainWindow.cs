@@ -171,6 +171,9 @@ namespace AudioRoute
 
         // Main audio view (v2.3: Side-by-side 2-column Out | In System Default card)
         private StackPanel _mainAudioView = null!;
+        private Border _sysDefaultCard = null!;
+        private Grid _focusAppsHeader = null!;
+        private bool _embeddedCompactMode;
         private UniformGrid _sysOutChipsPanel = null!;
         private UniformGrid _sysInChipsPanel = null!;
         private Grid _sysOutSliderRow = null!;
@@ -541,8 +544,10 @@ namespace AudioRoute
 
             // 2C. Main Audio View
             _mainAudioView = new StackPanel();
-            _mainAudioView.Children.Add(BuildSystemDefaultCard());
-            _mainAudioView.Children.Add(BuildFocusAppsHeader());
+            _sysDefaultCard = BuildSystemDefaultCard();
+            _mainAudioView.Children.Add(_sysDefaultCard);
+            _focusAppsHeader = BuildFocusAppsHeader();
+            _mainAudioView.Children.Add(_focusAppsHeader);
 
             _routingHintPanel = BuildRoutingHintPanel();
             _routingHintPanel.Visibility = Visibility.Collapsed;
@@ -4353,6 +4358,28 @@ namespace AudioRoute
             if (_embeddedMainHost != null) ThemePalette.ApplyToResources(_embeddedMainHost.Resources, isLight);
             if (_embeddedSettingsHost != null) ThemePalette.ApplyToResources(_embeddedSettingsHost.Resources, isLight);
             ApplyThemeVisuals();
+        }
+
+        internal void SetEmbeddedCompactMode(bool isCompact)
+        {
+            if (!_isEmbeddedHost) return;
+            _embeddedCompactMode = isCompact;
+            if (isCompact && _addPickerOpen)
+            {
+                _addPickerOpen = false;
+                _addAppPicker.Visibility = Visibility.Collapsed;
+                _mainAudioView.Visibility = Visibility.Visible;
+            }
+            if (_focusAppsHeader != null)
+                _focusAppsHeader.Visibility = isCompact ? Visibility.Collapsed : Visibility.Visible;
+            if (_focusAppsPanel != null)
+                _focusAppsPanel.Visibility = isCompact ? Visibility.Collapsed : Visibility.Visible;
+            if (_routingHintPanel != null)
+                _routingHintPanel.Visibility = isCompact
+                    ? Visibility.Collapsed
+                    : (_routingHintOpen ? Visibility.Visible : Visibility.Collapsed);
+            if (_sysDefaultCard != null)
+                _sysDefaultCard.Margin = isCompact ? new Thickness(0) : new Thickness(0, 0, 0, 10);
         }
 
         internal void InvokeEmbeddedHeaderPillClick() =>

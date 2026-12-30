@@ -72,6 +72,39 @@ namespace AudioRoute
     [ComImport, Guid("870AF99C-171D-4F9E-AF0D-E63DF40C2BC9")]
     internal class PolicyConfigCom { }
 
+    internal static class ComActivator
+    {
+        internal static readonly Guid ClsidMMDeviceEnumerator = new Guid("BCDE0395-E52F-467C-8E3D-C4579291692E");
+        internal static readonly Guid ClsidPolicyConfig = new Guid("870AF99C-171D-4F9E-AF0D-E63DF40C2BC9");
+
+        [DllImport("ole32.dll")]
+        private static extern int CoCreateInstance(
+            ref Guid rclsid,
+            IntPtr pUnkOuter,
+            uint dwClsContext,
+            ref Guid riid,
+            out IntPtr ppv);
+
+        /// <summary>
+        /// Creates a COM object wrapped in a unique RCW bound to the current AssemblyLoadContext,
+        /// avoiding InvalidCastException when a collectible plugin DLL is reloaded inside SnapDeck.
+        /// </summary>
+        internal static T CreateUnique<T>(Guid clsid) where T : class
+        {
+            Guid iid = typeof(T).GUID;
+            int hr = CoCreateInstance(ref clsid, IntPtr.Zero, CoreAudioInterop.ClsCtxAll, ref iid, out IntPtr unk);
+            Marshal.ThrowExceptionForHR(hr);
+            try
+            {
+                return (T)Marshal.GetUniqueObjectForIUnknown(unk);
+            }
+            finally
+            {
+                Marshal.Release(unk);
+            }
+        }
+    }
+
     [ComImport, Guid("A95664D2-9614-4F35-A746-DE8DB63617E6")]
     [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     internal interface IMMDeviceEnumerator
