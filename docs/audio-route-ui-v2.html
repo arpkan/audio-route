@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AudioRoute — UI Design v2.6</title>
+  <title>AudioRoute — UI Design v2.7</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     :root {
@@ -189,6 +189,14 @@
       outline-offset: -1px;
     }
 
+    /* v2.7: icon row for apps that are not pinned */
+    .app-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: 5px; }
+    .app-tile { position: relative; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 8px; cursor: pointer; }
+    .app-tile svg { width: 20px; height: 20px; }
+    .app-tile .tile-dot { position: absolute; width: 6px; height: 6px; border-radius: 999px; bottom: 3px; }
+    .app-tile.drag-over { outline: 1.5px solid var(--w-accent); outline-offset: -1px; }
+    .app-tile:focus-visible { outline: 2px solid var(--w-accent); outline-offset: 1px; }
+
     @keyframes toastIn {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
@@ -239,14 +247,14 @@
     <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[var(--border)]">
       <div class="space-y-1.5">
         <div class="flex flex-wrap items-center gap-2">
-          <h1 class="text-lg font-semibold text-[var(--foreground)]">AudioRoute — Interactive UI Design (v2.6)</h1>
+          <h1 class="text-lg font-semibold text-[var(--foreground)]">AudioRoute — Interactive UI Design (v2.7)</h1>
           <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--primary)]">Resizable · Side-by-Side · 1-Tap Icons</span>
         </div>
         <p class="text-xs text-[var(--muted-foreground)]">
           Ultra-compact, <strong class="text-[var(--foreground)]">freely resizable</strong> floating audio widget with a <strong class="text-[var(--foreground)]">side-by-side Out | In System Default card</strong>, <strong class="text-[var(--foreground)]">1-tap short alias buttons</strong>, <strong class="text-[var(--foreground)]">Speaker/Mic &amp; Monitor icons</strong>, inline Focus App volume, and 3-action header.
         </p>
         <div class="flex flex-wrap items-center gap-2 pt-0.5">
-          <a href="./audio-route-spec-v2.html" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">Specification v2.6 →</a>
+          <a href="./audio-route-spec-v2.html" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">Specification v2.9 →</a>
           <a href="./bug-fix-log.html" class="text-xs text-[var(--primary)] hover:underline">Changes &amp; Fixes Log</a>
           <span class="text-xs text-[var(--muted-foreground)]">·</span>
           <a href="./qa-test-report-v2.2.html" class="text-xs text-[var(--primary)] hover:underline">QA Report v2.2</a>
@@ -294,6 +302,15 @@
               <button onclick="setCardPreset(560, null)" class="size-preset-btn px-2 py-0.5 rounded text-xs border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] transition cursor-pointer" data-preset="wide">560 Wide (1-Row)</button>
               <button onclick="setCardPreset(380, 290)" class="size-preset-btn px-2 py-0.5 rounded text-xs border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] transition cursor-pointer" data-preset="short">Short Scroll</button>
               <span id="height-readout" class="font-mono text-xs px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]"></span>
+            </div>
+          </div>
+
+          <!-- v2.7: compare the icon row with the old list -->
+          <div class="w-full flex flex-wrap items-center justify-center gap-2 text-xs">
+            <span class="text-[var(--muted-foreground)]">App list:</span>
+            <div class="inline-flex rounded-xl p-1 bg-[var(--card)] border border-[var(--border)]">
+              <button id="layout-icons" onclick="setLayout('icons')" class="px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer">Icon row</button>
+              <button id="layout-list" onclick="setLayout('list')" class="px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer">Old list</button>
             </div>
           </div>
 
@@ -422,11 +439,15 @@
     <footer class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-2.5">
       <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
         <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Document Change Log</h2>
-        <span class="text-xs text-[var(--muted-foreground)]">Current: v2.6</span>
+        <span class="text-xs text-[var(--muted-foreground)]">Current: v2.7</span>
       </div>
       <div class="space-y-2 text-xs">
         <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
-          <span class="font-mono font-semibold text-[var(--primary)] shrink-0">v2.6 · 2026-12-27</span>
+          <span class="font-mono font-semibold text-[var(--primary)] shrink-0">v2.7 · 2026-12-30</span>
+          <span class="text-[var(--muted-foreground)]">The app list is now <strong class="text-[var(--foreground)]">pinned cards plus an icon row</strong>. Pinned apps keep their full card at the top. Every other app is one icon, and clicking it opens that app's buttons below the row, one app at a time. A switch above the widget compares it with the old list.</span>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
+          <span class="font-mono font-semibold text-[var(--muted-foreground)] shrink-0">v2.6 · 2026-12-27</span>
           <span class="text-[var(--muted-foreground)]">Standardized header action buttons to <strong class="text-[var(--foreground)]">32×32 px</strong> with the <strong class="text-[var(--foreground)]">smooth 8-tooth rounded Fluent gear</strong> icon across the AudioRoute, CamTune, and CalQuick suite.</span>
         </div>
         <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
@@ -464,7 +485,9 @@
       spotify: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#1DB954"/><path d="M7.2 9.6c3.2-1 6.9-.7 9.8.8M8 12.6c2.6-.8 5.5-.6 7.9.6M8.7 15.4c2-.5 4.2-.4 6 .5" fill="none" stroke="#121212" stroke-width="1.6" stroke-linecap="round"/></svg>`,
       chrome: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#FBBC05"/><path d="M12 2a10 10 0 0 1 9.1 5.8H12A4.2 4.2 0 0 0 8.3 10L4.2 4.9A10 10 0 0 1 12 2z" fill="#EA4335"/><path d="M12 22a10 10 0 0 1-7.8-17.1L8.3 10a4.2 4.2 0 0 0 3.7 6.2l-2.6 5.4A10 10 0 0 0 12 22z" fill="#34A853"/><circle cx="12" cy="12" r="4.5" fill="#FFFFFF"/><circle cx="12" cy="12" r="3.4" fill="#4285F4"/></svg>`,
       zoom: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" fill="#2D8CFF"/><rect x="5.5" y="8.5" width="9" height="7" rx="1.6" fill="#FFFFFF"/><path d="M15.5 10.6l3.2-2v6.8l-3.2-2v-2.8z" fill="#FFFFFF"/></svg>`,
-      slack: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" fill="#4A154B"/><rect x="6" y="10" width="4.5" height="2.2" rx="1.1" fill="#36C5F0"/><rect x="10" y="6" width="2.2" height="4.5" rx="1.1" fill="#2EB67D"/><rect x="13.5" y="11.8" width="4.5" height="2.2" rx="1.1" fill="#ECB22E"/><rect x="11.8" y="13.5" width="2.2" height="4.5" rx="1.1" fill="#E01E5A"/></svg>`
+      slack: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" fill="#4A154B"/><rect x="6" y="10" width="4.5" height="2.2" rx="1.1" fill="#36C5F0"/><rect x="10" y="6" width="2.2" height="4.5" rx="1.1" fill="#2EB67D"/><rect x="13.5" y="11.8" width="4.5" height="2.2" rx="1.1" fill="#ECB22E"/><rect x="11.8" y="13.5" width="2.2" height="4.5" rx="1.1" fill="#E01E5A"/></svg>`,
+      recorder: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" fill="#0F6CBD"/><rect x="9.5" y="5.5" width="5" height="8.5" rx="2.5" fill="#FFFFFF"/><path d="M7.5 11.5a4.5 4.5 0 0 0 9 0M12 16v2.5" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round"/></svg>`,
+      phone: `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" fill="#16A34A"/><path d="M8.2 6.5l1.8 3-1.3 1.4a8 8 0 0 0 4.4 4.4l1.4-1.3 3 1.8c-.2 1.500-1.300 2.200-2.600 2.100C10.500 17.500 6.500 13.500 6.100 9.100 6 7.800 6.700 6.700 8.200 6.500z" fill="#FFFFFF"/></svg>`
     };
 
     const SVG = {
@@ -486,6 +509,20 @@
     };
 
     const CALLOUTS = [
+      {
+        id: 'icon-row',
+        tag: 'Spec §3.2',
+        title: 'Icon Row for Occasional Apps',
+        desc: 'Every app that is not pinned is one icon. Click it to open its Speaker & Mic buttons below the row, click another to switch, click again to close. Blue dot = own device set, green dot = playing. Offline icons stay clear enough to recognize.',
+        action: () => { state.view = 'main'; state.layout = 'icons'; state.openApp = state.openApp === 'teams' ? 'zoom' : 'teams'; render(); }
+      },
+      {
+        id: 'pin-app',
+        tag: 'Spec §3.2',
+        title: 'Pin the Apps You Use Most',
+        desc: 'Pinned apps stay at the top as a full card with mute one click away. Use the pin button on any open app to move it up or back into the icon row.',
+        action: () => { state.view = 'main'; state.layout = 'icons'; togglePinApp('spotify'); }
+      },
       {
         id: 'free-resize',
         tag: 'Spec §2.1',
@@ -532,8 +569,8 @@
       {
         id: 'collapsed',
         tag: 'Spec §3.2',
-        title: '1-Line Collapsed Focus App Cards',
-        desc: 'Tap any app name to collapse into a single 34 px strip showing its active Out/In aliases plus a 1-tap mute button when playing.',
+        title: '1-Line Collapsed App Cards',
+        desc: 'Tap a card\'s app name to collapse it into a single 34 px strip showing its active Out/In aliases plus a 1-tap mute button when playing.',
         action: () => {
           state.view = 'main'; state.compact = false;
           state.pinnedApps.forEach(a => { if (a.id === 'spotify') a.collapsed = true; if (a.id === 'firefox') a.collapsed = true; });
@@ -586,6 +623,8 @@
         lastRemoved: null,
         showRoutingTip: false,
         dragIndex: null,
+        layout: 'icons',   // 'icons' = current app, 'list' = up to v2.6
+        openApp: null,     // the one app opened from the icon row
         cardWidth: 380,
         cardHeight: null,
         outputs: [
@@ -607,13 +646,18 @@
           { id: 'teams', name: 'Teams', exe: 'ms-teams.exe', icon: ICONS.teams, running: false, playing: false },
           { id: 'chrome', name: 'Chrome', exe: 'chrome.exe', icon: ICONS.chrome, running: true, playing: false },
           { id: 'zoom', name: 'Zoom', exe: 'Zoom.exe', icon: ICONS.zoom, running: true, playing: false },
-          { id: 'slack', name: 'Slack', exe: 'slack.exe', icon: ICONS.slack, running: false, playing: false }
+          { id: 'slack', name: 'Slack', exe: 'slack.exe', icon: ICONS.slack, running: false, playing: false },
+          { id: 'recorder', name: 'Voice Recorder', exe: 'VoiceRecorder.exe', icon: ICONS.recorder, running: false, playing: false },
+          { id: 'phone', name: 'Phone Link', exe: 'PhoneExperienceHost.exe', icon: ICONS.phone, running: false, playing: false }
         ],
         system: { out: 'mm1', in: 'wireless', outVol: 45, inVol: 82, outMuted: false, inMuted: false },
         pinnedApps: [
-          { id: 'firefox', out: 'bt700', in: 'bt700_mic', vol: 80, muted: false, collapsed: false },
-          { id: 'spotify', out: 'default', in: 'default', vol: 65, muted: false, collapsed: true },
-          { id: 'teams', out: 'sync20', in: 'sync20_mic', vol: 100, muted: false, collapsed: false }
+          { id: 'firefox', out: 'default', in: 'default', vol: 80, muted: false, collapsed: true, pinned: true },
+          { id: 'teams', out: 'sync20', in: 'sync20_mic', vol: 100, muted: false, collapsed: false, pinned: false },
+          { id: 'zoom', out: 'bt700', in: 'bt700_mic', vol: 100, muted: false, collapsed: false, pinned: false },
+          { id: 'recorder', out: 'default', in: 'wireless', vol: 100, muted: false, collapsed: true, pinned: false },
+          { id: 'spotify', out: 'default', in: 'default', vol: 65, muted: false, collapsed: true, pinned: false },
+          { id: 'slack', out: 'default', in: 'default', vol: 100, muted: false, collapsed: true, pinned: false }
         ]
       };
     }
@@ -885,6 +929,28 @@
       render();
     }
 
+    function setLayout(layout) {
+      state.layout = layout;
+      state.view = 'main';
+      render();
+    }
+
+    function toggleOpenApp(id) {
+      state.openApp = state.openApp === id ? null : id;
+      render();
+    }
+
+    function togglePinApp(id) {
+      const app = state.pinnedApps.find(a => a.id === id);
+      const meta = state.catalog.find(c => c.id === id);
+      if (!app) return;
+      app.pinned = !app.pinned;
+      app.collapsed = true;
+      if (state.openApp === id) state.openApp = null;
+      render();
+      showToast(app.pinned ? `${meta.name} pinned to the top` : `${meta.name} moved to the icon row`);
+    }
+
     function toggleAppMute(id) {
       const app = state.pinnedApps.find(a => a.id === id);
       if (!app) return;
@@ -905,6 +971,7 @@
       const [removed] = state.pinnedApps.splice(idx, 1);
       const meta = state.catalog.find(c => c.id === id);
       state.lastRemoved = { app: removed, index: idx };
+      if (state.openApp === id) state.openApp = null;
       render();
       showToast(`Removed ${meta.name} (route reset)`, true);
     }
@@ -922,7 +989,8 @@
     function addApp(id) {
       if (state.pinnedApps.some(a => a.id === id)) return;
       const meta = state.catalog.find(c => c.id === id);
-      state.pinnedApps.push({ id, out: 'default', in: 'default', vol: 100, muted: false, collapsed: false });
+      state.pinnedApps.push({ id, out: 'default', in: 'default', vol: 100, muted: false, collapsed: false, pinned: false });
+      state.openApp = id;
       state.view = 'main';
       state.searchQuery = '';
       render();
@@ -969,6 +1037,11 @@
       e.preventDefault();
       el.classList.remove('drag-over');
       if (state.dragIndex === null || state.dragIndex === targetIdx) return;
+      // Icon row: dragging reorders within its own group; the pin button moves apps between groups
+      if (state.layout === 'icons' && state.pinnedApps[state.dragIndex].pinned !== state.pinnedApps[targetIdx].pinned) {
+        state.dragIndex = null;
+        return;
+      }
       const [moved] = state.pinnedApps.splice(state.dragIndex, 1);
       state.pinnedApps.splice(targetIdx, 0, moved);
       state.dragIndex = null;
@@ -1152,12 +1225,51 @@
 
       const cards = state.pinnedApps.length === 0
         ? `<div class="rounded-[10px] p-2.5 text-xs" style="background:var(--w-section);border:1px solid var(--w-section-border);color:var(--w-muted);">No Focus Apps pinned yet. Click <strong>+ Add App</strong> to route apps with 1-tap buttons.</div>`
-        : state.pinnedApps.map((app, i) => renderFocusCard(app, i)).join('');
+        : (state.layout === 'icons'
+          ? renderIconLayout()
+          : state.pinnedApps.map((app, i) => renderFocusCard(app, i)).join(''));
 
       return sysCard + focusHdr + `<div class="space-y-1.5">${cards}</div>`;
     }
 
+    function renderIconLayout() {
+      const pinned = state.pinnedApps.filter(a => a.pinned);
+      const others = state.pinnedApps.filter(a => !a.pinned);
+      const open = others.find(a => a.id === state.openApp);
+      const card = a => renderFocusCard(a, state.pinnedApps.indexOf(a));
+      const row = others.length === 0 ? '' : `
+        <div class="app-tiles pt-0.5">${others.map(a => renderAppTile(a, state.pinnedApps.indexOf(a))).join('')}</div>`;
+      return pinned.map(card).join('') + row + (open ? card(open) : '');
+    }
+
+    function renderAppTile(app, index) {
+      const meta = state.catalog.find(c => c.id === app.id);
+      const open = state.openApp === app.id;
+      const isCustom = app.out !== 'default' || app.in !== 'default';
+      const name = (flow, id) => id === 'default' ? 'Default' : deviceAlias(flow, id);
+      const status = meta.playing ? 'Playing' : (meta.running ? 'Idle' : 'Offline');
+      const tip = `${meta.name} · ${status}\nSpeaker: ${name('out', app.out)}\nMic: ${name('in', app.in)}`;
+      return `
+        <button draggable="true"
+          ondragstart="onCardDragStart(event, ${index})"
+          ondragover="onCardDragOver(event, this)"
+          ondragleave="onCardDragLeave(this)"
+          ondrop="onCardDrop(event, ${index}, this)"
+          ondragend="onCardDragEnd()"
+          onclick="toggleOpenApp('${app.id}')" data-app="${app.id}" title="${tip}" aria-label="${tip}" aria-expanded="${open}"
+          class="app-tile btn-semantic"
+          style="background:${open ? 'var(--w-accent-bg)' : 'var(--w-section)'};border:1px solid ${open ? 'var(--w-accent)' : 'var(--w-section-border)'};">
+          <span style="${meta.running ? '' : 'opacity:0.8;'}">${meta.icon}</span>
+          ${isCustom ? '<span class="tile-dot" style="left:3px;background:var(--w-accent);"></span>' : ''}
+          ${meta.playing ? '<span class="tile-dot playing-dot" style="right:3px;background:var(--w-success);"></span>' : ''}
+        </button>
+      `;
+    }
+
     function renderFocusCard(app, index) {
+      const icons = state.layout === 'icons';
+      const fromRow = icons && !app.pinned;              // opened from the icon row: always expanded, click closes it
+      const collapsed = fromRow ? false : app.collapsed;
       const meta = state.catalog.find(c => c.id === app.id);
       const isCustom = app.out !== 'default' || app.in !== 'default';
       const isOffline = !meta.running;
@@ -1176,7 +1288,7 @@
 
       // Right-hand inline playback control on the header row!
       let rightInlineCtrl = '';
-      if (app.collapsed) {
+      if (collapsed) {
         const outAl = app.out === 'default' ? deviceAlias('out', state.system.out) : deviceAlias('out', app.out);
         const inAl = app.in === 'default' ? deviceAlias('in', state.system.in) : deviceAlias('in', app.in);
         const routeChip = (app.out === 'default' && app.in === 'default')
@@ -1213,7 +1325,7 @@
         `;
       }
 
-      const expandedRows = app.collapsed ? '' : `
+      const expandedRows = collapsed ? '' : `
         <div class="space-y-1 pt-1.5">
           <div class="flex items-center gap-1.5">
             <span class="w-5 flex items-center justify-center shrink-0" style="color:var(--w-accent);" title="App Output device">${SVG.speaker}</span>
@@ -1227,7 +1339,7 @@
       `;
 
       return `
-        <div draggable="true"
+        <div draggable="${!fromRow}"
           ondragstart="onCardDragStart(event, ${index})"
           ondragover="onCardDragOver(event, this)"
           ondragleave="onCardDragLeave(this)"
@@ -1236,16 +1348,19 @@
           class="app-card rounded-[10px] px-2 py-1.5 transition"
           style="background:var(--w-section);border:1px solid var(--w-section-border);${customStripe}">
           <div class="flex items-center gap-1">
-            <span class="w-4 h-6 flex items-center justify-center text-xs cursor-grab active:cursor-grabbing shrink-0" style="color:var(--w-muted);" title="Drag to reorder">⋮⋮</span>
-            <button onclick="toggleAppCollapse('${app.id}')"
-              title="${app.collapsed ? 'Tap to expand quick buttons' : 'Tap to collapse to 1 line'}"
+            ${fromRow ? '' : `<span class="w-4 h-6 flex items-center justify-center text-xs cursor-grab active:cursor-grabbing shrink-0" style="color:var(--w-muted);" title="Drag to reorder">⋮⋮</span>`}
+            <button onclick="${fromRow ? 'toggleOpenApp' : 'toggleAppCollapse'}('${app.id}')"
+              title="${fromRow ? 'Tap to close' : collapsed ? 'Tap to expand quick buttons' : 'Tap to collapse to 1 line'}"
               class="btn-semantic flex-1 min-w-0 flex items-center gap-1.5 px-1 py-0.5 rounded-md cursor-pointer text-left">
               <span class="shrink-0" style="${isOffline ? 'filter:grayscale(0.75);opacity:0.55;' : ''}">${meta.icon}</span>
               <span class="text-xs font-semibold truncate" style="color:var(--w-text);">${meta.name}</span>
               ${statusDot}
-              <span class="shrink-0" style="color:var(--w-muted);">${app.collapsed ? SVG.chevRight : SVG.chevDown}</span>
+              <span class="shrink-0" style="color:var(--w-muted);">${collapsed ? SVG.chevRight : SVG.chevDown}</span>
             </button>
             ${rightInlineCtrl}
+            ${icons ? `<button onclick="togglePinApp('${app.id}')" title="${app.pinned ? 'Unpin: move to the icon row' : 'Pin to the top'}" aria-label="${app.pinned ? 'Unpin' : 'Pin'} ${meta.name}" aria-pressed="${!!app.pinned}"
+              class="btn-semantic w-6 h-6 rounded-md flex items-center justify-center shrink-0 cursor-pointer"
+              style="color:${app.pinned ? 'var(--w-accent)' : 'var(--w-muted)'};">${SVG.pin}</button>` : ''}
             <button onclick="removeApp('${app.id}')" title="Remove ${meta.name} from Focus Apps"
               class="btn-semantic w-6 h-6 rounded-md flex items-center justify-center text-xs shrink-0 cursor-pointer"
               style="color:var(--w-muted);">✕</button>
@@ -1539,6 +1654,13 @@
       const lBtn = document.getElementById('theme-light');
       dBtn.className = `px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${state.widgetTheme === 'dark' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}`;
       lBtn.className = `px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${state.widgetTheme === 'light' ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}`;
+
+      ['icons', 'list'].forEach(l => {
+        const on = state.layout === l;
+        const btn = document.getElementById(`layout-${l}`);
+        btn.setAttribute('aria-pressed', on);
+        btn.className = `px-3 py-1.5 rounded-lg text-xs transition cursor-pointer ${on ? 'bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold' : 'font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}`;
+      });
 
       document.querySelectorAll('.scenario-btn').forEach(btn => {
         const s = btn.dataset.scenario;

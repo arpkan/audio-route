@@ -53,6 +53,7 @@ namespace AudioRoute
                     ? new System.Collections.Generic.Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
                     : new System.Collections.Generic.Dictionary<string, string>(settings.DeviceAliases, StringComparer.OrdinalIgnoreCase);
                 settings.PinnedApps ??= new System.Collections.Generic.List<FocusAppConfig>();
+                UpgradePinnedFlags(settings.PinnedApps);
                 settings.MonitorScalePercent = settings.MonitorScalePercent == null
                     ? new System.Collections.Generic.Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
                     : new System.Collections.Generic.Dictionary<string, int>(settings.MonitorScalePercent, StringComparer.OrdinalIgnoreCase);
@@ -62,6 +63,14 @@ namespace AudioRoute
             {
                 return new WidgetSettings();
             }
+        }
+
+        /// <summary>Lists saved before the icon row existed keep their first app as a pinned card; the rest become icons.</summary>
+        internal static void UpgradePinnedFlags(System.Collections.Generic.List<FocusAppConfig> apps)
+        {
+            bool oldList = apps.TrueForAll(a => a.Pinned == null);
+            for (int i = 0; i < apps.Count; i++)
+                apps[i].Pinned ??= oldList && i == 0;
         }
 
         public static string NormalizeThemePreference(string? preference)

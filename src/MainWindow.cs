@@ -199,6 +199,23 @@ namespace AudioRoute
         private StackPanel _availableAppsPanel = null!;
         private StackPanel _focusAppsPanel = null!;
 
+        // Icon row: every app that is not pinned is one tile, and at most one of them is open below the row
+        private const double AppTileMinWidth = 36;
+        private const double AppTileGap = 5;
+        private readonly Dictionary<string, AppTileUiHandles> _appTileUi = new Dictionary<string, AppTileUiHandles>(StringComparer.OrdinalIgnoreCase);
+        private string? _openAppExe;
+        private int _appTileColumns = 8;
+        private bool _tileDragActive;
+
+        private sealed class AppTileUiHandles
+        {
+            public FocusAppConfig App { get; init; } = null!;
+            public Button Tile { get; init; } = null!;
+            public FrameworkElement Icon { get; init; } = null!;
+            public Ellipse RouteDot { get; init; } = null!;
+            public Ellipse PlayingDot { get; init; } = null!;
+        }
+
         // Floating toast overlay
         private Border _toastBorder = null!;
         private TextBlock _toastText = null!;
@@ -2647,14 +2664,14 @@ namespace AudioRoute
                         ShowToast($"{app.DisplayName} launched — route applied");
                     }
                 }
-                else if (!_settingsOpen && !_addPickerOpen && _activeDrag == null &&
-                         _appCardUi.TryGetValue(app.ExeName, out var ui))
+                else if (!_settingsOpen && !_addPickerOpen && _activeDrag == null)
                 {
-                    UpdateAppCardUiInPlace(ui, playback);
+                    if (_appTileUi.TryGetValue(app.ExeName, out var tile)) UpdateAppTileUi(tile, playback);
+                    if (_appCardUi.TryGetValue(app.ExeName, out var ui)) UpdateAppCardUiInPlace(ui, playback);
                 }
             }
 
-            if (needsRebuild && !_settingsOpen && !_addPickerOpen && _activeDrag == null)
+            if (needsRebuild && !_settingsOpen && !_addPickerOpen && _activeDrag == null && !_tileDragActive)
             {
                 RenderFocusApps();
             }
@@ -3160,8 +3177,10 @@ namespace AudioRoute
                 DisplayName = app.DisplayName,
                 OutputDeviceId = persistedOut,
                 InputDeviceId = persistedIn,
-                Collapsed = false
+                Collapsed = false,
+                Pinned = _settings.PinnedApps.Count == 0
             });
+            _openAppExe = app.ExeName;
             _lastRunningState[app.ExeName] = AudioEngine.GetMatchingProcessIds(app.ExeName).Count > 0;
 
             SettingsManager.Save(_settings);
@@ -3181,6 +3200,7 @@ namespace AudioRoute
             _audio.ClearAppRoute(app.ExeName);
             _settings.PinnedApps.RemoveAt(originalIndex);
             _lastRunningState.Remove(app.ExeName);
+            if (IsOpenApp(app)) _openAppExe = null;
             SettingsManager.Save(_settings);
             RenderFocusApps();
             ShowUndoToast($"Removed {app.DisplayName} (route reset)", app, originalIndex);
@@ -3213,12 +3233,13 @@ namespace AudioRoute
         {
             _focusAppsPanel.Children.Clear();
             _appCardUi.Clear();
+            _appTileUi.Clear();
 
             if (_settings.PinnedApps.Count == 0)
             {
                 var emptyMsg = new TextBlock
                 {
-                    Text = "No Focus Apps pinned yet. Click + Add App above to isolate apps like Firefox or Teams with 1-tap buttons.",
+                    Text = "No Focus Apps yet. Click + Add App above to isolate apps like Firefox or Teams with 1-tap buttons.",
                     FontSize = 11.5,
                     TextWrapping = TextWrapping.Wrap
                 };
@@ -3240,15 +3261,234 @@ namespace AudioRoute
             var visibleOut = GetVisibleOutputs();
             var visibleIn = GetVisibleInputs();
 
-            for (int i = 0; i < _settings.PinnedApps.Count; i++)
+            // 1. Pinned apps: full cards at the top
+            var pinnedPanel = new StackPanel();
+            foreach (var app in _settings.PinnedApps.Where(a => a.Pinned == true))
+                pinnedPanel.Children.Add(BuildFocusAppCard(app, pinnedPanel, visibleOut, visibleIn));
+            if (pinnedPanel.Children.Count > 0) _focusAppsPanel.Children.Add(pinnedPanel);
+
+            // 2. All other apps: one icon each
+            var others = _settings.PinnedApps.Where(a => a.Pinned != true).ToList();
+            if (others.Count == 0) return;
+
+            var tileGrid = new UniformGrid
             {
-                var app = _settings.PinnedApps[i];
-                _focusAppsPanel.Children.Add(BuildFocusAppCard(app, i, visibleOut, visibleIn));
+                Columns = _appTileColumns,
+                Margin = new Thickness(0, 0, -AppTileGap, 0)
+            };
+            tileGrid.SizeChanged += (_, e) =>
+            {
+                _appTileColumns = Math.Max(3, (int)((e.NewSize.Width + 0.5) / (AppTileMinWidth + AppTileGap)));
+                tileGrid.Columns = _appTileColumns;
+            };
+            foreach (var app in others)
+                tileGrid.Children.Add(BuildAppTile(app, tileGrid));
+            _focusAppsPanel.Children.Add(tileGrid);
+
+            // 3. The one open app, below the row so the icons never move
+            var open = others.FirstOrDefault(IsOpenApp);
+            if (open != null) _focusAppsPanel.Children.Add(BuildFocusAppCard(open, null, visibleOut, visibleIn));
+        }
+
+        private bool IsOpenApp(FocusAppConfig app) =>
+            string.Equals(app.ExeName, _openAppExe, StringComparison.OrdinalIgnoreCase);
+
+        private void ToggleOpenApp(FocusAppConfig app)
+        {
+            bool hadKeyboardFocus = _appTileUi.TryGetValue(app.ExeName, out var before) && before.Tile.IsKeyboardFocused;
+            _openAppExe = IsOpenApp(app) ? null : app.ExeName;
+            RenderFocusApps();
+            if (hadKeyboardFocus && _appTileUi.TryGetValue(app.ExeName, out var after)) after.Tile.Focus();
+        }
+
+        private void TogglePinned(FocusAppConfig app)
+        {
+            app.Pinned = app.Pinned != true;
+            app.Collapsed = true;
+            if (IsOpenApp(app)) _openAppExe = null;
+            SettingsManager.Save(_settings);
+            RenderFocusApps();
+            ShowToast(app.Pinned == true ? $"{app.DisplayName} pinned to the top" : $"{app.DisplayName} moved to the icon row");
+        }
+
+        /// <summary>Moves an app inside its own group (pinned cards or icon row) and leaves the other group's order alone.</summary>
+        internal static bool MoveWithinGroup(List<FocusAppConfig> apps, bool pinned, int from, int to)
+        {
+            var slots = Enumerable.Range(0, apps.Count).Where(i => (apps[i].Pinned == true) == pinned).ToList();
+            if (from == to || from < 0 || to < 0 || from >= slots.Count || to >= slots.Count) return false;
+            var group = slots.Select(i => apps[i]).ToList();
+            var moved = group[from];
+            group.RemoveAt(from);
+            group.Insert(to, moved);
+            for (int i = 0; i < slots.Count; i++) apps[slots[i]] = group[i];
+            return true;
+        }
+
+        private void CommitAppMove(bool pinned, int from, int to)
+        {
+            if (!MoveWithinGroup(_settings.PinnedApps, pinned, from, to)) return;
+            SettingsManager.Save(_settings);
+            RenderFocusApps();
+        }
+
+        private Button BuildAppTile(FocusAppConfig app, UniformGrid host)
+        {
+            var playback = _audio.GetAppPlaybackState(app.ExeName);
+            _lastRunningState[app.ExeName] = playback.IsRunning;
+
+            var icon = BuildNativeAppIconElement(_discovery.GetAppIcon(app.ExePath, app.ExeName));
+            icon.Width = icon.Height = 20;
+            icon.HorizontalAlignment = HorizontalAlignment.Center;
+
+            static Ellipse Dot(string brush, HorizontalAlignment side)
+            {
+                var dot = new Ellipse
+                {
+                    Width = 6,
+                    Height = 6,
+                    Margin = new Thickness(3),
+                    HorizontalAlignment = side,
+                    VerticalAlignment = VerticalAlignment.Bottom,
+                    IsHitTestVisible = false
+                };
+                BindRes(dot, Shape.FillProperty, brush);
+                return dot;
+            }
+
+            var routeDot = Dot("BrushAccent", HorizontalAlignment.Left);
+            var playingDot = Dot("BrushSuccess", HorizontalAlignment.Right);
+            var content = new Grid();
+            content.Children.Add(icon);
+            content.Children.Add(routeDot);
+            content.Children.Add(playingDot);
+
+            bool open = IsOpenApp(app);
+            var tile = CreateSemanticButton(content, new Thickness(0), 8);
+            tile.Height = 32;
+            tile.Margin = new Thickness(0, 0, AppTileGap, AppTileGap);
+            tile.HorizontalContentAlignment = HorizontalAlignment.Stretch;
+            tile.VerticalContentAlignment = VerticalAlignment.Stretch;
+            BindRes(tile, Control.BackgroundProperty, open ? "BrushAccentBg" : "BrushSectionBg");
+            BindRes(tile, Control.BorderBrushProperty, open ? "BrushAccent" : "BrushSectionBorder");
+            tile.Click += (_, _) => ToggleOpenApp(app);
+            WireTileDrag(tile, host);
+
+            var handles = new AppTileUiHandles { App = app, Tile = tile, Icon = icon, RouteDot = routeDot, PlayingDot = playingDot };
+            _appTileUi[app.ExeName] = handles;
+            UpdateAppTileUi(handles, playback);
+            return tile;
+        }
+
+        private void RefreshAppTile(FocusAppConfig app)
+        {
+            if (_appTileUi.TryGetValue(app.ExeName, out var tile))
+                UpdateAppTileUi(tile, _audio.GetAppPlaybackState(app.ExeName));
+        }
+
+        private void UpdateAppTileUi(AppTileUiHandles ui, AppPlaybackState playback)
+        {
+            bool playing = playback.IsRunning && playback.HasActiveSession;
+            string Device(string? id, List<AudioDeviceInfo> all) =>
+                string.IsNullOrWhiteSpace(id) ? "Default"
+                : all.Any(d => string.Equals(d.Id, id, StringComparison.OrdinalIgnoreCase)) ? ResolveAliasLabel(id, all)
+                : "Unplugged";
+
+            // The icon is the only label here, so offline apps are dimmed less than on cards
+            ui.Icon.Opacity = playback.IsRunning ? 1.0 : 0.8;
+            ui.PlayingDot.Visibility = playing ? Visibility.Visible : Visibility.Collapsed;
+            ui.RouteDot.Visibility = string.IsNullOrWhiteSpace(ui.App.OutputDeviceId) && string.IsNullOrWhiteSpace(ui.App.InputDeviceId)
+                ? Visibility.Collapsed
+                : Visibility.Visible;
+
+            string status = playing ? "Playing" : playback.IsRunning ? "Idle" : "Offline";
+            string tip = $"{ui.App.DisplayName} · {status}\nSpeaker: {Device(ui.App.OutputDeviceId, _allOutputs)}\nMic: {Device(ui.App.InputDeviceId, _allInputs)}";
+            if (!Equals(ui.Tile.ToolTip, tip))
+            {
+                ui.Tile.ToolTip = tip;
+                System.Windows.Automation.AutomationProperties.SetName(ui.Tile, tip.Replace("\n", ", "));
             }
         }
 
-        private Border BuildFocusAppCard(FocusAppConfig app, int index, List<AudioDeviceInfo> visibleOutputs, List<AudioDeviceInfo> visibleInputs)
+        internal static int TileIndexAt(Point pos, double cellWidth, double cellHeight, int columns, int count)
         {
+            int col = Math.Clamp((int)(pos.X / cellWidth), 0, columns - 1);
+            int row = Math.Max(0, (int)(pos.Y / cellHeight));
+            return Math.Clamp(row * columns + col, 0, count - 1);
+        }
+
+        /// <summary>A click opens the tile; moving more than 6 px while pressed reorders the row instead.</summary>
+        private void WireTileDrag(Button tile, UniformGrid host)
+        {
+            Point start = default;
+            bool pressed = false, dragging = false;
+            int from = -1, to = -1;
+
+            void Shift(int index, int newIndex)
+            {
+                double cellW = host.ActualWidth / host.Columns;
+                double cellH = tile.ActualHeight + AppTileGap;
+                host.Children[index].RenderTransform = new TranslateTransform(
+                    (newIndex % host.Columns - index % host.Columns) * cellW,
+                    (newIndex / host.Columns - index / host.Columns) * cellH);
+            }
+
+            void Finish(bool commit)
+            {
+                dragging = false;
+                _tileDragActive = false;
+                foreach (UIElement child in host.Children) child.RenderTransform = null;
+                Panel.SetZIndex(tile, 0);
+                if (tile.IsMouseCaptured) tile.ReleaseMouseCapture();
+                if (commit) CommitAppMove(pinned: false, from, to);
+            }
+
+            tile.PreviewMouseLeftButtonDown += (_, e) =>
+            {
+                start = e.GetPosition(host);
+                pressed = true;
+            };
+            tile.PreviewMouseMove += (_, e) =>
+            {
+                if (!pressed || e.LeftButton != MouseButtonState.Pressed) return;
+                Point pos = e.GetPosition(host);
+                Vector moved = pos - start;
+                if (!dragging)
+                {
+                    if (moved.Length <= 6 || host.Children.Count < 2) return;
+                    from = to = host.Children.IndexOf(tile);
+                    if (from < 0 || !tile.CaptureMouse()) return;
+                    dragging = _tileDragActive = true;
+                    Panel.SetZIndex(tile, 10);
+                }
+
+                tile.RenderTransform = new TranslateTransform(moved.X, moved.Y);
+                to = TileIndexAt(pos, host.ActualWidth / host.Columns, tile.ActualHeight + AppTileGap, host.Columns, host.Children.Count);
+                for (int i = 0; i < host.Children.Count; i++)
+                {
+                    if (i == from) continue;
+                    Shift(i, i > from && i <= to ? i - 1 : i < from && i >= to ? i + 1 : i);
+                }
+                e.Handled = true;
+            };
+            tile.PreviewMouseLeftButtonUp += (_, e) =>
+            {
+                pressed = false;
+                if (!dragging) return;
+                e.Handled = true;
+                Finish(commit: true);
+            };
+            tile.LostMouseCapture += (_, _) =>
+            {
+                pressed = false;
+                if (dragging) Finish(commit: false);
+            };
+        }
+
+        /// <param name="pinnedPanel">The panel of pinned cards, or null for the app opened from the icon row.</param>
+        private Border BuildFocusAppCard(FocusAppConfig app, StackPanel? pinnedPanel, List<AudioDeviceInfo> visibleOutputs, List<AudioDeviceInfo> visibleInputs)
+        {
+            bool fromRow = pinnedPanel == null;
+            bool collapsed = !fromRow && app.Collapsed;
             var playback = _audio.GetAppPlaybackState(app.ExeName);
             _lastRunningState[app.ExeName] = playback.IsRunning;
             bool hasCustomRoute = !string.IsNullOrWhiteSpace(app.OutputDeviceId) || !string.IsNullOrWhiteSpace(app.InputDeviceId);
@@ -3259,8 +3499,7 @@ namespace AudioRoute
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(10),
                 Margin = new Thickness(0, 0, 0, 6),
-                Opacity = 1.0,
-                Tag = index
+                Opacity = 1.0
             };
             BindRes(card, Border.BackgroundProperty, "BrushSectionBg");
             BindRes(card, Border.BorderBrushProperty, "BrushSectionBorder");
@@ -3283,10 +3522,11 @@ namespace AudioRoute
             var stack = new StackPanel { Margin = new Thickness(6, 5, 8, 6) };
             Grid.SetColumn(stack, 1);
 
-            // Row 1 (30 px): [⋮⋮] [Icon Name ● ▸/▾] [Inline Volume/Mute OR Idle/Offline OR Collapsed Route+Mute] [✕]
+            // Row 1 (30 px): [⋮⋮] [Icon Name ● ▸/▾] [Inline Volume/Mute OR Idle/Offline OR Collapsed Route+Mute] [Pin] [✕]
             var hdrGrid = new Grid { MinHeight = 26 };
             hdrGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             hdrGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            hdrGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             hdrGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             hdrGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
@@ -3311,24 +3551,18 @@ namespace AudioRoute
                 Tag = "DragHandle",
                 Child = dragDots
             };
-            WireDragReorderHandle(
-                dragHandle,
-                _focusAppsPanel,
-                card,
-                "BrushAccent",
-                onCommit: (fromIdx, toIdx) =>
-                {
-                    if (fromIdx < 0 || fromIdx >= _settings.PinnedApps.Count || toIdx < 0 || toIdx >= _settings.PinnedApps.Count || fromIdx == toIdx)
-                        return;
-                    var moved = _settings.PinnedApps[fromIdx];
-                    _settings.PinnedApps.RemoveAt(fromIdx);
-                    _settings.PinnedApps.Insert(toIdx, moved);
-                    SettingsManager.Save(_settings);
-                    RenderFocusApps();
-                },
-                onRestoreStyle: () => BindRes(card, Border.BorderBrushProperty, "BrushSectionBorder"),
-                highlightBg: false);
-            hdrGrid.Children.Add(dragHandle);
+            if (pinnedPanel != null)
+            {
+                WireDragReorderHandle(
+                    dragHandle,
+                    pinnedPanel,
+                    card,
+                    "BrushAccent",
+                    onCommit: (fromIdx, toIdx) => CommitAppMove(pinned: true, fromIdx, toIdx),
+                    onRestoreStyle: () => BindRes(card, Border.BorderBrushProperty, "BrushSectionBorder"),
+                    highlightBg: false);
+                hdrGrid.Children.Add(dragHandle);
+            }
 
             // Clickable header: [Icon] [Name (CharacterEllipsis)] [8px Status Dot + Chevron]
             var headerContent = new Grid { VerticalAlignment = VerticalAlignment.Center };
@@ -3369,7 +3603,7 @@ namespace AudioRoute
             };
             dotAndChevron.Children.Add(statusDot);
 
-            var chevronIcon = CreateIcon(app.Collapsed ? GeoChevronRight : GeoChevronDown, "BrushTextSecondary", 10);
+            var chevronIcon = CreateIcon(collapsed ? GeoChevronRight : GeoChevronDown, "BrushTextSecondary", 10);
             chevronIcon.Margin = new Thickness(4, 0, 0, 0);
             chevronIcon.Opacity = 0.85;
             dotAndChevron.Children.Add(chevronIcon);
@@ -3381,9 +3615,14 @@ namespace AudioRoute
             headerToggleBtn.Background = Brushes.Transparent;
             headerToggleBtn.BorderBrush = Brushes.Transparent;
             headerToggleBtn.HorizontalContentAlignment = HorizontalAlignment.Stretch;
-            headerToggleBtn.ToolTip = app.Collapsed ? "Tap to expand quick buttons" : "Tap to collapse to 1 line";
+            headerToggleBtn.ToolTip = fromRow ? "Tap to close" : collapsed ? "Tap to expand quick buttons" : "Tap to collapse to 1 line";
             headerToggleBtn.Click += (_, _) =>
             {
+                if (fromRow)
+                {
+                    ToggleOpenApp(app);
+                    return;
+                }
                 app.Collapsed = !app.Collapsed;
                 SettingsManager.Save(_settings);
                 RenderFocusApps();
@@ -3400,7 +3639,7 @@ namespace AudioRoute
             };
 
             // Col 2: Inline right controls
-            if (app.Collapsed)
+            if (collapsed)
             {
                 var collapsedRight = new StackPanel
                 {
@@ -3559,7 +3798,7 @@ namespace AudioRoute
                 {
                     TextBlock appVolText = null!;
                     var appSlider = CreateSlimSlider("BrushAccent", height: 28, thumbVisualSize: 16);
-                    appSlider.Width = 94;
+                    appSlider.Width = 72;
                     appSlider.Margin = new Thickness(5, -2, 4, -2);
                     appSlider.ToolTip = $"{app.DisplayName} playback volume (scroll wheel ±5%)";
                     appSlider.ValueChanged += (_, _) =>
@@ -3624,7 +3863,18 @@ namespace AudioRoute
                 hdrGrid.Children.Add(rightHost);
             }
 
-            // Col 3: ✕ Remove button
+            // Col 3: Pin / unpin button
+            var pinBtn = CreateSemanticButton(CreateIcon(GeoPin, fromRow ? "BrushTextSecondary" : "BrushAccent", 13), new Thickness(0), 6);
+            pinBtn.Width = 24;
+            pinBtn.Height = 26;
+            pinBtn.Background = Brushes.Transparent;
+            pinBtn.BorderBrush = Brushes.Transparent;
+            pinBtn.ToolTip = fromRow ? $"Pin {app.DisplayName} to the top" : $"Unpin {app.DisplayName} (move to the icon row)";
+            pinBtn.Click += (_, _) => TogglePinned(app);
+            Grid.SetColumn(pinBtn, 3);
+            hdrGrid.Children.Add(pinBtn);
+
+            // Col 4: ✕ Remove button
             var removeLbl = new TextBlock { Text = "✕", FontSize = 11.5 };
             BindRes(removeLbl, TextBlock.ForegroundProperty, "BrushTextSecondary");
             var removeBtn = CreateSemanticButton(removeLbl, new Thickness(0), 6);
@@ -3634,13 +3884,13 @@ namespace AudioRoute
             removeBtn.BorderBrush = Brushes.Transparent;
             removeBtn.ToolTip = $"Remove {app.DisplayName} from Focus Apps";
             removeBtn.Click += (_, _) => RemoveFocusApp(app);
-            Grid.SetColumn(removeBtn, 3);
+            Grid.SetColumn(removeBtn, 4);
             hdrGrid.Children.Add(removeBtn);
 
             stack.Children.Add(hdrGrid);
 
             // Rows 2 & 3 (only when expanded): 1-tap Output & Input alias quick buttons
-            if (!app.Collapsed)
+            if (!collapsed)
             {
                 // Output quick buttons row (cyan Speaker icon + Monitor default button + alias chips)
                 var outRow = new Grid { Margin = new Thickness(0, 5, 0, 2) };
@@ -3675,6 +3925,7 @@ namespace AudioRoute
                             SettingsManager.Save(_settings);
                             bool applied = _audio.ApplyAppRoute(app.ExeName, app.OutputDeviceId, app.InputDeviceId);
                             PopulateAppOutChips();
+                            RefreshAppTile(app);
                             string label = ResolveAliasLabel(app.OutputDeviceId, _allOutputs);
                             ShowToast(applied
                                 ? $"{app.DisplayName} Out → {label}"
@@ -3719,6 +3970,7 @@ namespace AudioRoute
                             SettingsManager.Save(_settings);
                             bool applied = _audio.ApplyAppRoute(app.ExeName, app.OutputDeviceId, app.InputDeviceId);
                             PopulateAppInChips();
+                            RefreshAppTile(app);
                             string label = ResolveAliasLabel(app.InputDeviceId, _allInputs);
                             ShowToast(applied
                                 ? $"{app.DisplayName} In → {label}"
@@ -4380,6 +4632,59 @@ namespace AudioRoute
                     : (_routingHintOpen ? Visibility.Visible : Visibility.Collapsed);
             if (_sysDefaultCard != null)
                 _sysDefaultCard.Margin = isCompact ? new Thickness(0) : new Thickness(0, 0, 0, 10);
+        }
+
+        /// <summary>Drives the app list the way a user would, with made-up apps. The caller supplies an empty data folder.</summary>
+        internal static void RunAppListSelfTest(Action<bool, string> check)
+        {
+            var settings = new WidgetSettings();
+            foreach (string name in new[] { "Alpha", "Beta", "Gamma", "Delta" })
+                settings.PinnedApps.Add(new FocusAppConfig { ExeName = $"audioroute-test-{name}.exe", DisplayName = name, Collapsed = true });
+            SettingsManager.Save(settings);
+
+            var window = new MainWindow(isEmbeddedHost: true);
+            try
+            {
+                var view = window.DetachEmbeddedMainView();
+                var list = window._settings.PinnedApps;
+                void Layout()
+                {
+                    view.Measure(new Size(340, 900));
+                    view.Arrange(new Rect(0, 0, 340, 900));
+                    view.UpdateLayout();
+                }
+                Button Tile(string name) => window._appTileUi[$"audioroute-test-{name}.exe"].Tile;
+                bool HasCard(string name) => window._appCardUi.ContainsKey($"audioroute-test-{name}.exe");
+                double TileTop() => Tile("Beta").TranslatePoint(new Point(0, 0), view).Y;
+                static void Press(Button b) => b.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+
+                Layout();
+                check(HasCard("Alpha") && window._appCardUi.Count == 1 && window._appTileUi.Count == 3, "First app is a card, the others are icons, none is open");
+
+                double top = TileTop();
+                double closedHeight = window._focusAppsPanel.ActualHeight;
+                Press(Tile("Beta"));
+                Layout();
+                check(HasCard("Beta") && window._appCardUi.Count == 2 && Math.Abs(TileTop() - top) < 0.5, "Clicking an icon opens its card below and no icon moves");
+                Press(Tile("Gamma"));
+                Layout();
+                check(HasCard("Gamma") && !HasCard("Beta"), "Clicking another icon switches to it");
+                Press(Tile("Gamma"));
+                Layout();
+                check(window._appCardUi.Count == 1 && Math.Abs(window._focusAppsPanel.ActualHeight - closedHeight) < 0.5, "Clicking the open icon closes it");
+
+                Press(Tile("Gamma"));
+                window.TogglePinned(list[2]);
+                Layout();
+                check(list[2].Pinned == true && HasCard("Gamma") && window._appTileUi.Count == 2 && window._openAppExe == null, "Pinning moves an icon to the cards");
+                check(SettingsManager.Load().PinnedApps.Count(a => a.Pinned == true) == 2, "Pinned apps are saved");
+                window.TogglePinned(list[0]);
+                window.TogglePinned(list[2]);
+                Layout();
+                check(window._appCardUi.Count == 0 && window._appTileUi.Count == 4, "All apps can be icons");
+                check(SettingsManager.Load().PinnedApps.All(a => a.Pinned == false), "Unpinning every app survives a restart");
+            }
+            finally { window.DisposeEmbeddedHost(); }
         }
 
         internal void InvokeEmbeddedHeaderPillClick() =>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AudioRoute — Specification v2.8</title>
+  <title>AudioRoute — Specification v2.9</title>
   <style>
     :root {
       color-scheme: dark light;
@@ -220,9 +220,9 @@
 <body>
   <div class="container">
     <header>
-      <h1>AudioRoute — Specification v2.8</h1>
+      <h1>AudioRoute — Specification v2.9</h1>
       <div class="badges">
-        <span class="badge success"><strong>Status:</strong> Implemented &amp; QA-Verified (v2.8 · App v2.10.0)</span>
+        <span class="badge success"><strong>Status:</strong> Implemented &amp; QA-Verified (v2.9 · App v2.10.0)</span>
         <span class="badge accent"><strong>Target:</strong> Windows 11 Native ARM64 &amp; x64</span>
         <span class="badge"><strong>Stack:</strong> C# + WPF (.NET 8)</span>
         <span class="badge"><strong>Updated:</strong> 2026-12-27</span>
@@ -413,13 +413,23 @@
         minimal vertical height (~88 px expanded, 34 px collapsed):
       </p>
 
+      <h4>Pinned Cards &amp; Icon Row (v2.9)</h4>
+      <ul>
+        <li><strong>Pinned apps</strong> (<code>FocusAppConfig.Pinned == true</code>) show as full cards at the top and keep their collapse, drag and mute controls. The pin button in the card header unpins them.</li>
+        <li><strong>Icon row:</strong> every other app is one <code>32 px</code> high icon tile in a <code>UniformGrid</code> (at least <code>36 px</code> wide, wraps as needed). A cyan dot bottom-left means the app has its own device, a green dot bottom-right means it is playing. The tooltip shows name, status, speaker and mic (<code>Unplugged</code> if the saved device is missing). Offline icons are dimmed only to <code>0.8</code>, because the icon is the only label.</li>
+        <li><strong>One open at a time:</strong> clicking an icon opens that app's card below the row, clicking another switches to it, clicking the same one closes it. The card opens below, so the icons never move. Which app is open is not saved.</li>
+        <li><strong>Reorder:</strong> drag an icon more than <code>6 px</code>. Cards and icons are reordered separately; only the pin button moves an app between them.</li>
+        <li><strong>New apps</strong> join the icon row and open at once. The very first app is pinned.</li>
+        <li><strong>Older settings:</strong> if no app has a <code>Pinned</code> value, the first app is pinned and the rest become icons. Saved devices are kept.</li>
+      </ul>
+
       <ul>
         <li><strong>Row 1 — Compact Header + Inline Playback Volume/Mute (30 px):</strong>
           <ul>
             <li>Left: <code>⋮⋮</code> drag handle (unified mouse + touch pointer-capture reordering tracked by card reference), native <code>18×18</code> <code>.exe</code> icon, app display name (<code>CharacterEllipsis</code>), compact <code>8 px</code> live status dot (pulsing green = <code>Playing</code>, solid muted = <code>Running / Idle</code>, hollow ring = <code>Offline</code>), and collapse chevron (<code>▾</code>/<code>▸</code>). Clicking the app name/header owns the sole collapse/expand control in the widget.</li>
             <li>Right (inline on the same row — eliminating a separate 4th slider row):
               <ul>
-                <li><strong>Playing (Standard Mode):</strong> Compact <code>24×24</code> mute button + <code>94 px</code> full-band touch Fluent slider (<code>28 px</code> vertical hit zone, mouse-wheel ±5%) + tabular <code>%</code> readout + <code>✕</code> remove.</li>
+                <li><strong>Playing (Standard Mode):</strong> Compact <code>24×24</code> mute button + <code>72 px</code> full-band touch Fluent slider (<code>28 px</code> vertical hit zone, mouse-wheel ±5%) + tabular <code>%</code> readout + <code>✕</code> remove.</li>
                 <li><strong>Playing (Compact Mode):</strong> Compact <code>24×24</code> mute button + <code>✕</code> remove.</li>
                 <li><strong>Running (Idle) / Offline:</strong> Compact <code>Idle</code> or <code>Offline</code> pill + <code>✕</code> remove (never shows a dead/disabled slider).</li>
               </ul>
@@ -851,6 +861,15 @@
           </tr>
         </thead>
         <tbody>
+          <tr>
+            <td><code>v2.9</code></td>
+            <td>2026-12-30</td>
+            <td>
+              (1) <strong>Pinned cards and icon row</strong> (§3.2): only pinned apps keep a full card, every other app is one icon and opens below the row, one at a time;
+              (2) Fixed a memory error when reading device names: <code>PROPVARIANT</code> was declared with 16 instead of 24 bytes, which could crash the x64 build;
+              (3) Added <code>AudioRoute.exe --selftest</code> (<code>13/13</code> PASS on x64 and ARM64), which writes <code>%TEMP%\audioroute-selftest.txt</code>.
+            </td>
+          </tr>
           <tr>
             <td><code>v2.8</code></td>
             <td>2026-12-29</td>

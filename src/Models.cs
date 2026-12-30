@@ -52,6 +52,7 @@ namespace AudioRoute
         public string? OutputDeviceId { get; set; } // null or "" = Follow System Default
         public string? InputDeviceId { get; set; }  // null or "" = Follow System Default
         public bool Collapsed { get; set; }
+        public bool? Pinned { get; set; } // true = full card at the top, false = icon row, null = saved before v2.11
     }
 
     public class DiscoverableApp
