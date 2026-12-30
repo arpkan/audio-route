@@ -25,7 +25,7 @@ Built with **C# + WPF on .NET 8** using direct **Windows Core Audio COM & WinRT 
     <td align="center" width="33%">
       <img src="assets/audioroute-dark.png" alt="AudioRoute Dark Mode" width="275" />
       <br />
-      <sub><strong>Dark Mode</strong> — Side-by-side Out | In card, icon-labeled Focus rows, Monitor default &amp; 1-line collapsed strip</sub>
+      <sub><strong>Dark Mode</strong> — Side-by-side Out | In card, pinned apps as cards, all other apps as one row of icons</sub>
     </td>
     <td align="center" width="33%">
       <img src="assets/audioroute-light.png" alt="AudioRoute Light Mode" width="275" />
@@ -45,7 +45,8 @@ Built with **C# + WPF on .NET 8** using direct **Windows Core Audio COM & WinRT 
 ## What It Solves
 
 - **Side-by-Side 1-Tap Switching:** Compact 2-column **Output | Mic** System Default card keeps both touch volume sliders always visible above 2-up customizable alias grids (`Speakers`, `Headset`, `Monitor`, `Desk Mic`), replacing nested Windows Sound Settings and slow dropdowns.
-- **True Per-App Audio Isolation:** Pin apps like **Microsoft Teams**, **Firefox**, or **Spotify** and assign independent speaker and microphone endpoints per executable—clean Speaker/Mic row icons and a Monitor default button with a live dashed ring make custom vs. system-default routes unmistakable at a glance.
+- **Pinned Cards & Icon Row:** Keep the apps you use most as full cards at the top; every other app is a single icon. Click an icon to open its controls below the row, or use the pin button to move an app up or down. A blue dot means the app has its own device, a green dot means it is playing.
+- **True Per-App Audio Isolation:** Add apps like **Microsoft Teams**, **Firefox**, or **Spotify** and assign independent speaker and microphone endpoints per executable—clean Speaker/Mic row icons and a Monitor default button with a live dashed ring make custom vs. system-default routes unmistakable at a glance.
 - **Built for Multi-Monitor, Resizing & Touchscreens:** Freely resize width (`340–760 px`) and height (`Auto-fit` or custom scrollable height) with responsive single-row device reflow, persistent physical placement & size across displays, per-monitor UI scaling (`85%–160%`), and finger-friendly volume scrubbing and drag-and-drop reordering.
 
 ---
@@ -101,7 +102,14 @@ Requires [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) on Windo
 # Or build a single target
 .\build.ps1 -Arch arm64
 .\build.ps1 -Arch x64
+
+# Run the built-in self-tests (reads your audio devices, never changes them)
+Start-Process .\dist\AudioRoute-win-x64.exe -ArgumentList '--selftest' -Wait -PassThru
+Get-Content "$env:TEMP\audioroute-selftest.txt"
 ```
+
+### Option 3: Run It Inside SnapDeck
+[**SnapDeck**](https://github.com/arpkan/snap-deck) hosts the whole suite in one edge rail and drawer. Click **`+`** on its rail and install AudioRoute from the Module Catalog, or drop `AudioRoute.Module.dll` from the [latest release](https://github.com/arpkan/audio-route/releases/latest) into SnapDeck's `modules\` folder.
 
 > **Tip for Meeting Apps (Teams / Zoom):** Leave the Speaker & Microphone inside Teams/Zoom set to **System Default** so AudioRoute stays in control; selecting a specific device inside the app itself overrides Windows per-app routing until switched back to Default.
 
@@ -112,11 +120,13 @@ Requires [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) on Windo
 ```text
 audio-route/
 ├── AudioRoute.csproj                       # .NET 8 WPF multi-RID project (win-arm64; win-x64)
+├── AudioRoute.Module.csproj               # Same source, built as a SnapDeck module
+├── module/                                # AudioRouteSnapModule.cs: adapter for SnapDeck
 ├── build.ps1                               # Native ARM64 / x64 single-file build script
 ├── .github/workflows/build-and-release.yml # Automated CI build & GitHub Release + SHA-256 sums
 ├── assets/                                 # Fluent Layered Glass app/tray icons & preview screenshots
 ├── src/
-│   ├── App.cs                              # Single-instance mutex & focus-existing-window event
+│   ├── App.cs                              # Single-instance mutex, focus-existing-window event & --selftest
 │   ├── AudioEngine.cs                      # Dedicated MTA Core Audio & session volume engine
 │   ├── AudioPolicyConfig.cs                # WinRT IAudioPolicyConfigFactory per-app routing
 │   ├── CoreAudioInterop.cs                 # Direct Core Audio COM interface definitions
@@ -134,8 +144,10 @@ audio-route/
 ```
 
 ### Companion Apps
+- [**SnapDeck**](https://github.com/arpkan/snap-deck) (`Ctrl+Alt+D`) — Host app that shows all four widgets together in one edge rail and drawer, with pop-out windows and saved dashboard layouts.
 - [**CamTune**](https://github.com/arpkan/cam-tune) — Sibling Windows 11 floating widget for live webcam control (focus, exposure, white balance, presets, auto-restore, and side-docked live preview).
 - [**CalQuick**](https://github.com/arpkan/cal-quick) — Sibling Windows 11 floating Month calendar widget with natural-text quick-add, side-docked Day Agenda, 2-way Outlook.com + Google Calendar sync, and zero-OAuth Public Holidays & `.ics` feeds.
+- [**TimePulse**](https://github.com/arpkan/time-pulse) (`Ctrl+Alt+T`) — Sibling floating widget with 3 world clocks, live weather, and a color-scaled visual timer.
 
 ---
 
