@@ -47,7 +47,8 @@ namespace AudioRoute
         }
     }
 
-    [StructLayout(LayoutKind.Explicit)]
+    // Windows writes the full 24-byte PROPVARIANT (64-bit). A smaller struct lets it overwrite the memory behind it.
+    [StructLayout(LayoutKind.Explicit, Size = 24)]
     internal struct PropVariant
     {
         [FieldOffset(0)] public ushort Vt;
