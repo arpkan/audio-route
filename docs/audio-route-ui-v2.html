@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AudioRoute — UI Design v2.7</title>
+  <title>AudioRoute — UI Design v2.8</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     :root {
@@ -247,14 +247,14 @@
     <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[var(--border)]">
       <div class="space-y-1.5">
         <div class="flex flex-wrap items-center gap-2">
-          <h1 class="text-lg font-semibold text-[var(--foreground)]">AudioRoute — Interactive UI Design (v2.7)</h1>
+          <h1 class="text-lg font-semibold text-[var(--foreground)]">AudioRoute — Interactive UI Design (v2.8)</h1>
           <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--primary)]">Resizable · Side-by-Side · 1-Tap Icons</span>
         </div>
         <p class="text-xs text-[var(--muted-foreground)]">
           Ultra-compact, <strong class="text-[var(--foreground)]">freely resizable</strong> floating audio widget with a <strong class="text-[var(--foreground)]">side-by-side Out | In System Default card</strong>, <strong class="text-[var(--foreground)]">1-tap short alias buttons</strong>, <strong class="text-[var(--foreground)]">Speaker/Mic &amp; Monitor icons</strong>, inline Focus App volume, and 3-action header.
         </p>
         <div class="flex flex-wrap items-center gap-2 pt-0.5">
-          <a href="./audio-route-spec-v2.html" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">Specification v2.9 →</a>
+          <a href="./audio-route-spec-v2.html" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">Specification v2.11 →</a>
           <a href="./bug-fix-log.html" class="text-xs text-[var(--primary)] hover:underline">Changes &amp; Fixes Log</a>
           <span class="text-xs text-[var(--muted-foreground)]">·</span>
           <a href="./qa-test-report-v2.2.html" class="text-xs text-[var(--primary)] hover:underline">QA Report v2.2</a>
@@ -439,11 +439,15 @@
     <footer class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-2.5">
       <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
         <h2 class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Document Change Log</h2>
-        <span class="text-xs text-[var(--muted-foreground)]">Current: v2.7</span>
+        <span class="text-xs text-[var(--muted-foreground)]">Current: v2.8</span>
       </div>
       <div class="space-y-2 text-xs">
         <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
-          <span class="font-mono font-semibold text-[var(--primary)] shrink-0">v2.7 · 2026-12-30</span>
+          <span class="font-mono font-semibold text-[var(--primary)] shrink-0">v2.8 · 2026-12-31</span>
+          <span class="text-[var(--muted-foreground)]">Synced with Spec v2.11 and App v2.11.0: added <strong class="text-[var(--foreground)]">Start Minimized to Tray</strong> to Settings. AudioRoute is also a widget for <strong class="text-[var(--foreground)]">PopDeck</strong>, where All Docked can show it in Compact.</span>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
+          <span class="font-mono font-semibold text-[var(--muted-foreground)] shrink-0">v2.7 · 2026-12-30</span>
           <span class="text-[var(--muted-foreground)]">The app list is now <strong class="text-[var(--foreground)]">pinned cards plus an icon row</strong>. Pinned apps keep their full card at the top. Every other app is one icon, and clicking it opens that app's buttons below the row, one app at a time. A switch above the widget compares it with the old list.</span>
         </div>
         <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
@@ -614,6 +618,7 @@
         compact: false,
         pinnedTop: true,
         startup: true,
+        startMin: false,
         hotkeys: true,
         scale: 125,
         themePref: 'Auto',
@@ -1524,6 +1529,8 @@
             ${renderFluentSwitch('Compact Mode', 'Hide volume sliders (keep 1-tap buttons & mute)', state.compact, "state.compact=!state.compact;showToast(state.compact?'Compact Mode enabled':'Sliders shown');render();")}
             <div class="h-px" style="background:var(--w-section-border);"></div>
             ${renderFluentSwitch('Start with Windows', '', state.startup, "state.startup=!state.startup;showToast(state.startup?'Auto-start enabled':'Auto-start disabled');render();")}
+            <div class="h-px" style="background:var(--w-section-border);"></div>
+            ${renderFluentSwitch('Start Minimized to Tray', 'Start hidden in tray; otherwise remember last state', state.startMin, "state.startMin=!state.startMin;showToast(state.startMin?'Start minimized enabled':'Start minimized disabled (remembers last state)');render();")}
             <div class="h-px" style="background:var(--w-section-border);"></div>
             ${renderFluentSwitch('Global Hotkey', 'Ctrl+Alt+M show/hide', state.hotkeys, "state.hotkeys=!state.hotkeys;render();")}
           </div>

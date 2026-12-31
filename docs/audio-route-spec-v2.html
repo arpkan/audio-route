@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AudioRoute — Specification v2.10</title>
+  <title>AudioRoute — Specification v2.11</title>
   <style>
     :root {
       color-scheme: dark light;
@@ -220,13 +220,13 @@
 <body>
   <div class="container">
     <header>
-      <h1>AudioRoute — Specification v2.10</h1>
+      <h1>AudioRoute — Specification v2.11</h1>
       <div class="badges">
-        <span class="badge success"><strong>Status:</strong> Implemented &amp; QA-Verified (v2.10 · App v2.11.0)</span>
+        <span class="badge success"><strong>Status:</strong> Implemented &amp; QA-Verified (v2.11 · App v2.11.0)</span>
         <span class="badge accent"><strong>Target:</strong> Windows 11 Native ARM64 &amp; x64</span>
         <span class="badge"><strong>Stack:</strong> C# + WPF (.NET 8)</span>
-        <span class="badge"><strong>Updated:</strong> 2026-12-27</span>
-        <a class="nav-link primary" href="./audio-route-ui-v2.html">Interactive UI Design v2.6 →</a>
+        <span class="badge"><strong>Updated:</strong> 2026-12-31</span>
+        <a class="nav-link primary" href="./audio-route-ui-v2.html">Interactive UI Design v2.8 →</a>
         <a class="nav-link" href="./bug-fix-log.html">Changes &amp; Fixes Log</a>
         <a class="nav-link" href="./qa-test-report-v2.2.html">QA Report v2.2 (PASS)</a>
         <a class="nav-link" href="./qa-test-report-v2.html">QA Report v2.0</a>
@@ -271,7 +271,7 @@
         <tbody>
           <tr>
             <td><strong>Target OS &amp; Architecture</strong></td>
-            <td>Windows 11 Native ARM64 (<code>win-arm64</code>, PE32+ <code>0xAA64</code>, zero x64 Prism emulation).</td>
+            <td>Windows 11 Native ARM64 (<code>win-arm64</code>, PE32+ <code>0xAA64</code>, zero x64 Prism emulation) and x64 (<code>win-x64</code>). Each has its own <code>.exe</code> and PopDeck widget file.</td>
           </tr>
           <tr>
             <td><strong>Framework &amp; UI</strong></td>
@@ -522,6 +522,7 @@
           <ul>
             <li><em>Compact Mode</em> — hides volume sliders across the widget while keeping 1-tap alias buttons and mute icons visible (synced with the System Tray menu's <em>Compact Mode</em> item).</li>
             <li><em>Start with Windows</em> (reads/writes <code>HKCU\Software\Microsoft\Windows\CurrentVersion\Run\AudioRoute</code>, shows error toast if write fails).</li>
+            <li><em>Start Minimized to Tray</em> — when ON, AudioRoute always starts hidden in the tray; when OFF (default), it starts shown or hidden as it was last time (<code>LastWindowVisible</code>). <code>Ctrl+Alt+M</code> works either way. Synced with the tray menu's <em>Start Minimized</em>.</li>
             <li><em>Global Hotkey</em> (<code>Ctrl+Alt+M</code> show/hide; surfaces registration conflicts via toast).</li>
           </ul>
         </li>
@@ -548,7 +549,7 @@
             <li><em>Separator</em></li>
             <li><strong>System Output ▸</strong> &amp; <strong>System Input ▸</strong> (visible endpoints, checked for default, exception-guarded)</li>
             <li><em>Separator</em></li>
-            <li><strong>Always on Top</strong>, <strong>Compact Mode</strong>, <strong>Start with Windows</strong>, <strong>Reset Position &amp; Size</strong></li>
+            <li><strong>Always on Top</strong>, <strong>Compact Mode</strong>, <strong>Start with Windows</strong>, <strong>Start Minimized</strong>, <strong>Reset Position &amp; Size</strong></li>
             <li><em>Separator</em></li>
             <li><strong>Exit</strong></li>
           </ol>
@@ -776,6 +777,8 @@
           <tr><td><code>src/HotkeyManager.cs</code></td><td>Win32 <code>RegisterHotKey</code> lifecycle with conflict reporting for <code>Ctrl+Alt+M</code> (show/hide).</td></tr>
           <tr><td><code>src/TrayIconManager.cs</code></td><td>Dual-icon cached <code>NotifyIcon</code> (normal + mic-muted badge) and dynamically rebuilt context menu with quick-mute &amp; device switchers.</td></tr>
           <tr><td><code>src/MainWindow.cs</code></td><td>Floating WPF card UI, header/toast/subviews, 2-axis edge/corner <code>Thumb</code> resizing, multi-monitor Win32 clamping &amp; scaling, touch/mouse drag reorder, live polling, Undo state machine, and embedded PopDeck <code>SetCompactMode(bool)</code> support.</td></tr>
+          <tr><td><code>module/AudioRoutePopModule.cs</code></td><td>Adapter that lets PopDeck host AudioRoute as <code>AudioRoute.PopDeck.dll</code> (built by <code>AudioRoute.Module.csproj</code>).</td></tr>
+          <tr><td><code>PopDeck.Contracts/IPopWidgetModule.cs</code></td><td>Copy of the shared PopDeck plugin interface, identical in all five repositories.</td></tr>
         </tbody>
       </table>
 
@@ -788,6 +791,9 @@
       <ul>
         <li><strong>Compact (<code>isCompact == true</code>):</strong> Keeps the <strong>System Default</strong> output/input device chips and master volume slider visible and interactive; collapses the <strong>Focus Apps</strong> list below it so the card fits cleanly in a 2-Col / 3-Col Bento dashboard.</li>
         <li><strong>Full (<code>isCompact == false</code>):</strong> Restores the complete Focus Apps per-app routing cards &amp; sliders (always active in Single-Widget view, Pop-Out windows, and standalone <code>AudioRoute.exe</code>).</li>
+        <li><strong>Hosted Mode:</strong> PopDeck shows AudioRoute's main view and Settings in its own drawer, so the tray icon, own hotkey, Start with Windows and window size settings are left to PopDeck. AudioRoute's own window is never shown.</li>
+        <li><strong>Safe Reload:</strong> PopDeck can reload the widget without a restart. Core Audio objects are therefore created with <code>ComActivator.CreateUnique</code> and released with <code>FinalReleaseComObject</code>, so none is left over from the old copy.</li>
+        <li><strong>Handover:</strong> When a standalone AudioRoute is running, PopDeck can ask it to close through the exit event <code>Local\AudioRoute_Net8_Exit_Event</code>.</li>
       </ul>
 
       <h3>§7.3 Settings JSON Schema (<code>audioroute-settings.json</code> next to <code>AudioRoute.exe</code>)</h3>
@@ -801,6 +807,8 @@
   "WidthDip": 380.0,
   "CustomHeightDip": null,
   "AlwaysOnTop": true,
+  "StartMinimized": false,
+  "LastWindowVisible": true,
   "CompactMode": false,
   "HotkeysEnabled": true,
   "ThemePreference": "Auto",
@@ -824,7 +832,8 @@
       "DisplayName": "Firefox",
       "OutputDeviceId": "{0.0.0.00000000}.{...}",
       "InputDeviceId": "{0.0.1.00000000}.{...}",
-      "Collapsed": false
+      "Collapsed": false,
+      "Pinned": true              // true: card at the top, false: icon row, null: saved before v2.11
     }
   ]
 }</pre>
@@ -847,6 +856,8 @@
         <li><span class="qa-id">QA-11</span><strong>Fixed-Height Subviews &amp; Settings Switches:</strong> Opening Settings or <code>+ Add App</code> keeps outer window height steady; global settings render as Fluent pill switches while Output/Input visibility cards render as accent checklists enforcing ≥ 1 active visible device.</li>
         <li><span class="qa-id">QA-12</span><strong>Dark/Light Theme &amp; Clean Shutdown:</strong> Switching <code>Auto / Dark / Light</code> (or toggling Windows System Light/Dark while on <code>Auto</code>) re-themes the entire widget and popups live without restart; Quit and Windows logoff/shutdown dispose all COM, hotkey, and tray resources cleanly.</li>
         <li><span class="qa-id">QA-13</span><strong>Free 2-Axis Resizing &amp; Responsive Reflow:</strong> Dragging any edge or corner grip smoothly resizes width (<code>340–760 px</code>) and height (<code>220+ px</code>) via mouse or touch without moving the opposite anchor; widening flows System Default &amp; Focus App alias buttons onto a single row without wrapping; shortening engages the slim vertical scrollbar cleanly; <code>WidthDip</code> &amp; <code>CustomHeightDip</code> persist across relaunch and clamp inside <code>rcWork</code> across monitor/scale changes; double-clicking the bottom/corner grip restores Auto-fit height and <em>Reset Position &amp; Size</em> restores default <code>380 px × Auto-fit</code>.</li>
+        <li><span class="qa-id">QA-14</span><strong>Pinned Cards &amp; Icon Row:</strong> Pinned apps are full cards at the top and the others are icons below. Clicking an icon opens its card without moving any icon, clicking it again closes it, and pinning, unpinning and the order survive a restart.</li>
+        <li><span class="qa-id">QA-15</span><strong>Start Minimized, PopDeck &amp; Self-Test:</strong> With <em>Start Minimized to Tray</em> on, AudioRoute starts hidden and <code>Ctrl+Alt+M</code> shows it. As a PopDeck widget it can be docked, popped out and reloaded with working audio controls. <code>AudioRoute.exe --selftest</code> passes <code>13/13</code>; it reads the audio devices but never changes them.</li>
       </ul>
     </section>
     <!-- SECTION 9: DOCUMENT CHANGE LOG -->
@@ -861,6 +872,13 @@
           </tr>
         </thead>
         <tbody>
+          <tr>
+            <td><code>v2.11</code></td>
+            <td>2026-12-31</td>
+            <td>
+              <strong>Brought this document up to date with App <code>v2.11.0</code></strong>; the app itself did not change. Added Start Minimized (§4.2, §5.1, §7.3), x64 (§2), how AudioRoute runs inside PopDeck (§7.2a), the missing files in the source map (§7.2), the <code>Pinned</code> setting (§7.3), and QA-14 and QA-15 (§8).
+            </td>
+          </tr>
           <tr>
             <td><code>v2.10</code></td>
             <td>2026-12-31</td>
