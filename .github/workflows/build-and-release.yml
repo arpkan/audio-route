@@ -10,6 +10,8 @@ on:
 
 permissions:
   contents: write
+  id-token: write
+  attestations: write
 
 jobs:
   build:
@@ -39,6 +41,16 @@ jobs:
         with:
           name: AudioRoute-binaries
           path: |
+            dist/AudioRoute-win-arm64.exe
+            dist/AudioRoute-win-x64.exe
+            dist/AudioRoute.Module.dll
+            dist/SHA256SUMS.txt
+
+      - name: Attest build provenance
+        if: github.event_name != 'pull_request'
+        uses: actions/attest@v4
+        with:
+          subject-path: |
             dist/AudioRoute-win-arm64.exe
             dist/AudioRoute-win-x64.exe
             dist/AudioRoute.Module.dll
