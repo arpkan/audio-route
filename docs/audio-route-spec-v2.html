@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AudioRoute — Specification v2.9</title>
+  <title>AudioRoute — Specification v2.10</title>
   <style>
     :root {
       color-scheme: dark light;
@@ -220,9 +220,9 @@
 <body>
   <div class="container">
     <header>
-      <h1>AudioRoute — Specification v2.9</h1>
+      <h1>AudioRoute — Specification v2.10</h1>
       <div class="badges">
-        <span class="badge success"><strong>Status:</strong> Implemented &amp; QA-Verified (v2.9 · App v2.10.0)</span>
+        <span class="badge success"><strong>Status:</strong> Implemented &amp; QA-Verified (v2.10 · App v2.11.0)</span>
         <span class="badge accent"><strong>Target:</strong> Windows 11 Native ARM64 &amp; x64</span>
         <span class="badge"><strong>Stack:</strong> C# + WPF (.NET 8)</span>
         <span class="badge"><strong>Updated:</strong> 2026-12-27</span>
@@ -775,13 +775,13 @@
           <tr><td><code>src/AppDiscoveryService.cs</code></td><td>Running audio/window process discovery, Start Menu + Registry installed-app scan (60 s TTL cache), and native <code>.exe</code> icon extraction cache.</td></tr>
           <tr><td><code>src/HotkeyManager.cs</code></td><td>Win32 <code>RegisterHotKey</code> lifecycle with conflict reporting for <code>Ctrl+Alt+M</code> (show/hide).</td></tr>
           <tr><td><code>src/TrayIconManager.cs</code></td><td>Dual-icon cached <code>NotifyIcon</code> (normal + mic-muted badge) and dynamically rebuilt context menu with quick-mute &amp; device switchers.</td></tr>
-          <tr><td><code>src/MainWindow.cs</code></td><td>Floating WPF card UI, header/toast/subviews, 2-axis edge/corner <code>Thumb</code> resizing, multi-monitor Win32 clamping &amp; scaling, touch/mouse drag reorder, live polling, Undo state machine, and embedded SnapDeck <code>SetCompactMode(bool)</code> support.</td></tr>
+          <tr><td><code>src/MainWindow.cs</code></td><td>Floating WPF card UI, header/toast/subviews, 2-axis edge/corner <code>Thumb</code> resizing, multi-monitor Win32 clamping &amp; scaling, touch/mouse drag reorder, live polling, Undo state machine, and embedded PopDeck <code>SetCompactMode(bool)</code> support.</td></tr>
         </tbody>
       </table>
 
-      <h3>§7.2a SnapDeck Module Compact Mode (<code>ISnapWidgetModule.SetCompactMode(bool isCompact)</code>)</h3>
+      <h3>§7.2a PopDeck Module Compact Mode (<code>IPopWidgetModule.SetCompactMode(bool isCompact)</code>)</h3>
       <p>
-        When hosted inside <strong>SnapDeck</strong>'s <code>⊞ All Docked</code> dashboard, AudioRoute implements
+        When hosted inside <strong>PopDeck</strong>'s <code>⊞ All Docked</code> dashboard, AudioRoute implements
         <code>SetCompactMode(bool isCompact)</code> in-place via simple WPF <code>Visibility.Collapsed</code> toggling
         (no second UI tree; standalone mode always runs Full):
       </p>
@@ -862,6 +862,13 @@
         </thead>
         <tbody>
           <tr>
+            <td><code>v2.10</code></td>
+            <td>2026-12-31</td>
+            <td>
+              <strong>SnapDeck is now called PopDeck</strong> (App <code>v2.11.0</code>). The widget file is now <code>AudioRoute.PopDeck.dll</code> instead of <code>AudioRoute.Module.dll</code>, and needs PopDeck 2.0 or later. AudioRoute itself works as before.
+            </td>
+          </tr>
+          <tr>
             <td><code>v2.9</code></td>
             <td>2026-12-30</td>
             <td>
@@ -874,8 +881,8 @@
             <td><code>v2.8</code></td>
             <td>2026-12-29</td>
             <td>
-              Added <strong>SnapDeck Embedded Compact Mode</strong> specification (§7.2a): implemented
-              <code>ISnapWidgetModule.SetCompactMode(bool isCompact)</code> inside AudioRoute so SnapDeck's
+              Added <strong>PopDeck Embedded Compact Mode</strong> specification (§7.2a): implemented
+              <code>IPopWidgetModule.SetCompactMode(bool isCompact)</code> inside AudioRoute so PopDeck's
               <code>⊞ All Docked</code> dashboard can toggle each card cleanly between <em>Compact</em> (System Default
               chips + master slider) and <em>Full</em> (adds Focus Apps list) via <code>Visibility.Collapsed</code>.
             </td>
@@ -884,9 +891,9 @@
             <td><code>v2.7</code></td>
             <td>2026-12-29</td>
             <td>
-              Standardized portable config filename across the 5-app SnapDeck suite (§2, §7.2, §7.3): renamed
+              Standardized portable config filename across the 5-app PopDeck suite (§2, §7.2, §7.3): renamed
               <code>settings.json</code> to collision-free <strong><code>audioroute-settings.json</code></strong>
-              (matching <code>timepulse-settings.json</code> and <code>snapdeck-settings.json</code>) in pure portable
+              (matching <code>timepulse-settings.json</code> and <code>popdeck-settings.json</code>) in pure portable
               mode directly beside <code>AudioRoute.exe</code> (no <code>%APPDATA%</code> fallback or legacy migration).
             </td>
           </tr>

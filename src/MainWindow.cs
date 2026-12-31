@@ -747,7 +747,7 @@ namespace AudioRoute
             {
                 var hostNote = new TextBlock
                 {
-                    Text = "Window behavior, appearance, hotkeys, and UI size are managed in SnapDeck Settings.",
+                    Text = "Window behavior, appearance, hotkeys, and UI size are managed in PopDeck Settings.",
                     FontSize = 10.5,
                     TextWrapping = TextWrapping.Wrap,
                     Margin = new Thickness(2, 2, 2, 0)

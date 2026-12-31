@@ -51,17 +51,17 @@ foreach ($rid in $targets) {
     }
 }
 
-# Build SnapDeck native plugin module (AudioRoute.Module.dll)
+# Build PopDeck native plugin module (AudioRoute.PopDeck.dll)
 $moduleProj = Join-Path $PSScriptRoot "AudioRoute.Module.csproj"
 if (Test-Path $moduleProj) {
-    Write-Host "Building SnapDeck module AudioRoute.Module.dll ..."
+    Write-Host "Building PopDeck module AudioRoute.PopDeck.dll ..."
     $modOut = Join-Path $PSScriptRoot "bin\module-release"
     & $dotnet build $moduleProj -c Release -o $modOut
     if ($LASTEXITCODE -ne 0) {
         throw "dotnet build (AudioRoute.Module) failed with exit code $LASTEXITCODE"
     }
-    $builtMod = Join-Path $modOut "AudioRoute.Module.dll"
-    $distMod = Join-Path $distDir "AudioRoute.Module.dll"
+    $builtMod = Join-Path $modOut "AudioRoute.PopDeck.dll"
+    $distMod = Join-Path $distDir "AudioRoute.PopDeck.dll"
     Copy-Item $builtMod $distMod -Force
-    Write-Host "Built SnapDeck module:       $distMod"
+    Write-Host "Built PopDeck module:       $distMod"
 }

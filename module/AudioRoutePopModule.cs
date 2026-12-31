@@ -3,19 +3,19 @@ using System.Reflection;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using SnapDeck.Contracts;
+using PopDeck.Contracts;
 
 namespace AudioRoute
 {
-    public sealed class AudioRouteSnapModule : ISnapWidgetModule
+    public sealed class AudioRoutePopModule : IPopWidgetModule
     {
         private MainWindow? _hostWindow;
         private bool _disposed;
 
-        public int ContractApiVersion => SnapContractVersion.Current;
+        public int ContractApiVersion => PopContractVersion.Current;
         public string Id => "audioroute";
         public string DisplayName => "AudioRoute";
-        public string Version => "2.10.0";
+        public string Version => "2.11.0";
         public string DefaultHotkey => "Ctrl+Alt+M";
         public string AccentColorHex => "#60CDFF";
         public bool SupportsSideDrawer => false;
@@ -42,7 +42,7 @@ namespace AudioRoute
             }
         }
 
-        public void Initialize(ISnapHostContext host)
+        public void Initialize(IPopHostContext host)
         {
             SettingsManager.OverrideDataDir = host.ActiveDataDir;
             _hostWindow = new MainWindow(isEmbeddedHost: true);

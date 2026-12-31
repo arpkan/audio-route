@@ -88,7 +88,7 @@ namespace AudioRoute
 
         /// <summary>
         /// Creates a COM object wrapped in a unique RCW bound to the current AssemblyLoadContext,
-        /// avoiding InvalidCastException when a collectible plugin DLL is reloaded inside SnapDeck.
+        /// avoiding InvalidCastException when a collectible plugin DLL is reloaded inside PopDeck.
         /// </summary>
         internal static T CreateUnique<T>(Guid clsid) where T : class
         {

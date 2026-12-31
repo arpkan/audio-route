@@ -8,15 +8,15 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <AssemblyName>AudioRoute.Module</AssemblyName>
+    <AssemblyName>AudioRoute.PopDeck</AssemblyName>
     <RootNamespace>AudioRoute</RootNamespace>
-    <Version>2.10.0</Version>
-    <Description>SnapDeck native widget module for AudioRoute (system audio routing and per-app volume).</Description>
+    <Version>2.11.0</Version>
+    <Description>PopDeck native widget module for AudioRoute (system audio routing and per-app volume).</Description>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="SnapDeck.Contracts\SnapDeck.Contracts.csproj" Private="false" ExcludeAssets="runtime" />
+    <ProjectReference Include="PopDeck.Contracts\PopDeck.Contracts.csproj" Private="false" ExcludeAssets="runtime" />
     <Compile Include="src\**\*.cs" Exclude="src\App.cs" />
     <Compile Include="module\**\*.cs" />
     <EmbeddedResource Include="assets\audioroute.ico" LogicalName="AudioRoute.assets.audioroute.ico" />
