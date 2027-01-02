@@ -1659,7 +1659,8 @@ namespace AudioRoute
 
             PreviewKeyDown += (_, e) =>
             {
-                if ((Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control)
+                // not with Alt: Ctrl+Alt is AltGr, which types characters such as } and ~
+                if ((Keyboard.Modifiers & (ModifierKeys.Control | ModifierKeys.Alt)) == ModifierKeys.Control)
                 {
                     if (e.Key == Key.OemPlus || e.Key == Key.Add)
                     {

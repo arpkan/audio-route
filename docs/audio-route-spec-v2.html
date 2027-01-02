@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AudioRoute — Specification v2.12</title>
+  <title>AudioRoute — Specification v2.13</title>
   <style>
     :root {
       color-scheme: dark light;
@@ -220,9 +220,9 @@
 <body>
   <div class="container">
     <header>
-      <h1>AudioRoute — Specification v2.12</h1>
+      <h1>AudioRoute — Specification v2.13</h1>
       <div class="badges">
-        <span class="badge success"><strong>Status:</strong> Implemented &amp; QA-Verified (v2.12 · App v2.11.1)</span>
+        <span class="badge success"><strong>Status:</strong> Implemented &amp; QA-Verified (v2.13 · App v2.11.2)</span>
         <span class="badge accent"><strong>Target:</strong> Windows 11 Native ARM64 &amp; x64</span>
         <span class="badge"><strong>Stack:</strong> C# + WPF (.NET 8)</span>
         <span class="badge"><strong>Updated:</strong> 2027-01-02</span>
@@ -529,7 +529,7 @@
         <li><strong>UI Size (This Monitor):</strong> Displays active monitor label (e.g., <code>Display 2</code>), <code>[ − ]  125%  [ + ]</code> stepper (tap percentage to reset to 100%), and three quick presets (<code>100% Normal</code>, <code>125% Touch</code>, <code>145% Large</code>) with active pill highlighting.</li>
         <li><strong>Appearance (Theme Sync):</strong> 3-button segmented selector: <code>Auto</code> (follows Windows 11 Light/Dark app mode live), <code>Dark</code>, and <code>Light</code>.</li>
         <li><strong>Utility Row:</strong> <em>Reset Position &amp; Size</em> (docks to bottom-right of current monitor work area, resets width to <code>380 px</code>, and resets height to <code>Auto-fit</code>) and <em>Quit App</em> (accented in <code>BrushError</code>).</li>
-        <li><strong>Version Line:</strong> Centered below everything else, also inside PopDeck: <code>AudioRoute version 2.11.1</code> (<code>10.5 px</code>, <code>BrushTextSecondary</code>). It is read from the running program, so it always tells which version is open.</li>
+        <li><strong>Version Line:</strong> Centered below everything else, also inside PopDeck: <code>AudioRoute version 2.11.2</code> (<code>10.5 px</code>, <code>BrushTextSecondary</code>). It is read from the running program, so it always tells which version is open.</li>
       </ul>
     </section>
 
@@ -873,6 +873,13 @@
           </tr>
         </thead>
         <tbody>
+          <tr>
+            <td><code>v2.13</code></td>
+            <td>2027-01-02</td>
+            <td>
+              <strong>Typing with <kbd>AltGr</kbd> no longer changes the UI size</strong> (App <code>v2.11.2</code>). On some keyboards <code>}</code> and <code>~</code> are AltGr with <code>0</code> or <code>+</code>, which Windows reports as Ctrl + Alt. The size keys <code>Ctrl +</code>, <code>Ctrl -</code> and <code>Ctrl 0</code> are now the same in all apps of the suite.
+            </td>
+          </tr>
           <tr>
             <td><code>v2.12</code></td>
             <td>2027-01-02</td>
