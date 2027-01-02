@@ -10,7 +10,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AssemblyName>AudioRoute.PopDeck</AssemblyName>
     <RootNamespace>AudioRoute</RootNamespace>
-    <Version>2.11.0</Version>
+    <Version>2.11.1</Version>
     <Description>PopDeck native widget module for AudioRoute (system audio routing and per-app volume).</Description>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>

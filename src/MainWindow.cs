@@ -756,8 +756,25 @@ namespace AudioRoute
                 stack.Children.Add(hostNote);
             }
 
+            stack.Children.Add(CreateVersionLine());
             container.Child = stack;
             return container;
+        }
+
+        /// <summary>Last line of Settings: the version that is running.</summary>
+        private static string VersionText => $"AudioRoute version {typeof(MainWindow).Assembly.GetName().Version?.ToString(3)}";
+
+        private static TextBlock CreateVersionLine()
+        {
+            var line = new TextBlock
+            {
+                Text = VersionText,
+                FontSize = 10.5,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                Margin = new Thickness(0, 8, 0, 0)
+            };
+            BindRes(line, TextBlock.ForegroundProperty, "BrushTextSecondary");
+            return line;
         }
 
         private Border BuildUiScaleCard()
@@ -4683,6 +4700,10 @@ namespace AudioRoute
                 Layout();
                 check(window._appCardUi.Count == 0 && window._appTileUi.Count == 4, "All apps can be icons");
                 check(SettingsManager.Load().PinnedApps.All(a => a.Pinned == false), "Unpinning every app survives a restart");
+
+                static bool HasText(DependencyObject root, string text) =>
+                    root is TextBlock t && t.Text == text || LogicalTreeHelper.GetChildren(root).OfType<DependencyObject>().Any(c => HasText(c, text));
+                check(HasText(window.DetachEmbeddedSettingsView(), VersionText), $"Settings ends with the version ({VersionText})");
             }
             finally { window.DisposeEmbeddedHost(); }
         }

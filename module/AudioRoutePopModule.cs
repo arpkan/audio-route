@@ -15,7 +15,7 @@ namespace AudioRoute
         public int ContractApiVersion => PopContractVersion.Current;
         public string Id => "audioroute";
         public string DisplayName => "AudioRoute";
-        public string Version => "2.11.0";
+        public string Version => "2.11.1";
         public string DefaultHotkey => "Ctrl+Alt+M";
         public string AccentColorHex => "#60CDFF";
         public bool SupportsSideDrawer => false;
